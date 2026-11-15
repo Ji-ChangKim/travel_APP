@@ -82,22 +82,6 @@ const CITY_CATALOG: CityCatalogItem[] = [
     guideKey: 'nagoya',
   },
   {
-    country: '일본',
-    city: '사카이',
-    en: 'Sakai',
-    region: '일본 · 오사카부 남부',
-    group: '오사카',
-    filterGroup: '일본',
-  },
-  {
-    country: '일본',
-    city: '히가시오사카',
-    en: 'Higashiosaka',
-    region: '일본 · 오사카부 동부',
-    group: '오사카',
-    filterGroup: '일본',
-  },
-  {
     country: '베트남',
     city: '다낭',
     en: 'Da Nang',
@@ -513,7 +497,10 @@ export default function TripFields({
                 </View>
                 <View style={s.recommendedCardBottom}>
                   <Text style={s.recommendedCardTitle}>
-                    {t(card.city)} · {t(card.country)}
+                    {/* 도시 국가(싱가포르)는 이름이 같아 한 번만 표시한다. */}
+                    {card.city === card.country
+                      ? t(card.city)
+                      : `${t(card.city)} · ${t(card.country)}`}
                   </Text>
                   <Text style={s.recommendedCardSub} numberOfLines={1}>
                     {t(card.summary)}

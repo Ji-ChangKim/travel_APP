@@ -45,7 +45,7 @@ export function recordFailureMessage(
   return hasFields
     ? '입력 내용을 확인해 주세요. 표시한 항목을 고친 뒤 다시 저장할 수 있어요.'
     : isWorkspaceVersionConflict(failure)
-      ? '다른 동행이 내용을 바꿨어요. 최신 원본을 확인한 뒤 다시 저장해 주세요.'
+      ? '다른 동행이 내용을 바꿨어요. 최신 내용을 확인한 뒤 다시 저장해 주세요.'
       : pending
         ? '저장 결과를 확인하지 못했어요. 같은 내용으로 다시 확인해 주세요.'
         : '기록하지 못했어요. 입력값과 연결을 확인하고 다시 시도해 주세요.';

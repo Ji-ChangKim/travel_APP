@@ -90,7 +90,7 @@ export default function PublicFeedControls({
           <Text style={s.copy}>{t('다녀온 여정이 있다면?')}</Text>
         </View>
         <PublicFeedButton
-          label={t('내 발자국 공유하기')}
+          label={t('내 여행 공유하기')}
           onPress={() => {
             /* 내 여행을 골라 기존 선택 공개를 이어간다. */ return router.push(
               userId ? '/plans' : '/login?next=plans',
@@ -98,7 +98,7 @@ export default function PublicFeedControls({
           }}
           style={s.textButton}
         >
-          <Text style={s.link}>{t('내 발자국 공유하기')}</Text>
+          <Text style={s.link}>{t('내 여행 공유하기')}</Text>
           <Ionicons name="chevron-forward" size={16} color={c.primary} />
         </PublicFeedButton>
       </View>

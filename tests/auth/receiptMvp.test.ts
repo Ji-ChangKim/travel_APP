@@ -226,6 +226,7 @@ test('P0 P05: 내용 저장 후 원본 정리 실패는 같은 요청을 유지�
     error: { code: 'RECEIPT_CLEANUP_PENDING' },
   });
   assert.equal(canReviseWorkspaceRequest(failure), false);
-  assert.match(workspaceError(failure), /내용은 저장됐지만/);
-  assert.match(workspaceError(failure), /같은 기록/);
+  // 저장된 범위와 남은 정리 작업, 다시 저장하는 방법을 함께 알린다.
+  assert.match(workspaceError(failure), /내용은 저장됐어요/);
+  assert.match(workspaceError(failure), /다시 저장/);
 });

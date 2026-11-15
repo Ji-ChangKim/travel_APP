@@ -128,7 +128,7 @@ export function renderRecordEditor({
         {error && <Text accessibilityRole="alert">{t(error)}</Text>}
         {error && !retryPending && (
           <LedgerAction
-            label={t('최신 원본 확인하고 다시 편집')}
+            label={t('최신 내용 확인하고 다시 편집')}
             disabled={busy}
             onPress={() => {
               // 기존 초안을 버리는 이동은 공통 확인을 거친다.

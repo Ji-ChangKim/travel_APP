@@ -1,7 +1,7 @@
 import { Animated, Image, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import Constants from 'expo-constants';
 import Text from '@/components/ui/AppText';
 import { t } from '@/features/localization/translate';
 import { changeLanguage, useLocale } from '@/features/localization/localeState';
@@ -14,6 +14,7 @@ import { useWelcomeMotion } from '../manager/useWelcomeMotion';
 import { welcomeStyles as styles } from '../styles/welcomeStyles';
 import BiBackground from '@/features/startup/ui/BiBackground';
 import AuthFailureNotice from './AuthFailureNotice';
+import GuestStartConfirm from './GuestStartConfirm';
 
 export default function WelcomeScreen() {
   const language = useLocale();
@@ -28,7 +29,6 @@ export default function WelcomeScreen() {
     wordmarkStyle,
     googleStyle,
     guestStyle,
-    versionStyle,
     backgroundStyle,
   } = useWelcomeMotion();
   const ready = useAuthReady((state) => state.ready);
@@ -37,6 +37,7 @@ export default function WelcomeScreen() {
   );
   const hasSession = Boolean(controller.currentUser);
   const locked = !ready || controller.busy || !done;
+  const [guestConfirm, setGuestConfirm] = useState(false);
   return (
     <View style={styles.screen} onLayout={onLayout} testID="welcome-stage">
       {!done && (
@@ -132,20 +133,11 @@ export default function WelcomeScreen() {
                 onPress={
                   controller.currentUser
                     ? controller.continueSession
-                    : controller.startGuest
+                    : () => setGuestConfirm(true)
                 }
               />
             </Animated.View>
           </View>
-          <Animated.View style={versionStyle}>
-            {Constants.expoConfig?.version && (
-              <Text style={styles.version}>
-                {t('TripPrint MVP - {version}', {
-                  version: Constants.expoConfig.version,
-                })}
-              </Text>
-            )}
-          </Animated.View>
         </ScrollView>
       </SafeAreaView>
       {!done && (
@@ -178,6 +170,11 @@ export default function WelcomeScreen() {
       <AuthFailureNotice
         controller={controller}
         onAlternative={() => router.push('/login')}
+      />
+      <GuestStartConfirm
+        visible={guestConfirm}
+        onConfirm={controller.startGuest}
+        onClose={() => setGuestConfirm(false)}
       />
     </View>
   );

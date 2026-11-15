@@ -58,6 +58,7 @@ export const useTripStore = create<TripState>((set, get) => ({
     const profile: Profile = stored || {
       id: Crypto.randomUUID(),
       nickname: '여행자',
+      nicknameConfigured: false,
       authProvider: 'guest',
       avatarUrl: null,
       onboardingCompleted: true,

@@ -107,7 +107,7 @@ function ExistingPlans({ model, trips }: { model: TrailModel; trips: Trip[] }) {
       <Text style={styles.title}>{t('내 여행 계획 가져오기')}</Text>
       <Text style={styles.small}>
         {t(
-          '기존 장소 계획을 복사해 영수증을 연결합니다. 이후 두 계획은 자동 동기화되지 않습니다.',
+          '기존 장소 일정을 복사해 영수증을 연결해요. 복사한 뒤에는 두 일정을 따로 고칠 수 있어요.',
         )}
       </Text>
       <View style={styles.row}>

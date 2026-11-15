@@ -188,7 +188,7 @@ test(
       await page.getByRole('button', { name: 'MY 탭', exact: true }).click();
       await check(
         page.getByText(
-          '닉네임과 사진을 바꾸려면 Google 계정으로 로그인해 주세요.',
+          '프로필 사진은 Google 계정으로 로그인하면 바꿀 수 있어요.',
           { exact: true },
         ),
       ).toBeVisible();

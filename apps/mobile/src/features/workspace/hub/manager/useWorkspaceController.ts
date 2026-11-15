@@ -11,7 +11,7 @@ import { useSharedSchedule } from '../../schedule/manager/useSharedSchedule';
 import { useTripDateRefresh } from '../../shared/manager/useTripDateRefresh';
 import { useWorkspaceScreenActions } from '../model/workspaceScreenActions';
 import { deleteTrip } from '../../shared/manager/service';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { authReturn, type AuthReturn } from '@/features/auth/model/authReturn';
 import { rememberCreation } from '../../planning/model/creationAuthHandoff';
 import { continueFormAfterPreserving } from '../../schedule/ui/scheduleExitGuard';
@@ -117,6 +117,17 @@ export function useWorkspaceController({
     importing,
     writable,
   });
+  // 게스트의 계정 필요 기능은 팝업으로 이유를 알린 뒤 사용자가 고를 때만 로그인으로 보낸다.
+  const [memberGate, setMemberGate] = useState<{
+    intent: NonNullable<AuthReturn['intentKey']>;
+    target?: string;
+  } | null>(null);
+  function askMember(
+    intent: NonNullable<AuthReturn['intentKey']>,
+    target?: string,
+  ): void {
+    setMemberGate({ intent, target });
+  }
   function login(intent?: AuthReturn['intentKey'], target?: string): void {
     if (creating && editor.form?.kind === 'trip') {
       const handoff = rememberCreation(
@@ -241,7 +252,7 @@ export function useWorkspaceController({
     change: operations.change,
     receipt: (mediaId: string) =>
       user?.authProvider === 'guest'
-        ? Promise.resolve(login('scan', mediaId))
+        ? Promise.resolve(askMember('scan', mediaId))
         : operations.receipt(mediaId),
     captureReceipt: operations.captureReceipt,
     photo: operations.photo,
@@ -251,13 +262,13 @@ export function useWorkspaceController({
     openDraft: (...args: Parameters<typeof operations.openDraft>) =>
       user?.authProvider === 'guest' &&
       (args[0] === 'plan-share' || args[0] === 'record-share')
-        ? login(args[0] === 'plan-share' ? 'publish' : 'publish-record')
+        ? askMember(args[0] === 'plan-share' ? 'publish' : 'publish-record')
         : operations.openDraft(...args),
     changeChecklist: operations.changeChecklist,
     retrySave: operations.retrySave,
     retryReceipt: (mediaId: string) =>
       user?.authProvider === 'guest'
-        ? login('scan', mediaId)
+        ? askMember('scan', mediaId)
         : operations.retryReceipt(mediaId),
     conflicted: editor.conflicted,
     reloadLabel: editor.conflicted
@@ -265,8 +276,13 @@ export function useWorkspaceController({
       : '여행 다시 불러오기',
     invite: (...args: Parameters<typeof operations.invite>) =>
       user?.authProvider === 'guest'
-        ? login('invite')
+        ? askMember('invite')
         : operations.invite(...args),
+    memberGate: memberGate?.intent ?? null,
+    confirmMemberGate: () => {
+      if (memberGate) login(memberGate.intent, memberGate.target);
+    },
+    closeMemberGate: () => setMemberGate(null),
     closeCreation: operations.closeCreation,
     removeTrip: () => {
       if (!snapshot) return Promise.resolve();

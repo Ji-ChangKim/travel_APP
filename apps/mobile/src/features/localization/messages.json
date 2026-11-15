@@ -329,9 +329,9 @@
     "This receipt is already registered",
     "このレシートは登録済みです"
   ],
-  "같은 원본으로 새 결제를 만들 수 없어요. 기존 기록을 확인한 뒤 돌아가 주세요.": [
-    "You cannot create another payment from the same original. Check the existing record and go back.",
-    "同じ原本から新しい支払いは登録できません。既存の記録を確認して戻ってください。"
+  "같은 영수증으로 지출을 두 번 만들 수 없어요. 기존 기록을 확인해 주세요.": [
+    "You can’t add the same receipt as an expense twice. Check your existing record.",
+    "同じレシートで支出を二重に作成できません。既存の記録を確認してください。"
   ],
   "비슷한 결제 기록이 있어요": [
     "A similar payment exists",
@@ -417,9 +417,9 @@
   ],
   "기록할 장소": ["Place to record", "記録する場所"],
   "다른 장소 선택": ["Choose another place", "別の場所を選択"],
-  "최신 원본 확인하고 다시 편집": [
-    "Reload the latest version and edit",
-    "最新の原本を確認して再編集"
+  "최신 내용 확인하고 다시 편집": [
+    "Check latest and edit again",
+    "最新の内容を確認して再編集"
   ],
   "취소": ["Cancel", "キャンセル"],
   "사진을 삭제할까요?": ["Delete this photo?", "写真を削除しますか？"],
@@ -600,8 +600,8 @@
   "추가 항공편": ["Additional flights", "追加のフライト"],
   "추가 항공권 등록": ["Add another flight", "航空券を追加"],
   "지도 보기": ["View map", "地図を見る"],
-  "동선 지도 보기": ["View route map", "ルートを地図で見る"],
-  "일정 추가": ["Add activity", "予定を追加"],
+  "동선 지도 보기": ["View Route Map", "動線マップを見る"],
+  "일정 추가": ["Add Schedule", "予定を追加"],
   "총 경비 (팀 전체)": ["Total (All members)", "総経費（全体）"],
   "내 정산 몫 (개인)": ["My share", "自分の精算分"],
   "전체 팀 총 지출": ["Total group expenses", "チーム全体の総支出"],
@@ -627,6 +627,10 @@
   "개인 전액 부담": ["Paid 100% personally", "個人全額負担"],
   "내 부담액 {p0}": ["My share {p0}", "自己負担 {p0}"],
   "{p0}인 1/N": ["Split {p0} ways", "{p0}人で割り勘"],
+  "Google 계정으로 로그인": [
+    "Log in with Google",
+    "Googleアカウントでログイン"
+  ],
   "Google 계정 연결": ["Connect Google Account", "Googleアカウント連携"],
   "Google 계정 연결됨": [
     "Google Account Connected",
@@ -1675,9 +1679,9 @@
     "旅行の日付と場所を決めて、航空便を追加しましょう。レシートも予定につなげて保存できます。"
   ],
   "내 여행 계획 가져오기": ["Import my trip plan", "自分の旅行計画を取り込む"],
-  "기존 장소 계획을 복사해 영수증을 연결합니다. 이후 두 계획은 자동 동기화되지 않습니다.": [
-    "Copy an existing place itinerary and link receipts to it. The two plans will not sync automatically afterward.",
-    "既存の場所の計画をコピーしてレシートをつなげます。その後、2つの計画は自動同期されません。"
+  "기존 장소 일정을 복사해 영수증을 연결해요. 복사한 뒤에는 두 일정을 따로 고칠 수 있어요.": [
+    "We’ll copy the existing place and link the receipt. After that, you can edit each one separately.",
+    "既存の場所の予定をコピーしてレシートを連携します。コピー後はそれぞれ別に編集できます。"
   ],
   "기존 체크인 기록": ["Previous check-ins", "以前のチェックイン記録"],
   "기존 내 여행에서 기록한 체크인입니다.": [
@@ -1723,7 +1727,7 @@
     "レシート · ユーザー確認済み"
   ],
   "실제 결제": ["Actual payment", "実際の支払い"],
-  "원본 열기": ["Open original", "原本を開く"],
+  "원래 게시물 보기": ["View original post", "元の投稿を見る"],
   "기록 삭제": ["Delete record", "記録を削除"],
   "가는 편": ["Outbound", "往路"],
   "오는 편": ["Return", "復路"],
@@ -1992,7 +1996,7 @@
     "Sign in to your TripPrint account to request account closure.",
     "TripPrintアカウントでログインすると退会を申請できます。"
   ],
-  "요청 중…": ["Sending request…", "リクエスト中…"],
+  "처리하고 있어요…": ["Working on it…", "処理しています…"],
   "탈퇴 내용 확인": ["Review account closure details", "退会内容を確認"],
   "로그인을 마치지 못했어요": [
     "Couldn't complete sign-in",
@@ -2176,10 +2180,7 @@
   "담김": ["Added", "追加済み"],
   "저장": ["Save", "保存"],
   "내 여행에서 열기": ["Open in my trips", "自分の旅行で開く"],
-  "같은 요청 다시 확인": [
-    "Check the same request again",
-    "同じリクエストを再確認"
-  ],
+  "저장 결과 다시 확인": ["Check save result again", "保存結果をもう一度確認"],
   "담고 일정 수정하기": ["Copy and edit itinerary", "取り込んで予定を編集"],
   "사진을 불러오지 못했어요.": [
     "Couldn't load the photo.",
@@ -2274,10 +2275,7 @@
   ],
   "전체 {p0}": ["All {p0}", "全{p0}件"],
   "{p0}년 {p1}": ["{p0} · {p1}", "{p0}年 {p1}"],
-  "공개 사본 있음 · 개인 원본": [
-    "Public copy available · Private original",
-    "公開版あり · 個人の原本"
-  ],
+  "커뮤니티에 공개 중": ["Shared to community", "コミュニティに公開中"],
   "여행 완료": ["Completed", "旅行終了"],
   "{p0} 기록 열기": ["Open {p0} journal", "{p0}の記録を開く"],
   "공개 여행 {p0}": ["Public trips {p0}", "公開旅行 {p0}"],
@@ -2289,13 +2287,13 @@
   "확인 중…": ["Checking…", "確認中…"],
   "초대 확인하고 참여": ["Review invitation and join", "招待を確認して参加"],
   "로그인하고 참여": ["Sign in to join", "ログインして参加"],
-  "발견에 공개 사본이 있어요. 원본 수정은 자동 공개되지 않아요.": [
-    "A public copy is available in Discover. Changes to your original are not published automatically.",
-    "発見に公開版があります。原本の変更は自動では公開されません。"
+  "커뮤니티에 공개한 버전이 있어요. 여행을 고쳐도 공개한 내용은 자동으로 바뀌지 않아요.": [
+    "A version is shared to the community. Editing your trip won’t change what you shared.",
+    "コミュニティに公開したバージョンがあります。旅行を編集しても公開内容は自動で変わりません。"
   ],
-  "아직 발견에 공개하지 않은 원본이에요.": [
-    "This original hasn't been published in Discover yet.",
-    "まだ発見に公開していない原本です。"
+  "아직 커뮤니티에 공개하지 않은 여행이에요.": [
+    "This trip isn’t shared to the community yet.",
+    "まだコミュニティに公開していない旅行です。"
   ],
   "사진·메모 보완: {p0}": [
     "Add photos and notes: {p0}",
@@ -2508,9 +2506,9 @@
   "기존 기록 접기": ["Hide existing record", "既存の記録を閉じる"],
   "기존 기록 보기": ["View existing record", "既存の記録を見る"],
   "{p0}번 메뉴 삭제": ["Delete item {p0}", "{p0}番の品目を削除"],
-  "원본 접고 입력 계속": [
-    "Hide original and continue",
-    "原本を閉じて入力を続ける"
+  "사진 접고 입력 계속": [
+    "Hide photo and keep typing",
+    "写真を閉じて入力を続ける"
   ],
   "원본 확대": ["Enlarge original", "原本を拡大"],
   "글자가 선명하게 보이도록 촬영해 주세요. 원본 사진은 보관되어 있어요.": [
@@ -2868,9 +2866,9 @@
     "The PKCE crypto adapter supports SHA-256 only.",
     "PKCE暗号アダプターはSHA-256のみ対応しています。"
   ],
-  "보안 로그인 기능을 사용할 수 없습니다. 앱을 업데이트하거나 HTTPS 웹 주소에서 다시 시도해 주세요.": [
-    "Secure sign-in is unavailable. Update the app or try again at an HTTPS web address.",
-    "安全なログイン機能を利用できません。アプリを更新するか、HTTPSのウェブアドレスで再試行してください。"
+  "지금은 로그인할 수 없어요. 앱을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요.": [
+    "You can’t sign in right now. Update the app and try again.",
+    "現在ログインできません。アプリを最新版に更新してから、もう一度お試しください。"
   ],
   "게스트를 시작하지 못했어요. 처음 시작할 때는 인터넷 연결을 확인해 주세요.": [
     "Couldn't start guest mode. Check your internet connection when starting for the first time.",
@@ -3554,9 +3552,9 @@
     "Check your entries. Correct the marked fields, then save again.",
     "入力内容を確認してください。表示された項目を修正すると、もう一度保存できます。"
   ],
-  "다른 동행이 내용을 바꿨어요. 최신 원본을 확인한 뒤 다시 저장해 주세요.": [
-    "A travel companion changed the content. Check the latest original and save again.",
-    "同行者が内容を変更しました。最新の原本を確認してから、もう一度保存してください。"
+  "다른 동행이 내용을 바꿨어요. 최신 내용을 확인한 뒤 다시 저장해 주세요.": [
+    "A companion changed this. Check the latest version and save again.",
+    "同行者が内容を変更しました。最新の内容を確認してから、もう一度保存してください。"
   ],
   "저장 결과를 확인하지 못했어요. 같은 내용으로 다시 확인해 주세요.": [
     "Couldn't confirm whether it was saved. Check again with the same content.",
@@ -3606,9 +3604,9 @@
     "Please sign in again.",
     "もう一度ログインしてください。"
   ],
-  "원본 삭제를 확인하지 못했습니다. 다시 시도해 주세요.": [
-    "Couldn't confirm deletion of the original. Please try again.",
-    "原本の削除を確認できませんでした。もう一度お試しください。"
+  "삭제됐는지 확인하지 못했어요. 다시 시도해 주세요.": [
+    "We couldn’t confirm the deletion. Please try again.",
+    "削除されたか確認できませんでした。もう一度お試しください。"
   ],
   "계정이 변경되었거나 로그인이 만료되었어요. 여행을 다시 열고 사진을 선택해 주세요.": [
     "Your account changed or your sign-in expired. Reopen the trip and select a photo.",
@@ -3674,9 +3672,9 @@
     "Check the trip name and departure date. Trips can last up to 90 days.",
     "旅行名と出発日を確認してください。旅行期間は最大90日です。"
   ],
-  "저장을 확인하지 못했어요. 다시 시도하면 같은 요청의 결과를 확인해요.": [
-    "Couldn't confirm the save. Try again to check the result of the same request.",
-    "保存を確認できませんでした。もう一度試すと、同じリクエストの結果を確認できます。"
+  "저장됐는지 확인하지 못했어요. 다시 시도해도 두 번 저장되지 않아요.": [
+    "We couldn’t confirm the save. Trying again won’t save it twice.",
+    "保存されたか確認できませんでした。再試行しても二重に保存されません。"
   ],
   "도시나 여행 이름은 100자 이내로 입력해 주세요.": [
     "Enter a city or trip name in 100 characters or fewer.",
@@ -3714,9 +3712,9 @@
     "Enter a packing item name of 1–100 characters. It can't contain only spaces.",
     "持ち物の名前は1〜100文字で入力してください。空白だけでは保存できません。"
   ],
-  "사진 등록은 삭제했지만 원본 파일을 정리하지 못했어요. 다시 저장하기를 눌러 마무리해 주세요.": [
-    "The photo entry was deleted, but the original file couldn't be removed. Tap Save again to finish.",
-    "写真の登録は削除しましたが、元のファイルを削除できませんでした。「もう一度保存」を押して完了してください。"
+  "사진은 삭제했지만 정리가 끝나지 않았어요. 다시 저장하기를 눌러 마무리해 주세요.": [
+    "The photo was deleted, but cleanup isn’t finished. Tap Save again to finish.",
+    "写真は削除しましたが、整理が終わっていません。もう一度保存をタップして完了してください。"
   ],
   "여행 내용이 바뀌었어요. 최신 내용을 불러온 뒤 대상을 다시 확인해 주세요.": [
     "The trip has changed. Load the latest content and check the selected item again.",
@@ -3796,9 +3794,9 @@
     "Couldn't continue. Check your entries and connection, then try again.",
     "続行できませんでした。入力内容と接続を確認して、もう一度お試しください。"
   ],
-  "영수증 내용은 저장됐지만 원본 사진 정리가 끝나지 않았어요. 다시 저장을 누르면 같은 기록의 사진 정리만 재시도해요.": [
-    "The receipt details are saved, but the original photo hasn't been removed yet. Tap Save again to retry only the photo removal for this record.",
-    "レシートの内容は保存されましたが、元の写真の削除が完了していません。もう一度保存を押すと、同じ記録の写真の削除だけを再試行します。"
+  "영수증 내용은 저장됐어요. 사진 정리가 끝나지 않았으니 다시 저장을 눌러 마무리해 주세요.": [
+    "Your receipt was saved. Photo cleanup isn’t finished, so tap Save again to finish.",
+    "レシートの内容は保存されました。写真の整理が終わっていないので、もう一度保存をタップしてください。"
   ],
   "이 기능은 회원가입 후 사용할 수 있어요. 기기의 여행 기록은 그대로 보관돼요.": [
     "Create an account to use this feature. Trip records on your device will be kept.",
@@ -3860,9 +3858,9 @@
     "This nickname is already taken. Enter a different one.",
     "このニックネームはすでに使用されています。別のニックネームを入力してください。"
   ],
-  "요청이 많습니다. 잠시 후 다시 시도해 주세요.": [
-    "Too many requests. Please try again shortly.",
-    "リクエストが混み合っています。しばらくしてからもう一度お試しください。"
+  "요청이 많아요. 잠시 후 다시 시도해 주세요.": [
+    "Too many requests. Please try again in a moment.",
+    "リクエストが多すぎます。しばらくしてからもう一度お試しください。"
   ],
   "이메일과 비밀번호를 확인하고 다시 시도해 주세요.": [
     "Check your email and password, then try again.",
@@ -4645,9 +4643,9 @@
     "90-day grace period and trip data retention guide",
     "90日間の猶予ポリシーと旅行データ保持のご案内"
   ],
-  "현재 기기의 게스트 세션을 종료해요": [
-    "End the guest session on this device",
-    "この端末のゲストセッションを終了します"
+  "이 기기에서 게스트 이용을 끝내요": [
+    "End guest use on this device",
+    "この端末でのゲスト利用を終了します"
   ],
   "현재 연결된 Google 계정에서 로그아웃해요": [
     "Sign out of the connected Google account",
@@ -4733,7 +4731,6 @@
     "please update to the latest version.",
     "最新バージョンへのアップデートが必要です。"
   ],
-  "현재 버전": ["Current version", "現在のバージョン"],
   "최신 버전": ["Latest version", "最新バージョン"],
   "Google Play 스토어로 이동": ["Go to Google Play", "Google Play ストアへ"],
   "로그인 정보 확인 안내": ["Check your sign-in", "ログイン情報の確認"],
@@ -4853,7 +4850,10 @@
     "出発したい日付を選んでみましょう"
   ],
   "추천 시기": ["Best season", "おすすめ時期"],
-  "맞춤 동선 준비 중": ["Preparing custom route", "カスタムルート準備中"],
+  "일정을 추가해 보세요": [
+    "Add places to your plan",
+    "予定を追加してみましょう"
+  ],
   "8개 인기 도시 공식 가이드": [
     "Official guides for 8 popular cities",
     "人気8都市の公式ガイド"
@@ -5579,9 +5579,6 @@
   ],
   "가계부": ["Budget", "家計簿"],
   "여행 계획": ["Trip Plan", "旅行計画"],
-  "공유": ["Share", "共有"],
-  "동선 지도 보기": ["View Route Map", "動線マップを見る"],
-  "일정 추가": ["Add Schedule", "予定を追加"],
   "{p0}개 일정": ["{p0} schedules", "{p0}件の予定"],
   "DAY {p0} 일정 없음": ["No schedules for DAY {p0}", "DAY {p0} 予定なし"],
   "위치 보기": ["Location", "位置を見る"],
@@ -5673,10 +5670,6 @@
     "Address copied. Paste it into your map app to search.",
     "住所をコピーしました。地図アプリに貼り付けて検索してみてください。"
   ],
-  "게스트 여행은 서버에도 임시 백업되며, Google 계정을 연결하면 선택한 여행을 계정에 영구 보관할 수 있어요.": [
-    "Guest trips are also temporarily backed up on the server. Connect a Google account to permanently keep the trips you select.",
-    "ゲストの旅行はサーバーにも一時バックアップされ、Googleアカウントを連携すると選択した旅行をアカウントに永久保管できます。"
-  ],
   "제목과 금액은 필수 입력이며, 메모는 선택 입력이에요.": [
     "Title and amount are required; memo is optional.",
     "タイトルと金額は必須入力で、メモは任意入力です。"
@@ -5736,5 +5729,146 @@
   "베트남 동": ["Vietnamese dong", "ベトナムドン"],
   "태국 바트": ["Thai baht", "タイバーツ"],
   "중국 위안": ["Chinese yuan", "中国人民元"],
-  "싱가포르 달러": ["Singapore dollar", "シンガポールドル"]
+  "싱가포르 달러": ["Singapore dollar", "シンガポールドル"],
+  "Google 로그인에 연결하지 못했어요": [
+    "Couldn't connect to Google sign-in",
+    "Googleログインに接続できませんでした"
+  ],
+  "인터넷 연결을 확인하고 다시 시도해 주세요. 게스트로 먼저 시작할 수도 있어요.": [
+    "Check your internet connection and try again. You can also start as a guest first.",
+    "インターネット接続を確認して、もう一度お試しください。先にゲストで始めることもできます。"
+  ],
+  "확인하고 있어요…": ["Checking…", "確認しています…"],
+  "게스트로 시작할까요?": ["Start as a guest?", "ゲストで始めますか？"],
+  "여행 기록은 이 기기에만 저장돼요. 앱을 지우면 복구할 수 없어요.": [
+    "Your trips are saved only on this device. They can't be recovered if you delete the app.",
+    "旅行の記録はこの端末にのみ保存されます。アプリを削除すると復元できません。"
+  ],
+  "Google 계정으로 시작하면 기기를 바꿔도 이어서 쓸 수 있어요.": [
+    "Start with Google to keep your trips when you change devices.",
+    "Googleアカウントで始めると、端末を変えても続けて使えます。"
+  ],
+  "게스트로 시작": ["Start as guest", "ゲストで始める"],
+  "프로필 만들기": ["Create profile", "プロフィール作成"],
+  "여행에서 쓸 이름을 정해 주세요": [
+    "Choose a name for your trips",
+    "旅行で使う名前を決めてください"
+  ],
+  "프로필 사진 선택 (선택)": [
+    "Choose profile photo (optional)",
+    "プロフィール写真を選択（任意）"
+  ],
+  "사진은 나중에 추가해도 돼요": [
+    "You can add a photo later",
+    "写真は後から追加できます"
+  ],
+  "저장하고 있어요…": ["Saving…", "保存しています…"],
+  "프로필 만들기를 그만둘까요?": [
+    "Stop creating your profile?",
+    "プロフィール作成をやめますか？"
+  ],
+  "닉네임을 정해야 여행을 시작할 수 있어요.": [
+    "You need a nickname to start your trips.",
+    "旅行を始めるにはニックネームが必要です。"
+  ],
+  "계속 만들기": ["Keep going", "作成を続ける"],
+  "그만두기": ["Stop", "やめる"],
+  "이미 사용 중인 닉네임이에요": [
+    "That nickname is already taken",
+    "そのニックネームはすでに使われています"
+  ],
+  "프로필을 저장하지 못했어요": [
+    "Couldn't save your profile",
+    "プロフィールを保存できませんでした"
+  ],
+  "다른 닉네임을 입력해 주세요.": [
+    "Please enter a different nickname.",
+    "別のニックネームを入力してください。"
+  ],
+  "다시 입력": ["Try another", "入力し直す"],
+  "게스트 여행은 이 기기에만 있어요. 앱을 삭제하면 함께 지워져요. Google 계정을 연결하면 계정 관리와 삭제를 여기서 할 수 있어요.": [
+    "Guest trips live only on this device and are deleted with the app. Connect a Google account to manage or delete your account here.",
+    "ゲストの旅行はこの端末にのみ保存され、アプリを削除すると一緒に消えます。Googleアカウントを連携すると、ここでアカウントの管理・削除ができます。"
+  ],
+  "프로필 사진은 Google 계정으로 로그인하면 바꿀 수 있어요.": [
+    "Sign in with Google to change your profile photo.",
+    "Googleアカウントでログインするとプロフィール写真を変更できます。"
+  ],
+  "언어 · 약관 · 앱 버전 · 계정 관리": [
+    "Language · Terms · App version · Account",
+    "言語・規約・アプリのバージョン・アカウント管理"
+  ],
+  "기기를 바꿔도 여행을 이어서 볼 수 있어요": [
+    "Keep your trips when you change devices",
+    "端末を変えても旅行を続けて見られます"
+  ],
+  "{p0}년 {p1}월 계획": ["Plan for {p1}/{p0}", "{p0}年{p1}月の計画"],
+  "{p0}년 {p1}월 여행": ["Trip in {p1}/{p0}", "{p0}年{p1}月の旅行"],
+  "내 여행 공유하기": ["Share my trip", "自分の旅行を共有する"],
+  "추천 코스 둘러보기": ["Browse suggested routes", "おすすめコースを見る"],
+  "관광청 정보 참고": ["Based on tourism board info", "観光局の情報を参考"],
+  "GO TOKYO 정보 참고": ["Based on GO TOKYO", "GO TOKYOの情報を参考"],
+  "OSAKA INFO 정보 참고": ["Based on OSAKA INFO", "OSAKA INFOの情報を参考"],
+  "나고야 관광청 정보 참고": [
+    "Based on Nagoya tourism info",
+    "名古屋観光局の情報を参考"
+  ],
+  "대만 관광청 정보 참고": [
+    "Based on Taiwan tourism info",
+    "台湾観光局の情報を参考"
+  ],
+  "베트남 관광청 정보 참고": [
+    "Based on Vietnam tourism info",
+    "ベトナム観光局の情報を参考"
+  ],
+  "3월 말~4월 · 11~12월": ["Late Mar–Apr · Nov–Dec", "3月末〜4月・11〜12月"],
+  "3월 말~4월 · 10~11월": ["Late Mar–Apr · Oct–Nov", "3月末〜4月・10〜11月"],
+  "2~4월 · 10~11월": ["Feb–Apr · Oct–Nov", "2〜4月・10〜11月"],
+  "3~5월 건기 시즌": ["Mar–May dry season", "3〜5月の乾季"],
+  "일본 · JNTO 안전 안내": ["Japan · JNTO safety guide", "日本・JNTO安全案内"],
+  "로그인해도 지금까지 만든 여행은 이 기기에 그대로 남아요.": [
+    "Your trips stay on this device after you sign in.",
+    "ログインしても、これまで作った旅行はこの端末にそのまま残ります。"
+  ],
+  "영수증 인식은 Google 계정이 필요해요": [
+    "Receipt scanning needs a Google account",
+    "レシート読み取りにはGoogleアカウントが必要です"
+  ],
+  "여행 공유는 Google 계정이 필요해요": [
+    "Sharing trips needs a Google account",
+    "旅行の共有にはGoogleアカウントが必要です"
+  ],
+  "동행 초대는 Google 계정이 필요해요": [
+    "Inviting companions needs a Google account",
+    "同行者の招待にはGoogleアカウントが必要です"
+  ],
+  "이 기능은 Google 계정이 필요해요": [
+    "This feature needs a Google account",
+    "この機能にはGoogleアカウントが必要です"
+  ],
+  "전체 지출": ["Total spending", "支出合計"],
+  "내 부담액": ["My share", "自分の負担額"],
+  "총 지출": ["Total spending", "総支出"],
+  "카드": ["Card", "カード"],
+  "현금": ["Cash", "現金"],
+  "카드 {p0}% · 현금 {p1}%": [
+    "Card {p0}% · Cash {p1}%",
+    "カード {p0}%・現金 {p1}%"
+  ],
+  "아직 기록한 지출이 없어요": [
+    "No spending recorded yet",
+    "まだ記録した支出はありません"
+  ],
+  "지출 건수": ["Expenses", "支出件数"],
+  "{p0}건": ["{p0}", "{p0}件"],
+  "카드 · 현금": ["Card · Cash", "カード・現金"],
+  "{p0}건 · {p1}건": ["{p0} · {p1}", "{p0}件・{p1}件"],
+  "추천 키워드로 일정 추가": [
+    "Add with suggested keywords",
+    "おすすめキーワードで予定を追加"
+  ],
+  "동행자를 초대하면 일정·가계부를 함께 볼 수 있어요": [
+    "Invite companions to see the plan and expenses together.",
+    "同行者を招待すると、予定と家計簿を一緒に見られます。"
+  ]
 }

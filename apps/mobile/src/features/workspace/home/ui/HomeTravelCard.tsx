@@ -292,13 +292,12 @@ function HomeHeroCard({
     : 0;
   const statusSummary = snapshot
     ? itineraryCount > 0
-      ? `${t('총 {p0}개 일정', { p0: itineraryCount })} · ${
-          hasFlight
-            ? t('항공편 등록')
-            : hasStay
-              ? t('숙소 일정 등록')
-              : t('동선 준비 완료')
-        }`
+      ? [
+          t('총 {p0}개 일정', { p0: itineraryCount }),
+          hasFlight ? t('항공편 등록') : hasStay ? t('숙소 일정 등록') : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
       : t('일정 0개 · 첫 장소를 추가해 보세요')
     : [item.country, item.city, dDayLabel].filter(Boolean).join(' · ');
 
@@ -410,7 +409,7 @@ function HomeHeroCard({
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('오프라인 티켓/동선')}
+            accessibilityLabel={t('동선 지도 보기')}
             style={({ pressed }) => [
               s.conciergeSecondaryBtn,
               pressed && { opacity: 0.88 },
@@ -424,7 +423,7 @@ function HomeHeroCard({
               accessible={false}
             />
             <Text style={s.conciergeSecondaryBtnText} accessible={false}>
-              {t('오프라인 티켓/동선')}
+              {t('동선 지도 보기')}
             </Text>
           </Pressable>
         </View>
@@ -432,7 +431,7 @@ function HomeHeroCard({
         {snapshot?.myRole === 'owner' && (
           <View style={s.conciergeSubActionRow}>
             <Text style={s.meta}>
-              {t('동행자와 실시간으로 일정·가계부를 함께 볼 수 있어요')}
+              {t('동행자를 초대하면 일정·가계부를 함께 볼 수 있어요')}
             </Text>
             <DesignButton
               label={t('친구 초대')}

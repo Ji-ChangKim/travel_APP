@@ -141,7 +141,10 @@ function WorkspaceExpensesContent({
     .filter((item) => item.currency === primaryCurrency)
     .reduce((sum, item) => sum + (Number(item.amount || 0) || 0), 0);
 
-  const displayedTotal = viewMode === 'team' ? teamTotal : personalTotal;
+  // 혼자 하는 여행에는 팀·정산 개념이 없으므로 동행이 있을 때만 전환과 1인 평균을 보여 준다.
+  const shared = snapshot.members.length > 1;
+  const displayedTotal =
+    shared && viewMode === 'personal' ? personalTotal : teamTotal;
   const perPersonAvg = memberCount > 0 ? teamTotal / memberCount : teamTotal;
   const remainingBudget =
     plannedTotal > 0 ? Math.max(0, plannedTotal - teamTotal) : 0;
@@ -230,53 +233,59 @@ function WorkspaceExpensesContent({
       {/* 2. 상단 경비 요약 대시보드 (환율 없음 · 현지 통화 & Card/Cash 중심) */}
       <View style={es.dashboardCard} testID="trip-expense-dashboard">
         <View style={es.dashboardTopRow}>
-          <View style={es.modeSwitchWrap}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: viewMode === 'team' }}
-              onPress={() => setViewMode('team')}
-              style={[
-                es.modeSwitchPill,
-                viewMode === 'team' && es.modeSwitchPillActive,
-              ]}
-            >
-              <Text
+          {shared ? (
+            <View style={es.modeSwitchWrap}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: viewMode === 'team' }}
+                onPress={() => setViewMode('team')}
                 style={[
-                  es.modeSwitchText,
-                  viewMode === 'team' && es.modeSwitchTextActive,
+                  es.modeSwitchPill,
+                  viewMode === 'team' && es.modeSwitchPillActive,
                 ]}
               >
-                {t('총 경비 (팀 전체)')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: viewMode === 'personal' }}
-              onPress={() => setViewMode('personal')}
-              style={[
-                es.modeSwitchPill,
-                viewMode === 'personal' && es.modeSwitchPillActive,
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    es.modeSwitchText,
+                    viewMode === 'team' && es.modeSwitchTextActive,
+                  ]}
+                >
+                  {t('전체 지출')}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: viewMode === 'personal' }}
+                onPress={() => setViewMode('personal')}
                 style={[
-                  es.modeSwitchText,
-                  viewMode === 'personal' && es.modeSwitchTextActive,
+                  es.modeSwitchPill,
+                  viewMode === 'personal' && es.modeSwitchPillActive,
                 ]}
               >
-                {t('내 정산 몫 (개인)')}
-              </Text>
-            </Pressable>
-          </View>
+                <Text
+                  style={[
+                    es.modeSwitchText,
+                    viewMode === 'personal' && es.modeSwitchTextActive,
+                  ]}
+                >
+                  {t('내 부담액')}
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View />
+          )}
           <View style={es.currencyBadge}>
-            <Text style={es.currencyBadgeText}>
-              {`Card / Cash · ${primaryCurrency}`}
-            </Text>
+            <Text style={es.currencyBadgeText}>{primaryCurrency}</Text>
           </View>
         </View>
 
         <Text style={es.totalCaption}>
-          {viewMode === 'team' ? t('전체 팀 총 지출') : t('내 정산 총 지출')}
+          {!shared
+            ? t('총 지출')
+            : viewMode === 'team'
+              ? t('전체 지출')
+              : t('내 부담액')}
         </Text>
         <View style={es.totalAmountRow}>
           <Text style={es.totalAmountText}>
@@ -295,7 +304,7 @@ function WorkspaceExpensesContent({
               ]}
             >
               <Text style={es.cardBadgeText}>
-                {`💳 Card ${formatLocalCurrency(cardTotal, primaryCurrency)}`}
+                {`💳 ${t('카드')} ${formatLocalCurrency(cardTotal, primaryCurrency)}`}
               </Text>
             </Pressable>
             <Pressable
@@ -310,7 +319,7 @@ function WorkspaceExpensesContent({
               ]}
             >
               <Text style={es.cashBadgeText}>
-                {`💵 Cash ${formatLocalCurrency(cashTotal, primaryCurrency)}`}
+                {`💵 ${t('현금')} ${formatLocalCurrency(cashTotal, primaryCurrency)}`}
               </Text>
             </Pressable>
           </View>
@@ -325,14 +334,18 @@ function WorkspaceExpensesContent({
                     p0: formatLocalCurrency(plannedTotal, primaryCurrency),
                   })
                 : teamTotal > 0
-                  ? `💳 Card ${progressRatio}% · 💵 Cash ${Math.max(0, 100 - progressRatio)}%`
+                  ? t('카드 {p0}% · 현금 {p1}%', {
+                      p0: progressRatio,
+                      p1: Math.max(0, 100 - progressRatio),
+                    })
                   : // 지출이 없으면 비율을 계산할 수 없으므로 현금 100%로 표시하지 않는다.
-                    '💳 Card – · 💵 Cash –'}
+                    t('아직 기록한 지출이 없어요')}
             </Text>
             <Text style={es.progressHighlightText}>
               {plannedTotal > 0
                 ? t('{p0}% 사용', { p0: progressRatio })
-                : t('실제 지출 {p0}건', { p0: actualExpenses.length })}
+                : // 지출 건수는 아래 요약에 있으므로 예산이 없을 때는 비워 둔다.
+                  ''}
             </Text>
           </View>
           <View style={es.progressTrack}>
@@ -348,28 +361,31 @@ function WorkspaceExpensesContent({
         {/* 하단 2열 요약 박스 */}
         <View style={es.subSummaryBox}>
           <View style={es.subSummaryCol}>
-            <Text style={es.subSummaryLabel}>{t('1인 평균 지출')}</Text>
+            <Text style={es.subSummaryLabel}>
+              {shared ? t('1인 평균 지출') : t('지출 건수')}
+            </Text>
             <Text style={es.subSummaryValue}>
-              {formatLocalCurrency(perPersonAvg, primaryCurrency)}
+              {shared
+                ? formatLocalCurrency(perPersonAvg, primaryCurrency)
+                : t('{p0}건', { p0: actualExpenses.length })}
             </Text>
           </View>
           <View style={es.subSummaryDivider} />
           <View style={[es.subSummaryCol, { alignItems: 'flex-end' }]}>
             <Text style={es.subSummaryLabel}>
-              {plannedTotal > 0 ? t('남은 예산') : 'Cash / Card 건수'}
+              {plannedTotal > 0 ? t('남은 예산') : t('카드 · 현금')}
             </Text>
             <Text style={[es.subSummaryValue, es.subSummaryValueAccent]}>
               {plannedTotal > 0
                 ? formatLocalCurrency(remainingBudget, primaryCurrency)
-                : `Card ${
-                    actualExpenses.filter(
+                : t('{p0}건 · {p1}건', {
+                    p0: actualExpenses.filter(
                       (i) => resolveExpensePaymentMethod(i) === 'CARD',
-                    ).length
-                  } · Cash ${
-                    actualExpenses.filter(
+                    ).length,
+                    p1: actualExpenses.filter(
                       (i) => resolveExpensePaymentMethod(i) === 'CASH',
-                    ).length
-                  }`}
+                    ).length,
+                  })}
             </Text>
           </View>
         </View>
@@ -596,8 +612,8 @@ function WorkspaceExpensesContent({
                                 }
                               >
                                 {paymentMethod === 'CARD'
-                                  ? '💳 Card'
-                                  : '💵 Cash'}
+                                  ? `💳 ${t('카드')}`
+                                  : `💵 ${t('현금')}`}
                               </Text>
                             </View>
                             <View style={s.reserveTagPill}>
@@ -653,8 +669,8 @@ function WorkspaceExpensesContent({
                             </Text>
                             <Text style={es.paymentMethodSubText}>
                               {splitType === 'SHARED'
-                                ? `${paymentMethod === 'CARD' ? 'Card' : 'Cash'} · ${t('{p0}인 1/N', { p0: memberCount })}`
-                                : `${paymentMethod === 'CARD' ? 'Card' : 'Cash'} · ${t('개인 전액 부담')}`}
+                                ? `${paymentMethod === 'CARD' ? t('카드') : t('현금')} · ${t('{p0}인 1/N', { p0: memberCount })}`
+                                : `${paymentMethod === 'CARD' ? t('카드') : t('현금')} · ${t('개인 전액 부담')}`}
                             </Text>
                           </View>
                         </View>
@@ -881,7 +897,7 @@ function WorkspaceExpensesContent({
                           color={colors.secondary}
                         />
                         <Text style={s.recordBadgeText}>
-                          {`${method === 'CARD' ? '💳 Card' : '💵 Cash'} · ${formatLocalCurrency(exp.amount, exp.currency)}`}
+                          {`${method === 'CARD' ? `💳 ${t('카드')}` : `💵 ${t('현금')}`} · ${formatLocalCurrency(exp.amount, exp.currency)}`}
                         </Text>
                       </View>
                     );

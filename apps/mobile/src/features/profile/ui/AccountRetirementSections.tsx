@@ -34,11 +34,11 @@ export default function AccountRetirementSection(
       <View style={[styles.card, { gap: 12 }]}>
         <Text style={styles.settingDesc}>
           {t(
-            '기기에 보관한 게스트 여행은 회원 계정 삭제로 지워지지 않아요. 회원 계정은 로그인한 뒤 관리할 수 있어요.',
+            '게스트 여행은 이 기기에만 있어요. 앱을 삭제하면 함께 지워져요. Google 계정을 연결하면 계정 관리와 삭제를 여기서 할 수 있어요.',
           )}
         </Text>
         <Action
-          label={t('로그인하고 계정 관리')}
+          label={t('Google 계정 연결')}
           onPress={() =>
             props.router.push({
               pathname: '/login',

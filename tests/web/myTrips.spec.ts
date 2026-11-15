@@ -189,7 +189,7 @@ test('일정 담기: 저장 응답 유실을 같은 키로 확인해 중복 여�
     page.getByLabel('내 여행 출발일', { exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole('button', { name: '같은 요청 다시 확인', exact: true })
+    .getByRole('button', { name: '저장 결과 다시 확인', exact: true })
     .click();
   await expect(page).toHaveURL(/\/trips\/[0-9a-f-]+$/);
   expect(state.keys).toHaveLength(2);

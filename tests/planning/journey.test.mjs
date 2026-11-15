@@ -34,6 +34,7 @@ test(
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       reducedMotion: 'reduce',
+      locale: 'ko-KR',
     });
     const page = await context.newPage();
     const responses = [];
@@ -67,10 +68,11 @@ test(
     account.token = await signInPlanningMember(page, account, 'sign-up');
     assert.ok(account.token, '신규 계정의 세션 발급을 확인합니다.');
     await expect(page).toHaveURL(/\/profile-setup/);
-    await page.getByRole('button', { name: '선택 안 함', exact: true }).click();
+    // 새 회원은 닉네임만 정하면 시작하고, 사진은 나중에 추가할 수 있다.
     await page
-      .getByRole('button', { name: '설정하고 여행 시작하기', exact: true })
-      .click();
+      .getByLabel('닉네임', { exact: true })
+      .fill(`여행${String(Date.now()).slice(-6)}`);
+    await page.getByRole('button', { name: '시작하기', exact: true }).click();
     await expect(page).toHaveURL(/\/new-trip\?.*handoff=/);
     await expect(
       page.getByRole('textbox', { name: '여행 이름 · 선택', exact: true }),
@@ -355,7 +357,7 @@ test(
       if (path === '/footprints')
         await expect(
           resumed.getByRole('button', {
-            name: '내 발자국 공유하기',
+            name: '내 여행 공유하기',
             exact: true,
           }),
         ).toBeVisible();
@@ -368,6 +370,7 @@ test(
     const reopened = await browser.newContext({
       viewport: { width: 320, height: 844 },
       reducedMotion: 'reduce',
+      locale: 'ko-KR',
     });
     const restored = await reopened.newPage();
     await restored.goto(`${webOrigin}/login`);

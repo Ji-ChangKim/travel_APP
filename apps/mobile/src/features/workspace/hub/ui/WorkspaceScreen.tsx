@@ -16,6 +16,7 @@ import { colors } from '@/constants/theme';
 import { returnFromPath } from '@/features/auth/model/authReturn';
 import { useTripStore } from '@/stores/useTripStore';
 import WorkspaceView from './WorkspaceView';
+import MemberRequiredNotice from './MemberRequiredNotice';
 import { useWorkspaceController } from '../manager/useWorkspaceController';
 
 // 인증 복원과 계정·여행별 화면 수명을 연결한다.
@@ -88,7 +89,17 @@ function WorkspaceContent(props: {
 }) {
   useLocale();
   // 훅은 조건 없이 호출하고 기존 계정·경로 key가 초안과 요청 수명을 분리한다.
-  return <WorkspaceView {...useWorkspaceController(props)} />;
+  const controller = useWorkspaceController(props);
+  return (
+    <>
+      <WorkspaceView {...controller} />
+      <MemberRequiredNotice
+        intent={controller.memberGate}
+        onLogin={controller.confirmMemberGate}
+        onClose={controller.closeMemberGate}
+      />
+    </>
+  );
 }
 
 // 초안 복원이 끝나기 전에 빈 생성 폼을 먼저 마운트하지 않는다.

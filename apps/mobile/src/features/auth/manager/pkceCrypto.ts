@@ -53,6 +53,6 @@ export function ensurePkceCrypto(): void {
 function rejectCrypto(): never {
   // 네이티브는 새 빌드, 웹은 보안 origin에서 재시도하도록 안내한다.
   throw new Error(
-    '보안 로그인 기능을 사용할 수 없습니다. 앱을 업데이트하거나 HTTPS 웹 주소에서 다시 시도해 주세요.',
+    '지금은 로그인할 수 없어요. 앱을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요.',
   );
 }

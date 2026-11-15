@@ -228,7 +228,7 @@ export default function DaySchedule(props: Props) {
                     testID="schedule-empty-keywords"
                   >
                     <Text style={s.keywordHeader}>
-                      {t('추천 키워드로 바로 찾기')}
+                      {t('추천 키워드로 일정 추가')}
                     </Text>
                     <View style={s.keywordChipRow}>
                       {keywords.map((chip, index) => (

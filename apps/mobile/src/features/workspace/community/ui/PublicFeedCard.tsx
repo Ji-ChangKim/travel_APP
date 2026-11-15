@@ -34,42 +34,46 @@ export default function PublicFeedCard(props: CommunityFeedPostProps) {
     setBlock,
   } = props;
   const region = [post.country, post.city].filter(Boolean).join(' · ');
-  const month = `${post.startDate.slice(0, 4)}년 ${Number(post.startDate.slice(5, 7))}월 ${post.kind === 'plan' ? '계획' : '여행'}`;
+  const month = t(
+    post.kind === 'plan' ? '{p0}년 {p1}월 계획' : '{p0}년 {p1}월 여행',
+    {
+      p0: post.startDate.slice(0, 4),
+      p1: Number(post.startDate.slice(5, 7)),
+    },
+  );
   const companion = resolveCompanionBadge(post.title, post.kind);
 
   return (
     <View style={s.post} testID={`public-feed-card-${post.id}`}>
-      <View style={s.cover}>
-        <View
-          pointerEvents="none"
-          testID="public-feed-location"
-          style={largeText ? s.locationInline : s.location}
-        >
-          <View style={s.locationBadge}>
-            <MaterialIcons name="location-on" size={14} color={c.pin} />
-            <Text style={s.locationText}>{region}</Text>
+      {/* 공개 사진이 없으면 빈 표지 대신 본문만 보여 목록을 촘촘하게 유지한다. */}
+      {post.photoPath ? (
+        <View style={s.cover}>
+          <View
+            pointerEvents="none"
+            testID="public-feed-location"
+            style={largeText ? s.locationInline : s.location}
+          >
+            <View style={s.locationBadge}>
+              <MaterialIcons name="location-on" size={14} color={c.pin} />
+              <Text style={s.locationText}>{region}</Text>
+            </View>
           </View>
-        </View>
-        {post.photoPath ? (
           <CommunityPhoto
             path={post.photoPath}
             userId={userId || 'public'}
             coverHeight={208}
             edgeToEdge
           />
-        ) : (
-          <View style={s.noPhoto}>
-            <Ionicons name="map-outline" size={44} color={c.muted} />
-            <Text style={s.meta}>{t('공개 사진 없이 담은 여행')}</Text>
-          </View>
-        )}
-        <View pointerEvents="none" style={s.coverOverlay} />
-      </View>
+          <View pointerEvents="none" style={s.coverOverlay} />
+        </View>
+      ) : null}
       <View style={s.body}>
         <View style={s.badges}>
-          <View style={[s.badge, s.regionBadge]}>
-            <Text style={s.regionText}>{region}</Text>
-          </View>
+          {post.photoPath ? null : (
+            <View style={[s.badge, s.regionBadge]}>
+              <Text style={s.regionText}>{region}</Text>
+            </View>
+          )}
           <View style={[s.badge, s.durationBadge]}>
             <Text style={s.durationText}>{communityFeedPeriod(post)}</Text>
           </View>

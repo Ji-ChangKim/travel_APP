@@ -31,7 +31,7 @@ export default function ReceiptDuplicates({
         <Text style={l.section}>{t('이미 등록한 영수증이에요')}</Text>
         <Text>
           {t(
-            '같은 원본으로 새 결제를 만들 수 없어요. 기존 기록을 확인한 뒤 돌아가 주세요.',
+            '같은 영수증으로 지출을 두 번 만들 수 없어요. 기존 기록을 확인해 주세요.',
           )}
         </Text>
         <ReceiptDetails receipt={review.exact} />

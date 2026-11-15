@@ -196,3 +196,57 @@ test('월별 집계 DB가 없는 검색은 Google 호출 없이 중단한다', a
   assert.equal(response.status, 503);
   assert.equal(calls.length, 1);
 });
+
+// 서버가 발급하지 않은 자기 신고 게스트 식별자로는 유료 공급자를 호출할 수 없다.
+test('게스트 자기 신고 헤더는 장소·항공 조회에서 인증으로 인정하지 않는다', async () => {
+  const calls: Request[] = [];
+  const rejectingFetcher: typeof fetch = async (input, init) => {
+    calls.push(new Request(input, init));
+    // 실제 인증 서버처럼 발급하지 않은 토큰은 거부한다.
+    return String(input).includes('/auth/')
+      ? Response.json({ message: 'invalid token' }, { status: 401 })
+      : Response.json({ places: [] });
+  };
+  const app = createApp(rejectingFetcher);
+  for (const path of [
+    '/api/v1/places/search?q=도쿄',
+    '/api/v1/flights/lookup?number=KE703&date=2026-11-20',
+  ]) {
+    const response = await app.request(
+      path,
+      {
+        headers: {
+          Authorization: 'Bearer guest:00000000-0000-4000-8000-000000000099',
+        },
+      },
+      env,
+    );
+    assert.equal(response.status, 401, path);
+  }
+  assert.equal(calls.filter((call) => !call.url.includes('/auth/')).length, 0);
+});
+
+// 메모리 기반 게스트 백업 경로는 제공하지 않는다.
+test('게스트 메모리 백업 경로는 열려 있지 않다', async () => {
+  const app = createApp(fetcher([]));
+  const id = '00000000-0000-4000-8000-000000000099';
+  const read = await app.request(
+    `/public/guest-workspace/${id}`,
+    { headers: { Authorization: `Bearer guest:${id}` } },
+    env,
+  );
+  const write = await app.request(
+    `/public/guest-workspace/${id}`,
+    {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer guest:${id}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ownerId: id, trips: [] }),
+    },
+    env,
+  );
+  assert.equal(read.status, 404);
+  assert.equal(write.status, 404);
+});

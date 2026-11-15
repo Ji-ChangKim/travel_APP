@@ -15,9 +15,10 @@ import useLoginController from '@/features/auth/manager/useLoginController';
 import AuthFailureNotice from '@/features/auth/ui/AuthFailureNotice';
 import { loginStyles as styles } from '@/features/auth/styles/loginStyles';
 import { homeDestination } from '@/features/workspace/home/model/homeDestinations';
-import Constants from 'expo-constants';
+import { useState } from 'react';
 import { welcomeStyles as brandStyles } from '@/features/auth/styles/welcomeStyles';
 import GuestLinkNotice from '@/features/auth/ui/GuestLinkNotice';
+import GuestStartConfirm from '@/features/auth/ui/GuestStartConfirm';
 
 // 제공한 여행 이미지와 문구로 앱의 첫 인증 화면을 표시한다.
 function LoginHero({
@@ -55,27 +56,16 @@ function LoginHero({
   );
 }
 
-// 게스트 선택에 필요한 저장 범위와 시작 버튼만 하나의 카드에 모은다.
+// 게스트 시작 버튼만 두고, 저장 범위는 누르는 순간 팝업으로 확인한다.
 function GuestStart({
   controller,
 }: {
   controller: ReturnType<typeof useLoginController>;
 }) {
   useLocale();
-  // 계정을 만들지 않은 여행도 이 기기에서 바로 시작할 수 있다.
+  const [confirm, setConfirm] = useState(false);
   return (
-    <View style={styles.guestCard}>
-      <View style={styles.guestHeading}>
-        <View style={styles.guestIcon} accessible={false}>
-          <Ionicons name="compass-outline" size={23} color={colors.secondary} />
-        </View>
-        <View style={styles.guestCopy}>
-          <Text style={styles.guestTitle}>{t('가볍게 여행을 시작해요')}</Text>
-          <Text style={styles.guestDescription}>
-            {t('가입 없이 시작해요. 기록은 이 기기에만 저장돼요.')}
-          </Text>
-        </View>
-      </View>
+    <>
       <LoginButton
         label={
           controller.operation === 'guest'
@@ -85,12 +75,17 @@ function GuestStart({
         variant="primary"
         busy={controller.operation === 'guest'}
         disabled={controller.busy}
-        onPress={controller.startGuest}
+        onPress={() => setConfirm(true)}
         trailing={
           <Ionicons name="arrow-forward" size={18} color={colors.textLight} />
         }
       />
-    </View>
+      <GuestStartConfirm
+        visible={confirm}
+        onConfirm={controller.startGuest}
+        onClose={() => setConfirm(false)}
+      />
+    </>
   );
 }
 
@@ -107,13 +102,6 @@ function ExistingSession({
       <Text style={styles.sessionTitle}>
         {controller.currentUser.nickname}
         {t('님, 반가워요')}
-      </Text>
-      <Text style={styles.status}>
-        {controller.currentUser.authProvider === 'guest'
-          ? t(
-              '이 기기의 여행을 이어가세요. Google 계정으로 연결하면 새 여행을 계정에 보관할 수 있어요.',
-            )
-          : t('나의 여행을 이어서 기록해 보세요.')}
       </Text>
       <LoginButton
         label={
@@ -198,18 +186,8 @@ export default function LoginScreen() {
           />
           {(!controller.currentUser ||
             force_auth_entry === '1' ||
-            reauth === '1') && (
-            <>
-              <View style={styles.guestDivider} accessible={false} />
-              <GuestStart controller={controller} />
-            </>
-          )}
+            reauth === '1') && <GuestStart controller={controller} />}
         </View>
-        <Text style={styles.status}>
-          {t('TripPrint MVP - {version}', {
-            version: Constants.expoConfig?.version || '0.0.1',
-          })}
-        </Text>
       </ScrollView>
       <AuthFailureNotice controller={controller} />
       {link === '1' &&

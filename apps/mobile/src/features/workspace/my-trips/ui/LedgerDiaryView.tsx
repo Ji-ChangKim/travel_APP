@@ -131,9 +131,9 @@ export function renderDiaryContent({
             <Text style={s.meta}>
               {snapshot.postId
                 ? t(
-                    '발견에 공개 사본이 있어요. 원본 수정은 자동 공개되지 않아요.',
+                    '커뮤니티에 공개한 버전이 있어요. 여행을 고쳐도 공개한 내용은 자동으로 바뀌지 않아요.',
                   )
-                : t('아직 발견에 공개하지 않은 원본이에요.')}
+                : t('아직 커뮤니티에 공개하지 않은 여행이에요.')}
             </Text>
           </View>
         )}

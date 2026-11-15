@@ -68,28 +68,14 @@ async function attachSession(
   return next();
 }
 
-// 전체 M1 API에 실제 인증 검사를 적용하되, 허용된 조회 경로는 게스트 세션도 수용한다.
+// 전체 M1 API에 실제 인증 검사를 적용한다.
+// 서버가 발급·검증하지 않은 'guest:<UUID>' 같은 자기 신고 식별자는 받지 않는다.
+// 누구나 임의 UUID로 유료 외부 API(장소·항공 조회)를 호출할 수 있게 되기 때문이다.
 function sessionMiddleware(
   fetcher: typeof fetch,
 ): MiddlewareHandler<ApiEnvironment> {
   // 인증 결과가 확인된 뒤에만 라우트로 진행한다.
   return (c, next) => {
-    const authHeader = c.req.header('Authorization') ?? '';
-    const guestMatch = /^Bearer guest:([0-9a-f-]{36})$/i.exec(authHeader);
-    if (
-      guestMatch &&
-      c.req.method === 'GET' &&
-      /^\/api\/v1\/(places\/search|places\/import|places\/[^/]+|flights\/lookup)$/.test(
-        c.req.path,
-      ) &&
-      foundationUuidSchema.safeParse(guestMatch[1]).success
-    ) {
-      return attachSession(c, next, {
-        userId: guestMatch[1]!,
-        token: `guest:${guestMatch[1]!}`,
-        isAnonymous: true,
-      });
-    }
     // 실제 Auth 사용자 검증을 단일 비동기 흐름으로 실행한다.
     return verifySession(c.env, c.req.header('Authorization'), fetcher).then(
       (session) => {

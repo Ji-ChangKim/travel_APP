@@ -13,6 +13,7 @@ import { Action } from '../../shared/ui/ui';
 import type { WorkspaceDraftKind } from '../model/workspaceDrafts';
 import type { WorkspaceScreenActions } from '../model/workspaceScreenActions';
 import { styles } from '../styles/workspaceStyles';
+import { localToday } from '../../home/model/homeDates';
 
 type RenderWorkspaceSharingProps = {
   owner: boolean;
@@ -38,6 +39,9 @@ export function renderWorkspaceSharing({
   openDraft,
   actions,
 }: RenderWorkspaceSharingProps) {
+  // 날짜 미정 여행은 시작 여부를 알 수 없으므로 기존처럼 정리·기록 공유를 열어 둔다.
+  const started =
+    !snapshot.trip.startDate || snapshot.trip.startDate <= localToday();
   return (
     owner &&
     activeSection === 'share' && (
@@ -95,25 +99,31 @@ export function renderWorkspaceSharing({
             return openDraft('plan-share');
           }}
         />
-        {snapshot.trip.status !== 'COMPLETED' &&
+        {/* 아직 시작하지 않은 여행에는 기록 정리·기록 공유를 보여 주지 않는다. */}
+        {started &&
+          snapshot.trip.status !== 'COMPLETED' &&
           snapshot.trip.status !== 'ARCHIVED' && (
             <PublishReadiness
               disabled={busy || scanning || hasPending}
               onComplete={actions.completeTrip}
             />
           )}
-        <Action
-          label={
-            snapshot.postId
-              ? t('여행기록으로 바꿔 공유')
-              : t('여행기록 공유하기')
-          }
-          disabled={snapshot.trip.status !== 'COMPLETED' || busy || hasPending}
-          onPress={() => {
-            // 새 공개 폼은 모든 민감 항목을 선택 해제한다.
-            openDraft('record-share');
-          }}
-        />
+        {started && (
+          <Action
+            label={
+              snapshot.postId
+                ? t('여행기록으로 바꿔 공유')
+                : t('여행기록 공유하기')
+            }
+            disabled={
+              snapshot.trip.status !== 'COMPLETED' || busy || hasPending
+            }
+            onPress={() => {
+              // 새 공개 폼은 모든 민감 항목을 선택 해제한다.
+              openDraft('record-share');
+            }}
+          />
+        )}
         {snapshot.postId && (
           <Action
             variant="danger"

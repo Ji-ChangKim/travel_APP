@@ -69,7 +69,7 @@ function RetainedOriginal(props: Parameters<typeof ReceiptOriginal>[0]) {
         </ScrollView>
       )}
       <LedgerAction
-        label={expanded ? t('원본 접고 입력 계속') : t('원본 확대')}
+        label={expanded ? t('사진 접고 입력 계속') : t('원본 확대')}
         disabled={props.disabled || !query.data || query.isError}
         onPress={() => {
           setFailed(false);

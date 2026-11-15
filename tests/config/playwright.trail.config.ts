@@ -11,6 +11,8 @@ export default defineConfig({
   timeout: 90000,
   use: {
     channel: 'chrome',
+    // 앱이 기기 언어를 따르므로 한국어 문구 기준 검사는 한국어 브라우저로 실행한다.
+    locale: 'ko-KR',
     baseURL: 'http://127.0.0.1:8851',
     viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',

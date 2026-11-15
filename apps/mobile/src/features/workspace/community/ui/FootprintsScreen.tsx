@@ -282,7 +282,7 @@ function ArchiveCard({
   return (
     <View style={s.card}>
       <Text style={s.eyebrow}>
-        {snapshot?.postId ? t('공개 사본 있음 · 개인 원본') : t('여행 완료')}
+        {snapshot?.postId ? t('커뮤니티에 공개 중') : t('여행 완료')}
       </Text>
       <Text accessibilityRole="header" style={s.section}>
         {trip.title}

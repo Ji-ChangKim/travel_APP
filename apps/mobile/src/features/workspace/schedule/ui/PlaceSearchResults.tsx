@@ -3,6 +3,7 @@ import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { FoundationClientError, searchPlaces } from '@wherego/api-client';
 import { z } from 'zod';
 import { GoogleAttribution, googlePlaceSchema } from './GooglePlace';
@@ -29,6 +30,7 @@ type State = {
 // 검색 결과는 화면 메모리에서만 확인하고 장소 ID만 편집 폼에 전달한다.
 export default function PlaceSearchResults(props: Props) {
   useLocale();
+  const router = useRouter();
   // 부모의 계정·도시·검색어·잠금 변경은 컴포넌트를 교체해 이전 요청을 취소한다.
   const [state, setState] = useState<State>({
     busy: false,
@@ -159,11 +161,24 @@ export default function PlaceSearchResults(props: Props) {
               '검색 결과 없이도 입력한 제목으로 바로 일정을 저장할 수 있어요.',
             )}
           </Text>
+          {state.error === loginRequiredError ? (
+            // 게스트는 서버 세션이 없어 검색할 수 없으므로 로그인으로 이어지는 행동을 함께 둔다.
+            <Button
+              label={t('Google 계정으로 로그인')}
+              disabled={props.disabled}
+              onPress={() => {
+                return router.push('/login');
+              }}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>
   );
 }
+
+const loginRequiredError =
+  '로그인 후 다시 검색해 주세요. 직접 입력하거나 Google Maps에서 찾을 수도 있어요.';
 
 // 인증된 현재 검색 경로의 응답을 화면 계약으로 검증한다.
 function lookupPlaces(userId: string, query: string, signal: AbortSignal) {
@@ -189,6 +204,6 @@ function searchError(error?: unknown) {
   }
   return error instanceof FoundationClientError &&
     [401, 403].includes(error.status)
-    ? '로그인 후 다시 검색해 주세요. 직접 입력하거나 Google Maps에서 찾을 수도 있어요.'
+    ? loginRequiredError
     : '장소를 찾지 못했어요. 다시 검색하거나 직접 입력해 주세요.';
 }

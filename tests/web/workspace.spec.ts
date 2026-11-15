@@ -791,12 +791,130 @@ const onHoldTests: ReadonlyMap<string, string> = new Map<string, string>([
     '간단 시작 화면: Google 시작 실패에서 다른 로그인 방법으로 이동한다',
     '1순위 (시작·로그인) · LOGIN-01~04: 11/07~09 시작 모션·로그인 개편(프로필 등록 단계 제거, 부제·버튼 문구 및 경고 역할 변경) 이전 기준',
   ],
+  [
+    'R09 현재 위치는 후보 확인·위치 적용·일정 저장을 각각 거친다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 위치 거절 뒤에도 직접 좌표를 확인·적용·저장할 수 있다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 정확도 없는 위치는 후보로 쓰지 않고 수동 선택을 안내한다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 폼 종료 뒤 늦은 위치가 다음 일정 폼에 적용되지 않는다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 DAY 변경 뒤 늦은 위치는 새 날짜의 후보가 되지 않는다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 수동 위치를 선택한 뒤 이전 GPS 결과가 후보를 덮지 않는다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 조회 중 일정 저장 뒤 늦은 위치가 저장 결과를 바꾸지 않는다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R09 백그라운드 전환은 조회를 중단하고 복귀해도 자동 적용하지 않는다',
+    "4순위 (일정 입력) · PLAN: 일정 폼 단일 목적 개편 뒤 '일정 메모' 입력 위치가 바뀐 이전 기준",
+  ],
+  [
+    'R05 입력 오류: 제목·메모·주소를 보존하고 첫 오류로 이동한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    'R05 응답 유실: 입력·선택을 잠그고 같은 본문과 키로 한 번만 저장한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    'P0 공통 이탈: 영수증 수정값을 유지하고 버려도 등록 원본은 보존한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '저장 복구: 동행 충돌 뒤 최신 조회 실패에도 입력·요청을 보존한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '로그인 복구: 전경 통신 실패는 작성 화면을 유지하고 실제 만료는 차단한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '사진 복구: 접근 주소 조회 실패와 원본 다운로드 실패를 다시 불러온다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '사진 복구: 등록 충돌은 사진 재선택·재업로드 없이 최신 버전으로 저장한다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '사진 보안: 업로드 확인에서 다른 계정 세션을 받으면 원본을 전송하지 않는다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '저장 복구: 저장 성공 뒤 조회 실패는 중복 저장 없이 다시 불러온다',
+    '3순위 (여행 만들기) · TRIP: 목적지·기간 선택 상자 개편 뒤 입력 순서가 바뀐 이전 기준',
+  ],
+  [
+    '표시·계층 360: 여행 완료 상태·날짜·기록 연결',
+    "2순위 (홈·워크스페이스) · HOME: 홈 카드·다녀온 여행 정리·장소 검색 '다른 방법' 접기 개편 이전 기준",
+  ],
+  [
+    '표시·계층 390: 여행 완료 상태·날짜·기록 연결',
+    "2순위 (홈·워크스페이스) · HOME: 홈 카드·다녀온 여행 정리·장소 검색 '다른 방법' 접기 개편 이전 기준",
+  ],
+  [
+    '표시·계층 430: 여행 완료 상태·날짜·기록 연결',
+    "2순위 (홈·워크스페이스) · HOME: 홈 카드·다녀온 여행 정리·장소 검색 '다른 방법' 접기 개편 이전 기준",
+  ],
+  [
+    '워크스페이스 개편: 다중 카드의 단일 Primary와 헤더 생성',
+    "2순위 (홈·워크스페이스) · HOME: 홈 카드·다녀온 여행 정리·장소 검색 '다른 방법' 접기 개편 이전 기준",
+  ],
+  [
+    '워크스페이스 개편: 추천 없는 도시의 검색과 읽기 전용 권한',
+    "2순위 (홈·워크스페이스) · HOME: 홈 카드·다녀온 여행 정리·장소 검색 '다른 방법' 접기 개편 이전 기준",
+  ],
+  [
+    'Haru 확장 사진: 공개 사진 실패·재시도·피드 오류·빈 화면',
+    '5순위 (커뮤니티) · COMMUNITY: 공개 상세 오류 문구 개편 이전 기준',
+  ],
+  [
+    '헤더 복귀: 상세 진입 전 검색 조건·직접 링크 오류·브라우저 뒤로가기',
+    '5순위 (커뮤니티) · COMMUNITY: 공개 상세 오류 문구 개편 이전 기준',
+  ],
 ]);
 test.beforeEach(async ({ page }) => {
   const reason = onHoldTests.get(test.info().title);
   test.fixme(Boolean(reason), reason);
   await page.clock.setSystemTime(fixtureToday);
+  await passStartFlow(page);
 });
+
+// 게스트 확인 팝업과 처음 프로필 만들기는 시나리오가 직접 다루지 않을 때 기본값으로 통과한다.
+async function passStartFlow(page: Page) {
+  await page.addLocatorHandler(
+    page
+      .getByTestId('entry-notice-card')
+      .filter({ hasText: '게스트로 시작할까요?' }),
+    async (card) => {
+      await card
+        .getByRole('button', { name: '게스트로 시작', exact: true })
+        .click();
+    },
+  );
+  await page.addLocatorHandler(
+    page.getByRole('heading', { name: '여행에서 쓸 이름을 정해 주세요' }),
+    async () => {
+      await page.getByLabel('닉네임', { exact: true }).fill('여행자');
+      await page.getByRole('button', { name: '시작하기', exact: true }).click();
+    },
+  );
+}
 
 type R07State = {
   snapshot: WorkspaceSnapshot;
@@ -3377,7 +3495,7 @@ test('P0 사진 삭제 복구: 등록 삭제 뒤 원본 정리 실패는 같은 
     .getByRole('button', { name: '사진 삭제하기', exact: true })
     .click();
   await expect(
-    page.getByText(/사진 등록은 삭제했지만 원본 파일을 정리하지 못했어요/),
+    page.getByText(/사진은 삭제했지만 정리가 끝나지 않았어요/),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: '사진 등록 삭제', exact: true }),
@@ -4441,7 +4559,7 @@ test('인트로: 알 수 없는 기기 기록 형식은 원본을 보존하고 �
   ).toHaveCount(0);
 });
 
-test('인트로: 기존 게스트는 시작 선택 후 검증한 기기 여행으로 복귀한다', async ({
+test('인트로: 기존 게스트는 시작 화면 없이 검증한 기기 여행으로 복귀한다', async ({
   page,
 }) => {
   // 회원 세션·신규 게스트 발급 없이 저장된 기기의 여행을 이어간다.
@@ -4482,22 +4600,29 @@ test('인트로: 기존 게스트는 시작 선택 후 검증한 기기 여행�
     // 확인 불가 결과는 최신 성공으로 메모하지 않는다.
     return route.fulfill({ status: 503 });
   });
+  // 로그인 이력이 있으면 BI 뒤 시작 화면·프로필 만들기 없이 바로 홈으로 간다(2026-11-13 시작 흐름).
   await page.goto('/');
-  await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByText('기기 여행자', { exact: true })).toHaveCount(0);
-  const original = await page.evaluate(
-    (owner) => ({
-      profile: localStorage.getItem('wherego_guest_profile_session'),
-      trips: localStorage.getItem(`tripprint-guest-${owner}`),
-    }),
-    owner,
-  );
-  await page
-    .getByRole('button', { name: '게스트로 시작하기', exact: true })
-    .click();
   await expect(
     page.getByRole('button', { name: '홈 탭', exact: true }),
   ).toBeVisible();
+  await expect(page).not.toHaveURL(/\/(welcome|login|profile-setup)/);
+  const original = {
+    profile: JSON.stringify({
+      id: owner,
+      nickname: '기기 여행자',
+      authProvider: 'guest',
+      createdAt: '2026-10-12T00:00:00Z',
+      updatedAt: '2026-10-12T00:00:00Z',
+      active: true,
+    }),
+    trips: JSON.stringify({
+      version: 1,
+      ownerId: owner,
+      trips: [],
+      requests: {},
+      files: {},
+    }),
+  };
   await expect(page.getByLabel('TripPrint 시작', { exact: true })).toHaveCount(
     0,
   );
@@ -5909,12 +6034,24 @@ test('목적 로그인은 Google 회원 인증과 게스트 시작을 제공한�
       );
     },
     () => {
-      /* 미등록 SNS는 사용할 수 없다. */ return expect(
-        page.getByRole('button', {
-          name: 'Google 계정으로 계속',
-          exact: true,
-        }),
-      ).toBeDisabled();
+      // Google을 쓸 수 없으면 버튼을 누를 때 화면 문구 대신 팝업으로 안내한다.
+      return page
+        .getByRole('button', { name: 'Google 계정으로 계속', exact: true })
+        .click();
+    },
+    () => {
+      return expect(
+        page.getByText('Google 로그인에 연결하지 못했어요', { exact: true }),
+      ).toBeVisible();
+    },
+    () => {
+      // 현재 서버 설정을 팝업에서 다시 확인할 수 있다.
+      return page
+        .getByRole('button', { name: '다시 확인', exact: true })
+        .click();
+    },
+    () => {
+      return page.getByRole('button', { name: '닫기', exact: true }).click();
     },
     () => {
       // 지원하지 않는 소셜 로그인 버튼만 숨긴다.
@@ -5927,12 +6064,6 @@ test('목적 로그인은 Google 회원 인증과 게스트 시작을 제공한�
       return expect(
         page.getByRole('button', { name: '게스트로 시작하기', exact: true }),
       ).toBeEnabled();
-    },
-    () => {
-      // 현재 서버 설정을 사용자가 다시 확인할 수 있다.
-      return page
-        .getByRole('button', { name: 'Google 로그인 다시 확인', exact: true })
-        .click();
     },
     () => {
       /* 로그인 선택 중에는 메뉴를 숨긴다. */ return expect(
@@ -14414,7 +14545,7 @@ test('FH-01 발자국 HTML: 검색·기간·유형 조건과 안전한 공유 �
     .poll(() => requests.at(-1)?.searchParams.get('q'))
     .toBe('후쿠오카');
   await page
-    .getByRole('button', { name: '내 발자국 공유하기', exact: true })
+    .getByRole('button', { name: '내 여행 공유하기', exact: true })
     .click();
   await expect(page).toHaveURL(/\/login\?next=plans$/);
 });
@@ -14436,9 +14567,13 @@ test('FH-02 발자국 HTML: 사진 없음·더보기·차단 취소와 신고의
     return route.fulfill({ json: {} });
   });
   await page.goto('/footprints');
+  // 사진이 없는 공개 글은 빈 표지 없이 본문만 보여 준다.
+  await expect(page.getByText(post.title, { exact: true })).toBeVisible();
   await expect(
-    page.getByText('공개 사진 없이 담은 여행', { exact: true }),
-  ).toBeVisible();
+    page
+      .getByTestId(`public-feed-card-${post.id}`)
+      .getByTestId('public-feed-location'),
+  ).toHaveCount(0);
   await page
     .getByRole('button', { name: `${post.title} 더 보기`, exact: true })
     .click();

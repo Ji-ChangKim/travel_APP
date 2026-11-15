@@ -1,9 +1,6 @@
-import { useState } from 'react';
-import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 import Text from '@/components/ui/AppText';
-import ActionSheet from '@/components/ui/ActionSheet';
 import { colors } from '@/constants/theme';
 import { t } from '@/features/localization/translate';
 import { styles } from '../styles/myAccountStyles';
@@ -71,55 +68,34 @@ export function MyAccountArchiveMenu({
   );
 }
 
-// 환경설정 및 계정(앱 버전 정보) 리스트 카드를 표시한다.
-export function MyAccountSettingsMenu(
-  _props: Pick<MyAccountViewProps, 'router'>,
-) {
-  const [versionOpen, setVersionOpen] = useState(false);
-  const appVersion = Constants.expoConfig?.version || '0.0.2';
-
+// 설정 화면 하나로 언어·약관·버전·계정 관리를 모아 MY와 설정의 메뉴가 갈라지지 않게 한다.
+export function MyAccountSettingsMenu({
+  router,
+}: Pick<MyAccountViewProps, 'router'>) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{t('환경설정 및 계정')}</Text>
       <View style={styles.listCard}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('앱 버전 정보')}
-          onPress={() => setVersionOpen(true)}
+          accessibilityLabel={t('설정')}
+          onPress={() => router.push('/settings')}
           style={({ pressed }) => [
             styles.listRow,
             pressed && styles.listRowPressed,
           ]}
         >
           <View style={styles.softBlueIconBox}>
-            <Ionicons
-              name="information-circle-outline"
-              size={20}
-              color="#0F172A"
-            />
+            <Ionicons name="settings-outline" size={20} color="#0F172A" />
           </View>
           <View style={styles.listTextGroup}>
-            <Text style={styles.listTitle}>{t('앱 버전 정보')}</Text>
+            <Text style={styles.listTitle}>{t('설정')}</Text>
+            <Text style={styles.listSubtitle}>
+              {t('언어 · 약관 · 앱 버전 · 계정 관리')}
+            </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
       </View>
-
-      <ActionSheet
-        visible={versionOpen}
-        title={t('앱 버전 정보')}
-        onClose={() => setVersionOpen(false)}
-      >
-        <View style={styles.accountActions}>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t('현재 버전')}</Text>
-            <Text style={styles.infoValue}>{`v${appVersion}`}</Text>
-          </View>
-          <Text style={styles.settingDesc}>
-            TripPrint Native App · {`v${appVersion}`}
-          </Text>
-        </View>
-      </ActionSheet>
     </View>
   );
 }

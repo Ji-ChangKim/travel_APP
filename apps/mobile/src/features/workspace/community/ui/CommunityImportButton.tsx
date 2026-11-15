@@ -142,7 +142,7 @@ function ImportContent({
                 <Action
                   label={
                     model.retryOnly
-                      ? t('같은 요청 다시 확인')
+                      ? t('저장 결과 다시 확인')
                       : t('담고 일정 수정하기')
                   }
                   variant="primary"

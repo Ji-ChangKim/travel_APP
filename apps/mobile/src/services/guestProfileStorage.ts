@@ -5,6 +5,8 @@ import type { Profile } from '@wherego/domain';
 export const storedGuestSchema = z.object({
   id: z.string().uuid(),
   nickname: z.string().min(1),
+  // 새 게스트는 false로 시작해 프로필 만들기를 거친다. 필드가 없던 기존 게스트는 설정을 마친 것으로 본다.
+  nicknameConfigured: z.boolean().optional(),
   authProvider: z.literal('guest'),
   avatarUrl: z.string().nullable().optional(),
   bio: z.string().nullable().optional(),

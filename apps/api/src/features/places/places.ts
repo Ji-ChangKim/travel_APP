@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import type { ApiEnvironment } from '../../shared/types';
 import { rejectRequest } from '../../shared/errors';
 import { readBounded } from '../../shared/http/readBounded';
-import { reserveGoogleCall, reserveGuestPlaceSearch } from './googleUsage';
+import { reserveGoogleCall } from './googleUsage';
 
 const querySchema = z.string().trim().min(2).max(200);
 const responseSchema = z.object({
@@ -166,12 +166,8 @@ export async function searchPlaces(
 ): Promise<Response> {
   // 서버 비밀 키가 없으면 준비되지 않은 검색을 성공처럼 표시하지 않는다.
   querySchema.parse(c.req.query('q'));
-  const session = c.get('session');
-  if (session?.isAnonymous) {
-    await reserveGuestPlaceSearch(c.env, session.userId);
-  } else if (c.env.GOOGLE_PLACES_API_KEY) {
+  if (c.env.GOOGLE_PLACES_API_KEY)
     await reserveGoogleCall(c.env, 'text-search');
-  }
   return c.env.GOOGLE_PLACES_API_KEY
     ? fetcher('https://places.googleapis.com/v1/places:searchText', {
         method: 'POST',

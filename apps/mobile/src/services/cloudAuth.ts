@@ -114,7 +114,7 @@ export function emailSession(
             response.status === 409
               ? '이미 사용 중인 닉네임이에요. 다른 닉네임을 입력해 주세요.'
               : response.status === 429
-                ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.'
+                ? '요청이 많아요. 잠시 후 다시 시도해 주세요.'
                 : '이메일과 비밀번호를 확인하고 다시 시도해 주세요.',
           )
         : response.json().then((data: unknown) => {

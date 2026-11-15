@@ -40,7 +40,11 @@ export default function AccountRetirementConfirmation({
       />
       <Action
         label={t(
-          busy ? '요청 중…' : transfer ? '소유권 이전하기' : '계정 삭제 요청',
+          busy
+            ? '처리하고 있어요…'
+            : transfer
+              ? '소유권 이전하기'
+              : '계정 삭제 요청',
         )}
         variant="destructive"
         disabled={busy}

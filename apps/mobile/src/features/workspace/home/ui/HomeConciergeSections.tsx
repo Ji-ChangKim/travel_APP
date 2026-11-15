@@ -85,7 +85,7 @@ export function HomeGreetingSection({
                 ? `${matchedDest.city} · ${t('추천 시기')} ${seasonMonths}`
                 : [leadTrip.country, leadTrip.city]
                     .filter(Boolean)
-                    .join(' · ') || t('맞춤 동선 준비 중')}
+                    .join(' · ') || t('일정을 추가해 보세요')}
             </Text>
           </View>
         </View>
@@ -262,7 +262,6 @@ export function HomeEmptySection({
       <View style={s.section}>
         <View style={s.subHeaderRow}>
           <Text style={s.subHeaderTitle}>{t('추천 여행지 가이드')}</Text>
-          <Text style={s.subHeaderLink}>{t('관광청 공식 정보')}</Text>
         </View>
         <ScrollView
           horizontal
@@ -272,7 +271,7 @@ export function HomeEmptySection({
           {starterCities.map((dest) => {
             // 각 추천 목적지의 대표 사진과 계절 태그를 카드로 표시한다.
             const guide = cityGuides[dest.key];
-            const recordCount = cityRecordCounts?.[dest.city] ?? 3;
+            const recordCount = cityRecordCounts?.[dest.city] ?? 0;
             return (
               <Pressable
                 key={dest.key}
@@ -333,7 +332,7 @@ export function HomeVerifiedCoursesSection({
       <View style={s.courseHeaderRow}>
         <View style={s.courseHeaderTitleRow}>
           <Text accessibilityRole="header" style={s.courseHeaderTitle}>
-            {t('공식 여행 정보로 둘러보기')}
+            {t('추천 코스 둘러보기')}
           </Text>
           <Ionicons
             name="checkmark-circle-outline"
@@ -343,7 +342,7 @@ export function HomeVerifiedCoursesSection({
           />
         </View>
         <View style={s.courseHeaderBadgePill}>
-          <Text style={s.courseHeaderBadge}>{t('★ 공식 관광청 동선')}</Text>
+          <Text style={s.courseHeaderBadge}>{t('관광청 정보 참고')}</Text>
         </View>
       </View>
 
@@ -379,22 +378,22 @@ export function HomeVerifiedCoursesSection({
                   {t(course.title)}
                 </Text>
                 <Text style={s.courseSpots} numberOfLines={2}>
-                  ⛩️ {t(course.spots)}
+                  📍 {t(course.spots)}
                 </Text>
               </Pressable>
-              {(cityRecordCounts?.[course.cityTag] ?? 3) > 0 &&
+              {(cityRecordCounts?.[course.cityTag] ?? 0) > 0 &&
               onOpenCommunityCity ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('이 도시 다녀온 기록 {p0}개', {
-                    p0: cityRecordCounts?.[course.cityTag] ?? 3,
+                    p0: cityRecordCounts?.[course.cityTag] ?? 0,
                   })}
                   onPress={() => onOpenCommunityCity(course.cityTag)}
                   style={{ paddingVertical: 4 }}
                 >
                   <Text style={s.subHeaderLink}>
                     {t('이 도시 다녀온 기록 {p0}개', {
-                      p0: cityRecordCounts?.[course.cityTag] ?? 3,
+                      p0: cityRecordCounts?.[course.cityTag] ?? 0,
                     })}{' '}
                     →
                   </Text>
@@ -467,7 +466,6 @@ export function HomeCoreToolsGrid({
         <Text accessibilityRole="header" style={s.toolsSectionTitle}>
           {t('여행 전·중 핵심 도구')}
         </Text>
-        <Text style={s.toolsHeaderSub}>{t('오프라인 지원')}</Text>
       </View>
 
       <View style={[s.toolsGrid, large && { flexDirection: 'column' }]}>

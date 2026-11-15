@@ -7,6 +7,7 @@ import ActionSheet from '@/components/ui/ActionSheet';
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { renderAccountProfile } from './AccountProfileCard';
+import GuestNicknameEditor from './GuestNicknameEditor';
 import { useMemberProfileEditor } from '../manager/useMemberProfileEditor';
 import type { AccountProfileProps } from '../model/myAccountTypes';
 import { styles } from '../styles/myAccountStyles';
@@ -56,9 +57,17 @@ export default function MemberProfileCard(props: AccountProfileProps) {
                 </Text>
               </>
             ) : props.currentUser?.authProvider === 'guest' ? (
-              <Text style={styles.inputHint}>
-                {t('닉네임과 사진을 바꾸려면 Google 계정으로 로그인해 주세요.')}
-              </Text>
+              <>
+                <GuestNicknameEditor
+                  key={props.currentUser.id}
+                  guest={props.currentUser}
+                />
+                <Text style={styles.inputHint}>
+                  {t(
+                    '프로필 사진은 Google 계정으로 로그인하면 바꿀 수 있어요.',
+                  )}
+                </Text>
+              </>
             ) : null}
             {(editor.profile.isError || editor.photoError) && (
               <>

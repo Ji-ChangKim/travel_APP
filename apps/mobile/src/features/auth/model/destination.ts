@@ -52,6 +52,14 @@ function memberDestination(
       });
 }
 
+// 닉네임을 아직 정하지 않은 게스트·회원만 프로필 만들기를 거친다.
+// 값이 없는 과거 프로필은 이미 쓰던 사용자이므로 다시 묻지 않는다.
+export function needsProfileSetup(
+  account: { nicknameConfigured?: boolean } | null | undefined,
+): boolean {
+  return account?.nicknameConfigured === false;
+}
+
 // 설정을 마친 회원은 대기 초대·장소 공유 또는 새 여행 작성으로 돌아간다.
 export function completedDestination(
   next?: string,
@@ -61,6 +69,11 @@ export function completedDestination(
   context: AuthReturn = {},
 ): Promise<Href> {
   const account = useTripStore.getState().currentUser;
+  if (needsProfileSetup(account))
+    return Promise.resolve({
+      pathname: '/profile-setup',
+      params: authReturn(next, destination, tripId, context),
+    });
   if (
     !linkChecked &&
     account &&

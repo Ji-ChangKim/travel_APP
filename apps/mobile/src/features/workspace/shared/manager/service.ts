@@ -286,7 +286,7 @@ export function removeImage(userId: string, path?: string): Promise<void> {
               // 실패는 원본 삭제 성공으로 표시하지 않는다.
               return response.ok
                 ? undefined
-                : fail('원본 삭제를 확인하지 못했습니다. 다시 시도해 주세요.');
+                : fail('삭제됐는지 확인하지 못했어요. 다시 시도해 주세요.');
             });
       });
 }

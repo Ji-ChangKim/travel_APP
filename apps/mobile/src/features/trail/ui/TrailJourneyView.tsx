@@ -239,7 +239,7 @@ function ReceiptCard({
       <Text style={styles.small}>{receipt.attachment.name}</Text>
       <View style={styles.row}>
         <TrailAction
-          label={t('원본 열기')}
+          label={t('원래 게시물 보기')}
           secondary
           onPress={openAttachment.bind(null, model, receipt.attachment)}
         />

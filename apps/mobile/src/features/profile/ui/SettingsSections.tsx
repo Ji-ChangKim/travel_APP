@@ -66,7 +66,7 @@ export function SettingsAccountSection({
                   {t('Google 계정 연결 / 전환하기')}
                 </Text>
                 <Text style={styles.listSubtitle}>
-                  {t('클라우드에 여행을 안전하게 보관해요')}
+                  {t('기기를 바꿔도 여행을 이어서 볼 수 있어요')}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -192,7 +192,7 @@ export function SettingsAppInfo() {
           </View>
           <View style={styles.listTextGroup}>
             <Text style={styles.listTitle}>{t('앱 버전')}</Text>
-            <Text style={styles.listSubtitle}>TripPrint Native App</Text>
+            <Text style={styles.listSubtitle}>TripPrint</Text>
           </View>
           <Text style={styles.listValue}>{appVersion}</Text>
         </View>
@@ -308,7 +308,7 @@ export function SettingsManagementSection({
             <Text style={styles.listTitleDanger}>{t('로그아웃')}</Text>
             <Text style={styles.listSubtitle}>
               {isGuest
-                ? t('현재 기기의 게스트 세션을 종료해요')
+                ? t('이 기기에서 게스트 이용을 끝내요')
                 : t('현재 계정에서 로그아웃해요')}
             </Text>
           </View>

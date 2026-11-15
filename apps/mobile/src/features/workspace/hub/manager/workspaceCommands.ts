@@ -127,7 +127,7 @@ export function useWorkspaceCommands({
           // 성공한 등록 삭제를 다시 생성하거나 미저장으로 안내하지 않는다.
           return Promise.reject(
             new UserFacingError(
-              '사진 등록은 삭제했지만 원본 파일을 정리하지 못했어요. 다시 저장하기를 눌러 마무리해 주세요.',
+              '사진은 삭제했지만 정리가 끝나지 않았어요. 다시 저장하기를 눌러 마무리해 주세요.',
             ),
           );
         });

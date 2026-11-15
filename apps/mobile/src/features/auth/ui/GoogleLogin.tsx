@@ -1,19 +1,18 @@
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
-import Text from '@/components/ui/AppText';
-import { View } from 'react-native';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import CenteredNoticeModal from '@/components/ui/CenteredNoticeModal';
+import DesignButton from '@/components/ui/DesignButton';
 import { socialAvailability } from '../manager/oauth';
-import LoginButton from './LoginButton';
-import { loginStyles as styles } from '../styles/loginStyles';
 import GoogleBrandButton from './GoogleBrandButton';
 
-// 현재 제공하는 Google 로그인만 서버 상태에 맞춰 표시한다.
+// 현재 제공하는 Google 로그인만 서버 상태에 맞춰 시작한다.
+// 이용할 수 없을 때는 화면에 안내문을 늘어놓지 않고, 버튼을 누른 사람에게만 팝업으로 알린다.
 export default function GoogleLogin({
   busy,
   disabled,
   onPress,
-  presentation = 'default',
 }: {
   busy: boolean;
   disabled: boolean;
@@ -21,44 +20,46 @@ export default function GoogleLogin({
   presentation?: 'default' | 'welcome';
 }) {
   useLocale();
-  // 미등록 공급자를 실행하지 않고 조회 실패 시 재시도를 제공한다.
+  const [unavailable, setUnavailable] = useState(false);
+  // 미등록 공급자를 실행하지 않고 조회 실패 시 재확인을 제공한다.
   const providers = useQuery({
     queryKey: ['social-providers'],
     queryFn: socialAvailability,
     retry: false,
   });
-  // 공식 Google G 원본을 색상 변경 없이 사용한다.
   return (
-    <View style={{ gap: 8 }}>
+    <>
       <GoogleBrandButton
-        disabled={disabled || busy || !providers.data?.google}
+        disabled={disabled || busy || providers.isPending}
         busy={busy || providers.isFetching}
-        onPress={onPress}
+        onPress={() => {
+          if (providers.data?.google) return onPress();
+          return setUnavailable(true);
+        }}
       />
-      {busy ? (
-        <Text accessibilityLiveRegion="polite" style={styles.status}>
-          {t('Google 계정으로 로그인하고 있어요…')}
-        </Text>
-      ) : null}
-      {!providers.isPending && !providers.data?.google ? (
-        <Text accessibilityRole="alert" style={styles.status}>
-          {presentation === 'welcome'
-            ? t(
-                'Google 로그인을 지금 이용할 수 없어요. 다시 확인하거나 게스트로 시작해 주세요.',
-              )
-            : t('Google 로그인을 지금 이용할 수 없어요. 다시 확인해 주세요.')}
-        </Text>
-      ) : null}
-      {!providers.isPending && !providers.data?.google ? (
-        <LoginButton
-          label={t('Google 로그인 다시 확인')}
-          disabled={disabled || busy || providers.isFetching}
+      <CenteredNoticeModal
+        visible={unavailable}
+        title={t('Google 로그인에 연결하지 못했어요')}
+        paragraphs={[
+          t(
+            '인터넷 연결을 확인하고 다시 시도해 주세요. 게스트로 먼저 시작할 수도 있어요.',
+          ),
+        ]}
+        onClose={() => setUnavailable(false)}
+      >
+        <DesignButton
+          label={providers.isFetching ? t('확인하고 있어요…') : t('다시 확인')}
+          variant="primary"
+          disabled={providers.isFetching}
           onPress={() => {
-            // Google 이용 가능 여부만 다시 조회한다.
-            return void providers.refetch();
+            // Google 이용 가능 여부만 다시 조회하고, 가능해지면 팝업을 닫는다.
+            void providers.refetch().then((result) => {
+              if (result.data?.google) setUnavailable(false);
+            });
           }}
         />
-      ) : null}
-    </View>
+        <DesignButton label={t('닫기')} onPress={() => setUnavailable(false)} />
+      </CenteredNoticeModal>
+    </>
   );
 }
