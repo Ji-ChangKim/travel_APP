@@ -3,8 +3,6 @@ import {
   workspaceCommandSchema,
   communityPostSchema,
   communityFeedQuerySchema,
-  filterCommunitySeedPosts,
-  findCommunitySeedPost,
   type CommunityFeedFilters,
 } from '@wherego/validation';
 import {
@@ -88,11 +86,9 @@ function dispatch(actor: Actor, name: string, args: Args): Promise<unknown> {
         .bind(String(args.p_post))
         .first<{ snapshot: string }>()
         .then((row) => {
-          // 철회된 공개 행은 개인 여행으로 대체하지 않으며 초기 시드 게시물 ID만 보조 조회한다.
-          if (row) return communityPostSchema.parse(JSON.parse(row.snapshot));
-          const seed = findCommunitySeedPost(String(args.p_post));
-          return seed
-            ? communityPostSchema.parse(seed)
+          // 철회된 공개 행은 개인 여행이나 코드 안의 예시로 대체하지 않는다.
+          return row
+            ? communityPostSchema.parse(JSON.parse(row.snapshot))
             : rejectRequest('RESOURCE_NOT_FOUND');
         });
     case 'wherego_report':
@@ -209,20 +205,13 @@ function feed(
       offset,
     )
     .all<{ snapshot: string }>()
-    .then(async (result) => {
-      /* 공개 스냅샷만 JSON으로 반환하며 DB에 게시물이 없을 때만 초기 시드를 제공한다. */
-      const rows = result.results.map((row) => {
+    .then((result) => {
+      /* 초기 공개 글도 D1 행(0017 마이그레이션)이므로 DB 결과만 그대로 반환한다. */
+      return result.results.map((row) => {
         /* 민감 필드가 없는 게시물 객체를 읽는다. */ return JSON.parse(
           row.snapshot,
         ) as unknown;
       });
-      if (rows.length > 0) return rows;
-      const total = await database(actor.env)
-        .prepare('SELECT COUNT(*) AS count FROM posts')
-        .first<{ count: number }>();
-      return (total?.count ?? 0) === 0
-        ? filterCommunitySeedPosts(filters, offset)
-        : rows;
     });
 }
 

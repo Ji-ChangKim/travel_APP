@@ -479,3 +479,32 @@ test('커뮤니티 초기 시드는 8개 주요 도시마다 3개 이상의 영�
     assert.ok(findCommunitySeedPost(cityPosts[0]!.id));
   }
 });
+
+test('커뮤니티 초기 글의 실제 지출은 글에 담긴 영수증 합계와 같고, 모든 글이 D1 마이그레이션 행으로 존재한다', () => {
+  // 화면이 ‘실제 지출’로 보여 주는 금액은 근거 영수증에서 계산한 값이어야 한다.
+  for (const post of COMMUNITY_SEED_POSTS) {
+    const receipts = post.snapshot.itinerary.flatMap(
+      (item) => item.receiptPreview ?? [],
+    );
+    for (const [currency, amount] of Object.entries(post.snapshot.costs)) {
+      const sum = receipts
+        .filter((receipt) => receipt.currency === currency)
+        .reduce((total, receipt) => total + Number(receipt.totalAmount), 0);
+      assert.ok(Math.abs(Number(amount) - sum) < 0.005, post.title);
+    }
+  }
+  // 앱·서버는 코드 안의 시드를 대체 데이터로 쓰지 않으므로 DB 행이 빠지면 피드에서 사라진다.
+  const migration = readFileSync(
+    new URL(
+      '../../apps/api/migrations/0017_community_seed_posts.sql',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  for (const post of COMMUNITY_SEED_POSTS) {
+    assert.ok(
+      migration.includes(JSON.stringify(post).replaceAll("'", "''")),
+      `마이그레이션이 최신 시드와 다릅니다: ${post.id}`,
+    );
+  }
+});

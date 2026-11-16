@@ -5,11 +5,7 @@ import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import {
-  communityPostSchema,
-  findCommunitySeedPost,
-  foundationUuidSchema,
-} from '@wherego/validation';
+import { communityPostSchema, foundationUuidSchema } from '@wherego/validation';
 import { LedgerScreen } from '../../my-trips/ui/LedgerUI';
 import { ledgerStyles } from '../../my-trips/styles/ledgerTheme';
 import HaruState from '@/components/feedback/HaruState';
@@ -58,13 +54,7 @@ function PublicPlanContent() {
       return fetch(
         `${apiBaseUrl()}/public/community/${encodeURIComponent(postId)}`,
         { signal: requestSignal(signal) },
-      )
-        .then(readPlan)
-        .catch((error) => {
-          const seed = findCommunitySeedPost(postId);
-          if (seed) return communityPostSchema.parse(seed);
-          throw error;
-        });
+      ).then(readPlan);
     },
     retry: false,
   });

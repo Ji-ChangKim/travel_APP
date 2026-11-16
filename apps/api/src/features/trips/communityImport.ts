@@ -1,7 +1,6 @@
 import {
   communityImportSchema,
   communityPostSchema,
-  findCommunitySeedPost,
   importCommunityTrip,
 } from '@wherego/validation';
 import {
@@ -49,20 +48,6 @@ function readImportSource(m: Mutation): Promise<unknown> {
           );
         });
       }
-      const seed = findCommunitySeedPost(String(m.args.p_post));
-      return seed
-        ? actorName(m).then((name) => {
-            return insertTrip(
-              m,
-              importCommunityTrip(
-                communityPostSchema.parse(seed),
-                communityImportSchema.parse(m.args.p_input),
-                m.session.userId,
-                name,
-                crypto.randomUUID.bind(crypto),
-              ),
-            );
-          })
-        : rejectRequest('RESOURCE_NOT_FOUND');
+      return rejectRequest('RESOURCE_NOT_FOUND');
     });
 }

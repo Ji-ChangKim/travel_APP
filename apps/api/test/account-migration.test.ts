@@ -124,7 +124,10 @@ test('0014·0015는 기존 Google·이메일·익명 ID와 여행을 유지하�
     for (const file of files.filter((f) => f >= '0014_')) await apply(db, file);
     assert.equal(
       (await db
-        .prepare('SELECT count(*) AS n FROM user')
+        // 0017이 넣는 커뮤니티 초기 글 작성자 계정은 이행 대상이 아니다.
+        .prepare(
+          "SELECT count(*) AS n FROM user WHERE email NOT LIKE 'community-seed-%@tripprint.invalid'",
+        )
         .first<{ n: number }>())!.n,
       3,
     );

@@ -2,7 +2,6 @@ import { z } from 'zod';
 import {
   communityPostSchema,
   communityFeedSearch,
-  filterCommunitySeedPosts,
   type CommunityFeedFilters,
 } from '@wherego/validation';
 import { getCommunity, requestSignal } from '@wherego/api-client';
@@ -27,22 +26,8 @@ export function loadCommunity(
           `${apiBaseUrl().replace(/\/$/, '')}/public/community?${communityFeedSearch(filters, offset)}`,
           { signal: requestSignal(signal) },
         ).then(readPublicCommunity);
-  return request
-    .then((posts) => {
-      if (posts.length >= 20) return posts;
-      const existingIds = new Set(posts.map((post) => post.id));
-      const seeds = filterCommunitySeedPosts(
-        filters,
-        offset,
-        existingIds,
-        20 - posts.length,
-      );
-      return [...posts, ...seeds];
-    })
-    .catch((error) => {
-      const seeds = filterCommunitySeedPosts(filters, offset);
-      return seeds.length > 0 ? seeds : Promise.reject(error);
-    });
+  // 서버가 준 공개 글만 보여 주고, 실패를 앱 안의 예시 글로 감추지 않는다.
+  return request;
 }
 
 // 정상 응답의 공개 계약만 홈과 커뮤니티에 전달한다.

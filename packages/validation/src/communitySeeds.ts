@@ -1,4 +1,8 @@
-import type { CommunityPost, SupportedCurrency } from '@wherego/domain';
+import {
+  isDecimalCurrency,
+  type CommunityPost,
+  type SupportedCurrency,
+} from '@wherego/domain';
 import type { CommunityFeedFilters } from './communityFeed';
 
 type SeedStop = {
@@ -29,7 +33,6 @@ type SeedCityConfig = {
     startDate: string;
     endDate: string;
     publishedAt: string;
-    totalCost: string;
     dayTitles: string[];
     stops: SeedStop[];
   }[];
@@ -37,6 +40,23 @@ type SeedCityConfig = {
 
 function makeUuid(prefix: string, index: number): string {
   return `00000000-0000-4000-8000-${prefix}${String(index).padStart(8, '0')}`;
+}
+
+// 공개 글의 ‘실제 지출’은 글에 담긴 영수증 합계로 계산한다. 근거 없는 총액을 따로 적지 않는다.
+function receiptCostTotal(
+  stops: { receipt?: { totalAmount: string } }[],
+  currency: string,
+): string {
+  const cents = stops.reduce((sum, stop) => {
+    if (!stop.receipt) return sum;
+    const [whole = '0', fraction = ''] = stop.receipt.totalAmount.split('.');
+    return (
+      sum + BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0').slice(0, 2))
+    );
+  }, 0n);
+  return isDecimalCurrency(currency)
+    ? `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`
+    : String(cents / 100n);
 }
 
 function addDays(baseDate: string, offset: number): string {
@@ -69,7 +89,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-02',
         endDate: '2026-10-05',
         publishedAt: '2026-10-06T09:00:00.000Z',
-        totalCost: '42800',
         dayTitles: [
           '시부야·오모테산도 로스터리 산책',
           '츠키지 아침 시장과 긴자 서점 투어',
@@ -136,7 +155,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-09',
         endDate: '2026-10-11',
         publishedAt: '2026-10-12T10:00:00.000Z',
-        totalCost: '31500',
         dayTitles: [
           '롯폰기 국립신미술관과 도쿄타워 야경',
           '시모키타자와 빈티지 숍과 카레 골목',
@@ -186,7 +204,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-14',
         endDate: '2026-10-18',
         publishedAt: '2026-10-19T11:00:00.000Z',
-        totalCost: '54900',
         dayTitles: [
           '신주쿠 도착과 오모이데 요코초 저녁',
           '가마쿠라 에노덴 해안선 투어',
@@ -243,7 +260,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-03',
         endDate: '2026-10-06',
         publishedAt: '2026-10-07T09:00:00.000Z',
-        totalCost: '38900',
         dayTitles: [
           '난바 도착과 도톤보리 오코노미야키',
           '오사카성 산책과 나카자키초 카페 골목',
@@ -293,7 +309,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-10',
         endDate: '2026-10-12',
         publishedAt: '2026-10-13T09:30:00.000Z',
-        totalCost: '29400',
         dayTitles: [
           '신사이바시 점심과 도톤보리 리버크루즈',
           '우메다 한큐 백화점과 스카이빌딩 노을',
@@ -339,7 +354,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-15',
         endDate: '2026-10-19',
         publishedAt: '2026-10-20T09:00:00.000Z',
-        totalCost: '51200',
         dayTitles: [
           '우메다 체크인과 하루코마 스시',
           '교토 아라시야마 대나무숲과 아라비카 커피',
@@ -386,7 +400,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-04',
         endDate: '2026-10-06',
         publishedAt: '2026-10-07T14:00:00.000Z',
-        totalCost: '26800',
         dayTitles: [
           '하카타역 도착과 모츠나베 저녁',
           '오호리 공원 아침 산책과 텐진 카페 투어',
@@ -436,7 +449,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-11',
         endDate: '2026-10-14',
         publishedAt: '2026-10-15T09:00:00.000Z',
-        totalCost: '41200',
         dayTitles: [
           '텐진 체크인과 다이묘 거리 저녁',
           '고속버스로 유후인 이동·긴린코 호수 산책',
@@ -468,7 +480,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-16',
         endDate: '2026-10-20',
         publishedAt: '2026-10-21T10:00:00.000Z',
-        totalCost: '47500',
         dayTitles: [
           '야쿠인 숙소 체크인과 우동 저녁',
           '이토시마 선셋 로드 해변 카페 투어',
@@ -512,7 +523,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-01',
         endDate: '2026-10-04',
         publishedAt: '2026-10-05T12:00:00.000Z',
-        totalCost: '8450',
         dayTitles: [
           '수완나품 도착과 아속 야시장 저녁',
           '왕궁·왓 포 관람과 짜오프라야 강변 저녁',
@@ -565,7 +575,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-08',
         endDate: '2026-10-10',
         publishedAt: '2026-10-11T10:00:00.000Z',
-        totalCost: '6900',
         dayTitles: [
           '통로 체크인과 솜분 씨푸드 저녁',
           '아이콘시암 실내 수상시장과 리버 크루즈',
@@ -601,7 +610,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-15',
         endDate: '2026-10-19',
         publishedAt: '2026-10-20T13:00:00.000Z',
-        totalCost: '10800',
         dayTitles: [
           '차이나타운 야오와랏 거리 야식 탐방',
           '기차로 다녀오는 아유타야 사원 투어',
@@ -645,7 +653,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-02',
         endDate: '2026-10-05',
         publishedAt: '2026-10-06T15:00:00.000Z',
-        totalCost: '2460',
         dayTitles: [
           '난징동루 도착과 와이탄 황푸강 야경',
           '우캉루·안푸루 카페 투어와 신천지 저녁',
@@ -696,7 +703,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-09',
         endDate: '2026-10-11',
         publishedAt: '2026-10-12T12:00:00.000Z',
-        totalCost: '1890',
         dayTitles: [
           '록번드 역사 거리와 와이탄 저녁 산책',
           '웨스트번드 미술관과 강변 카페',
@@ -730,7 +736,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-14',
         endDate: '2026-10-18',
         publishedAt: '2026-10-19T14:00:00.000Z',
-        totalCost: '3320',
         dayTitles: [
           '인민광장 체크인과 양스덤플링 셩지엔바오',
           '주자자오 수향마을 나룻배와 찻집',
@@ -773,7 +778,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-03',
         endDate: '2026-10-06',
         publishedAt: '2026-10-07T16:00:00.000Z',
-        totalCost: '11400',
         dayTitles: [
           '시먼딩 체크인과 융캉제 우육면',
           '고궁박물원과 단수이 일몰 산책',
@@ -825,7 +829,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-10',
         endDate: '2026-10-12',
         publishedAt: '2026-10-13T11:00:00.000Z',
-        totalCost: '8900',
         dayTitles: [
           '화산1914 전시 관람과 중산역 저녁',
           '송산문창원구 서점과 딘타이펑 신이점',
@@ -860,7 +863,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-15',
         endDate: '2026-10-19',
         publishedAt: '2026-10-20T15:00:00.000Z',
-        totalCost: '15200',
         dayTitles: [
           '타이베이 메인역 도착과 라오허제 야시장',
           '베이터우 온천 박물관과 지열곡 산책',
@@ -908,7 +910,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-02',
         endDate: '2026-10-05',
         publishedAt: '2026-10-06T16:00:00.000Z',
-        totalCost: '4850000',
         dayTitles: [
           '다낭 도착과 한강 용다리 야경',
           '미케비치 아침 산책과 오행산·호이안 이동',
@@ -963,7 +964,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-09',
         endDate: '2026-10-11',
         publishedAt: '2026-10-12T15:00:00.000Z',
-        totalCost: '3200000',
         dayTitles: [
           '미케비치 체크인과 해변 씨푸드 저녁',
           '다낭 대성당과 콩카페 한강뷰 휴식',
@@ -997,7 +997,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-14',
         endDate: '2026-10-18',
         publishedAt: '2026-10-19T16:00:00.000Z',
-        totalCost: '6400000',
         dayTitles: [
           '다낭 시내 쌀국수 점심과 선짜 야시장',
           '바나힐 골든브릿지 케이블카 투어',
@@ -1041,7 +1040,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-03',
         endDate: '2026-10-06',
         publishedAt: '2026-10-07T18:00:00.000Z',
-        totalCost: '680',
         dayTitles: [
           '창이공항 주얼 폭포와 마리나베이 야경',
           '티옹바루 베이커리와 가든스 바이 더 베이',
@@ -1098,7 +1096,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-10',
         endDate: '2026-10-12',
         publishedAt: '2026-10-13T15:00:00.000Z',
-        totalCost: '490',
         dayTitles: [
           '차이나타운 야쿤 카야토스트와 내셔널 갤러리',
           '싱가포르 보타닉 가든과 클락키 리버크루즈',
@@ -1131,7 +1128,6 @@ const SEED_CONFIGS: SeedCityConfig[] = [
         startDate: '2026-10-15',
         endDate: '2026-10-19',
         publishedAt: '2026-10-20T18:00:00.000Z',
-        totalCost: '890',
         dayTitles: [
           '맥스웰 푸드센터 치킨라이스와 불아사',
           '유니버설 스튜디오 싱가포르 종일 코스',
@@ -1241,7 +1237,10 @@ export const COMMUNITY_SEED_POSTS: CommunityPost[] = SEED_CONFIGS.flatMap(
           endDate: postConfig.endDate,
           itinerary,
           costs: {
-            [cityConfig.currency]: postConfig.totalCost,
+            [cityConfig.currency]: receiptCostTotal(
+              postConfig.stops,
+              cityConfig.currency,
+            ),
           },
         },
       };

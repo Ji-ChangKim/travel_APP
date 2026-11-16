@@ -10,6 +10,13 @@ import {
   convertV4MiniflareOptions,
 } from '../../apps/api/node_modules/miniflare/dist/src/index.js';
 
+// 0017이 넣는 커뮤니티 초기 글은 별도 검사(communityPlan)가 확인하므로, API 동작 검사는 빈 피드에서 시작한다.
+const clearCommunitySeedSql = [
+  "DELETE FROM posts WHERE trip_id IN (SELECT id FROM trips WHERE last_key LIKE 'seed:%')",
+  "DELETE FROM trips WHERE last_key LIKE 'seed:%'",
+  "DELETE FROM user WHERE email LIKE 'community-seed-%@tripprint.invalid'",
+];
+
 const api = 'https://worker.test';
 const mf = new Miniflare(
   convertV4MiniflareOptions({
@@ -833,7 +840,8 @@ before(() => {
         })
         .map((sql) => {
           /* 각 명령을 D1 statement로 만든다. */ return db.prepare(sql);
-        }),
+        })
+        .concat(clearCommunitySeedSql.map((sql) => db.prepare(sql))),
     );
   });
 });
