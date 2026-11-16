@@ -1,9 +1,9 @@
 {
   "version": "0.0.1",
-  "versionCode": 15,
-  "release": "internal-0.0.1-v15-mvp-internal-test-20261112",
+  "versionCode": 16,
+  "release": "internal-0.0.1-v16-mvp-internal-test-20261116",
   "environment": "staging",
-  "releaseDate": "2026-11-12",
+  "releaseDate": "2026-11-16",
   "webOrigin": "https://tripprint-staging.pages.dev",
   "apiOrigin": "https://tripprint-api-staging.gametps.workers.dev",
   "brand": "TripPrint",
