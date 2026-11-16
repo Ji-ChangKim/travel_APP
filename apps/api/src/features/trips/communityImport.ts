@@ -31,7 +31,7 @@ function readImportSource(m: Mutation): Promise<unknown> {
     .bind(String(m.args.p_post), m.session.userId)
     .first<{ snapshot: string }>()
     .then((row) => {
-      // 없는 글과 차단·철회한 글은 동일하게 거부하되 초기 시드 게시물 담기를 지원한다.
+      // 없는 글과 차단·철회한 글은 동일하게 거부한다.
       if (row) {
         return actorName(m).then((name) => {
           // 원본 확인과 실제 쓰기 사이의 철회·갱신도 원자 저장에서 대조한다.

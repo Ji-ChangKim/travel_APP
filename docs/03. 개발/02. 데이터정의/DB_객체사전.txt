@@ -7,7 +7,7 @@
 A. 저장소 기준
 - 물리 데이터베이스: Cloudflare D1(SQLite), Worker 바인딩 `DB`.
 - 미디어 저장소: 비공개 Cloudflare R2, Worker 바인딩 `MEDIA`. 바이너리는 R2에, 업무 권한은 D1에 보관한다. 새 MY 사진의 현재 상태·ETag·업로드 시각·MIME은 R2 객체를 기준으로 조회한다.
-- 물리 스키마는 `apps/api/migrations/*.sql`을 적용한 업무 테이블 34개(컬럼 204개)로 구성된다. 0016은 로컬 검증했으며 원격 적용하지 않았다. 0017은 스키마 변경 없이 커뮤니티 초기 공개 글 데이터만 넣으며 로컬 검증만 했다.
+- 물리 스키마는 `apps/api/migrations/*.sql`을 적용한 업무 테이블 34개(컬럼 204개)로 구성된다. 0016은 로컬 검증했으며 원격 적용하지 않았다.
 - 앱 서버의 `*_at` 시각은 UTC epoch 밀리초(`INTEGER`)이며, 여행의 날짜(`YYYY-MM-DD`)·현지 시각(`HH:mm`)은 JSON 내부 문자열로 구분한다.
 
 ================================================================================
@@ -204,7 +204,7 @@ published_at | INTEGER | NOT NULL | 없음 | INDEX | 공개 발행 시각
 snapshot | TEXT | NOT NULL | 없음 | CHECK(json_valid(snapshot)) | 공개 허용 정보만 담은 `CommunityPost` JSON
 DDL: CREATE TABLE posts (id TEXT PRIMARY KEY, trip_id TEXT NOT NULL UNIQUE REFERENCES trips(id) ON DELETE CASCADE, author_id TEXT NOT NULL REFERENCES user(id), published_at INTEGER NOT NULL, snapshot TEXT NOT NULL CHECK(json_valid(snapshot)));
 인덱스: CREATE INDEX posts_recent ON posts(published_at DESC);
-초기 데이터(0017_community_seed_posts.sql / 로컬 검증, 원격 미적용): 커뮤니티 초기 공개 글 24개를 실제 행으로 넣는다. 작성자는 로그인 수단이 없는 운영팀 계정 user 8행(name '하루기록팀', email 'community-seed-<id>@tripprint.invalid', isAnonymous 0)이며, 각 글은 trips 1행(owner_id=작성자, version 1, last_key 'seed:<post id>', 스냅샷의 trip.status는 계획 PLANNED·기록 COMPLETED, postId=글 ID)과 posts 1행으로 연결된다. 모든 INSERT는 OR IGNORE라 다시 적용해도 중복되지 않는다. snapshot.costs의 ‘실제 지출’은 글에 담긴 영수증 totalAmount 합계로 계산한다. 원본은 packages/validation/src/communitySeeds.ts이고 scripts/build/generate-community-seed-migration.ts가 SQL을 생성한다. 앱·서버는 코드 안의 시드를 대체 데이터로 쓰지 않고 이 행만 읽으므로, 신고(reports.post_id)·차단·담기도 일반 글과 같은 제약으로 동작한다.
+초기 데이터: 없음. 2026-11-16 사용자 지시로 커뮤니티 예시 글(코드 시드와 이를 넣던 마이그레이션)을 모두 삭제했다. 실제 사용자가 공개한 글만 저장한다.
 
 테이블명: blocks / 커뮤니티 사용자 차단
 actor_id | TEXT | NOT NULL | 없음 | PK 순서 1, FK user(id) ON DELETE CASCADE | 차단 실행 계정
