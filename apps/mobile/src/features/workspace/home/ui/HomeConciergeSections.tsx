@@ -5,6 +5,7 @@ import Text from '@/components/ui/AppText';
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
 import { t } from '@/features/localization/translate';
 import { cityGuides } from '../../community/model/cityGuides';
+import { seasonForTrip } from '../model/tripSeason';
 import { VERIFIED_COURSES } from '../model/homeConciergeCatalog';
 import { homeDaysLeft, type HomeTravel } from '../model/homeTravelModel';
 import { homePalette, homeTravelStyles as s } from '../styles/homeTravelStyles';
@@ -41,7 +42,10 @@ export function HomeGreetingSection({
     ? matchDiscoveryDestination(leadTrip.city, leadTrip.title)
     : undefined;
   const seasonMonths = matchedDest
-    ? cityGuides[matchedDest.key]?.seasons[0]?.months
+    ? seasonForTrip(
+        cityGuides[matchedDest.key]?.seasons ?? [],
+        leadTrip?.startDate,
+      )?.months
     : undefined;
 
   return (

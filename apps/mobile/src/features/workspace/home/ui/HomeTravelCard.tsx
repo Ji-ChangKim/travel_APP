@@ -9,6 +9,7 @@ import { getLocale, useLocale } from '@/features/localization/localeState';
 import { t } from '@/features/localization/translate';
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
 import { cityGuides } from '../../community/model/cityGuides';
+import { seasonForTrip } from '../model/tripSeason';
 import { scheduleKind } from '../../schedule/model/schedulePresentation';
 import { useMyTripDetails } from '../../my-trips/manager/useMyTripDetails';
 import { usePrivatePhotoQuery } from '../../schedule/manager/usePrivatePhoto';
@@ -417,7 +418,7 @@ function HomeHeroCard({
             onPress={onOpenMap}
           >
             <Ionicons
-              name="ticket-outline"
+              name="map-outline"
               size={16}
               color={homePalette.coralDeep}
               accessible={false}
@@ -448,6 +449,7 @@ function HomeHeroCard({
       <HomeDestinationWidget
         city={item.city}
         title={title}
+        startDate={item.startDate}
         onOpenGuide={onOpenGuide}
       />
     </>
@@ -525,10 +527,12 @@ function HomeHeroHighlights({
 function HomeDestinationWidget({
   city,
   title,
+  startDate,
   onOpenGuide,
 }: {
   city: string;
   title: string;
+  startDate?: string | null;
   onOpenGuide: (key: string) => void;
 }) {
   // 매칭되는 공식 추천 도시가 없으면 위젯을 생략한다.
@@ -536,6 +540,8 @@ function HomeDestinationWidget({
   if (!dest) return null;
   const guide = cityGuides[dest.key];
   if (!guide) return null;
+  // 여행 달에 맞는 시기가 있으면 그것을, 없으면 이 도시의 대표 추천 시기를 보여 준다.
+  const tripSeason = seasonForTrip(guide.seasons, startDate);
   return (
     <View style={s.contextWidget}>
       <View style={s.subHeaderRow}>
@@ -560,8 +566,12 @@ function HomeDestinationWidget({
       </View>
       <View style={s.widgetGrid}>
         <View style={s.widgetBox}>
-          <Text style={s.widgetLabel}>{t('추천 방문 시기')}</Text>
-          <Text style={s.widgetVal}>{guide.seasons[0]?.months || '-'}</Text>
+          <Text style={s.widgetLabel}>
+            {tripSeason ? t('이번 여행 시기') : t('추천 방문 시기')}
+          </Text>
+          <Text style={s.widgetVal}>
+            {(tripSeason ?? guide.seasons[0])?.months || '-'}
+          </Text>
         </View>
         <View style={s.widgetBox}>
           <Text style={s.widgetLabel}>{t('대표 명소 · 미식')}</Text>
