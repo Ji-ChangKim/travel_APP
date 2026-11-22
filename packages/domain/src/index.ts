@@ -233,6 +233,7 @@ export {
 export type {
   WorkspaceSchedule,
   WorkspaceDay,
+  DayConditions,
   SchedulePlanContent,
   WorkspaceMedia,
   WorkspaceExpense,

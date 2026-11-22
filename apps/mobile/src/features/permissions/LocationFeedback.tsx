@@ -38,7 +38,7 @@ export default function LocationFeedback({
           ? t(
               '{p0}위치 오차 반경은 약 {p1}m예요. 방문할 위치가 맞는지 확인해 주세요.',
               {
-                p0: result.fix.approximate ? '대략 위치예요. ' : '',
+                p0: result.fix.approximate ? `${t('대략 위치예요.')} ` : '',
                 p1: Math.ceil(result.fix.accuracyMeters),
               },
             )

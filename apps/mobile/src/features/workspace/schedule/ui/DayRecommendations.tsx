@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -45,7 +45,7 @@ export default function DayRecommendations({
       {open && (
         <>
           <Text>
-            {destinationForDay(snapshot, dayId).city}
+            {placeName(destinationForDay(snapshot, dayId).city)}
             {t('에서 가보고 싶은 곳을 골라 주세요.')}
           </Text>
           <View style={styles.row}>

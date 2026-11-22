@@ -6,7 +6,7 @@ import {
   View,
   type ModalProps,
 } from 'react-native';
-import { colors } from '@/constants/theme';
+import { useTransitTheme } from '@/constants/transitTheme';
 import {
   ModalDepth,
   ModalActive,
@@ -42,6 +42,7 @@ export default function ModalSurface({
   accessibilityLabel,
   parentActive,
 }: Props) {
+  const { color } = useTransitTheme();
   return (
     <View
       ref={view}
@@ -70,8 +71,10 @@ export default function ModalSurface({
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: transparent ? '#20324766' : colors.background,
-            opacity: motion.backdrop,
+            backgroundColor: transparent ? color.scrim : color.canvas,
+            opacity: transparent
+              ? Animated.multiply(motion.backdrop, color.scrimOpacity)
+              : motion.backdrop,
           },
         ]}
       />

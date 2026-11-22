@@ -1,3 +1,4 @@
+import { t, tripTitle } from '@/features/localization/translate';
 import { UserFacingError } from '@/services/userFacingError';
 import * as ImagePicker from 'expo-image-picker';
 import {
@@ -348,8 +349,8 @@ export { scanServerReceipt } from '../../hub/model/workspaceReceipts';
 export function shareInvite(title: string, token: string): Promise<unknown> {
   // 실제 웹 복귀 기본 경로를 사용하는 HTTPS 링크를 만든다.
   return Share.share({
-    title: 'TripPrint 여행 초대',
-    message: `${title}에 초대합니다.\n${inviteWebUrl(token)}`,
+    title: t('TripPrint 여행 초대'),
+    message: `${t('{p0}에 초대합니다.', { p0: tripTitle(title) })}\n${inviteWebUrl(token)}`,
   });
 }
 // URL fragment로 토큰을 전달해 서버 요청 경로에 남기지 않는다.

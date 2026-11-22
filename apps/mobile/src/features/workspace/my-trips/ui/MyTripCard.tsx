@@ -1,14 +1,15 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t, tripTitle } from '@/features/localization/translate';
+import { colors } from '@/constants/theme';
 import { useLocale } from '@/features/localization/localeState';
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { PersistedTrip, WorkspaceSnapshot } from '@wherego/domain';
 import Text from '@/components/ui/AppText';
 import ActionSheet from '@/components/ui/ActionSheet';
+import PhotoScrim from '@/components/ui/PhotoScrim';
 import CenteredNoticeModal from '@/components/ui/CenteredNoticeModal';
 import DesignButton from '@/components/ui/DesignButton';
 import MyTripsButton from './MyTripsButton';
@@ -21,14 +22,17 @@ import { useMyTripDetails } from '../manager/useMyTripDetails';
 import { usePrivatePhotoQuery } from '../../schedule/manager/usePrivatePhoto';
 import { travelPlanPath } from '../../shared/model/travelPlans';
 import { deleteTrip } from '../../shared/manager/service';
+import { guideForTrip } from '../../community/model/cityGuides';
 
 // 실제 여행 요약과 현재 계정이 읽을 수 있는 개인 원본을 카드에 연결한다.
 export default function MyTripCard({
   trip,
   userId,
+  primary = false,
 }: {
   trip: PersistedTrip;
   userId: string;
+  primary?: boolean;
 }) {
   useLocale();
   // 권한 오류가 나면 이전 원본의 사진·건수·공개 상태를 표시하지 않는다.
@@ -48,23 +52,14 @@ export default function MyTripCard({
         trip={snapshot?.trip || trip}
         userId={userId}
         snapshot={snapshot}
+        onOpen={() => router.push(travelPlanPath(trip))}
       />
       <View style={s.cardBody}>
-        <View style={s.wrapRow}>
-          <View style={s.row}>
-            <Ionicons name="calendar-outline" size={15} color={c.muted} />
-            <Text style={s.caption}>{timing.dates}</Text>
-          </View>
+        {timing.phase === 'IN_PROGRESS' && timing.total > 0 && (
           <Text style={s.strongCaption}>
-            {timing.phase === 'IN_PROGRESS' && timing.total
-              ? t('{p0}일 중 {p1}일차', { p0: timing.total, p1: timing.day })
-              : snapshot
-                ? t('등록 장소 {p0}곳', {
-                    p0: myTripFacts(snapshot).placeCount,
-                  })
-                : ''}
+            {t('{p0}일 중 {p1}일차', { p0: timing.total, p1: timing.day })}
           </Text>
-        </View>
+        )}
         {timing.phase === 'IN_PROGRESS' && timing.total > 0 && (
           <View
             style={s.progress}
@@ -89,7 +84,9 @@ export default function MyTripCard({
             </Text>
             {query.isError && (
               <MyTripsButton
-                label={t('{p0} 정보 다시 불러오기', { p0: trip.title })}
+                label={t('{p0} 정보 다시 불러오기', {
+                  p0: tripTitle(trip.title),
+                })}
                 onPress={() => {
                   /* 같은 계정으로 실패한 조회만 다시 실행한다. */ return void query.refetch();
                 }}
@@ -102,7 +99,7 @@ export default function MyTripCard({
         )}
         <View style={s.actions}>
           <MyTripsButton
-            label={`${trip.title} (${timing.dates}) ${timing.action}`}
+            label={`${tripTitle(trip.title)} (${timing.dates}) ${t(timing.action)}`}
             onPress={() => {
               /* 완료 여행은 기존 다이어리로, 나머지는 일정 상세로 이동한다. */ return router.push(
                 travelPlanPath(trip),
@@ -111,11 +108,7 @@ export default function MyTripCard({
             style={[
               s.action,
               s.mainAction,
-              timing.phase === 'IN_PROGRESS'
-                ? s.primary
-                : timing.phase === 'COMPLETED'
-                  ? s.warm
-                  : s.navy,
+              timing.phase === 'COMPLETED' ? s.warm : primary && s.primary,
             ]}
           >
             <Ionicons
@@ -125,17 +118,24 @@ export default function MyTripCard({
                   : 'calendar-outline'
               }
               size={17}
-              color={timing.phase === 'COMPLETED' ? c.ink : c.card}
+              color={
+                primary && timing.phase !== 'COMPLETED'
+                  ? colors.actionForeground
+                  : c.ink
+              }
             />
             <Text
-              style={[s.actionText, timing.phase !== 'COMPLETED' && s.inverse]}
+              style={[
+                s.actionText,
+                primary && timing.phase !== 'COMPLETED' && s.primaryText,
+              ]}
             >
-              {timing.action}
+              {t(timing.action)}
             </Text>
           </MyTripsButton>
           {timing.phase === 'IN_PROGRESS' && (
             <MyTripsButton
-              label={t('{p0} 비용 보기', { p0: trip.title })}
+              label={t('{p0} 비용 보기', { p0: tripTitle(trip.title) })}
               onPress={() => {
                 /* 실제 비용 탭을 연다. */ return router.push(
                   `/trips/${trip.id}?section=expenses`,
@@ -148,7 +148,7 @@ export default function MyTripCard({
             </MyTripsButton>
           )}
           <MyTripsButton
-            label={t('{p0} 메뉴 더보기', { p0: trip.title })}
+            label={t('{p0} 메뉴 더보기', { p0: tripTitle(trip.title) })}
             onPress={() => {
               /* 선택한 여행의 기존 기능만 메뉴로 연다. */ return setMenu(true);
             }}
@@ -160,7 +160,7 @@ export default function MyTripCard({
       </View>
       <ActionSheet
         visible={menu}
-        title={trip.title}
+        title={tripTitle(trip.title)}
         onClose={() => {
           /* 원본을 바꾸지 않고 메뉴를 닫는다. */ return setMenu(false);
         }}
@@ -230,7 +230,7 @@ export default function MyTripCard({
               ]
         }
       >
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {deleteError ? (
             <Text accessibilityRole="alert" style={{ color: '#DC2626' }}>
               {t(deleteError)}
@@ -271,53 +271,40 @@ export default function MyTripCard({
   );
 }
 
-// 사진이 없는 여행에는 도시 예시 사진 대신 단색 표지를 사용한다.
+// 직접 올린 사진을 먼저 쓰고, 없으면 앱에 있는 도시 사진을, 그것도 없으면 단색 표지를 쓴다.
 function MyTripCover({
   trip,
   userId,
   snapshot,
+  onOpen,
 }: {
   trip: PersistedTrip;
   userId: string;
   snapshot?: WorkspaceSnapshot;
+  onOpen: () => void;
 }) {
   useLocale();
   // 영수증을 대표 사진으로 선택하지 않는다.
   const facts = snapshot ? myTripFacts(snapshot) : undefined;
   const timing = myTripTiming(trip);
+  const guide = guideForTrip(trip.country, trip.city);
   return (
-    <View style={[s.cover, timing.phase === 'COMPLETED' && s.completedCover]}>
+    <Pressable accessible={false} onPress={onOpen} style={s.cover}>
       {facts?.photo ? (
         <MyTripPhoto
           userId={userId}
           tripId={trip.id}
           mediaId={facts.photo.id}
         />
-      ) : (
-        <Ionicons
-          name="map-outline"
-          size={44}
-          color="#9BAEC8"
-          style={{ position: 'absolute', top: 48, alignSelf: 'center' }}
-        />
-      )}
-      {facts?.photo && (
-        <Svg
-          width="100%"
-          height="100%"
+      ) : guide ? (
+        <Image
+          accessible={false}
+          source={guide.photo}
           style={s.coverImage}
-          pointerEvents="none"
-        >
-          <Defs>
-            <LinearGradient id={`cover-${trip.id}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#000" stopOpacity="0" />
-              <Stop offset="0.5" stopColor="#000" stopOpacity="0.25" />
-              <Stop offset="1" stopColor="#000" stopOpacity="0.85" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill={`url(#cover-${trip.id})`} />
-        </Svg>
-      )}
+          resizeMode="cover"
+        />
+      ) : null}
+      <PhotoScrim id={`my-trip-cover-${trip.id}`} />
       <View style={s.coverTop} testID="my-trip-cover-status">
         <View style={s.row}>
           <View style={s.badge}>
@@ -327,7 +314,7 @@ function MyTripCover({
                 timing.phase === 'IN_PROGRESS' && s.activeBadge,
               ]}
             >
-              {timing.badge}
+              {t(timing.badge)}
             </Text>
           </View>
           {timing.countdown && (
@@ -351,40 +338,26 @@ function MyTripCover({
           </View>
         )}
       </View>
-      <View
-        testID="my-trip-cover-summary"
-        style={[
-          s.coverBottom,
-          facts?.photo ? s.coverBottomWithPhoto : undefined,
-        ]}
-      >
+      <View testID="my-trip-cover-summary" style={s.coverBottom}>
         <View style={s.row}>
           <Ionicons
             name="location-outline"
             size={15}
-            color={facts?.photo ? '#FFFFFF' : c.primary}
+            color={colors.textLight}
           />
-          <Text
-            style={[s.caption, facts?.photo ? s.inverse : { color: c.muted }]}
-          >
-            {[trip.country, trip.city].filter(Boolean).join(' · ')}
+          <Text style={[s.caption, s.inverse]}>
+            {[trip.country, trip.city]
+              .filter(Boolean)
+              .map(placeName)
+              .join(' · ')}
             {timing.dates ? ` · ${timing.dates}` : ''}
-            {timing.total > 0
-              ? t(' · {p0}박 {p1}일', {
-                  p0: timing.total - 1,
-                  p1: timing.total,
-                })
-              : ''}
           </Text>
         </View>
-        <Text
-          accessibilityRole="header"
-          style={[s.coverTitle, facts?.photo ? s.inverse : { color: c.ink }]}
-        >
-          {trip.title}
+        <Text accessibilityRole="header" style={[s.coverTitle, s.inverse]}>
+          {tripTitle(trip.title)}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -446,7 +419,7 @@ function MyTripFactsView({ snapshot }: { snapshot: WorkspaceSnapshot }) {
   const facts = myTripFacts(snapshot);
   const timing = myTripTiming(snapshot.trip);
   return timing.phase === 'IN_PROGRESS' ? (
-    <View style={s.panel}>
+    <View style={s.factBlock}>
       <View style={s.wrapRow}>
         <Text style={s.strongCaption}>{t('오늘의 다음 일정')}</Text>
         <Text style={s.caption}>{facts.next?.timeSlot || ''}</Text>
@@ -457,7 +430,7 @@ function MyTripFactsView({ snapshot }: { snapshot: WorkspaceSnapshot }) {
       </Text>
     </View>
   ) : timing.phase === 'COMPLETED' ? (
-    <View style={s.panel}>
+    <View style={s.factBlock}>
       <Text style={s.body}>
         {facts.published
           ? t('발자국에 공개한 여행이에요')
@@ -470,28 +443,38 @@ function MyTripFactsView({ snapshot }: { snapshot: WorkspaceSnapshot }) {
       </Text>
     </View>
   ) : (
-    <View style={s.panelGrid}>
-      <View style={s.panelCell}>
-        <Text style={s.caption}>{t('항공편')}</Text>
-        <Text style={s.body}>
-          {facts.flight
-            ? `${facts.flight.departure} → ${facts.flight.arrival}`
-            : t('등록한 항공편이 없어요')}
-        </Text>
-      </View>
-      <View style={s.panelCell}>
-        <Text style={s.caption}>{t('숙소')}</Text>
-        <Text style={s.body}>
-          {facts.stay?.title || t('등록한 숙소가 없어요')}
-        </Text>
-      </View>
-      {facts.checklistTotal > 0 && (
-        <Text style={s.caption}>
-          {t('준비물')} {facts.checklistTotal}
-          {t('개 중')} {facts.checklistDone}
-          {t('개 준비')}
-        </Text>
-      )}
+    <View style={s.factRow}>
+      <TripFact
+        icon="location-outline"
+        text={t('등록 장소 {p0}곳', { p0: facts.placeCount })}
+      />
+      {facts.flight ? (
+        <TripFact
+          icon="airplane-outline"
+          text={`${facts.flight.departure} → ${facts.flight.arrival}`}
+        />
+      ) : null}
+      {facts.stay ? (
+        <TripFact icon="bed-outline" text={facts.stay.title} />
+      ) : null}
+    </View>
+  );
+}
+
+// 등록한 정보만 아이콘과 함께 짧게 표시한다.
+function TripFact({
+  icon,
+  text,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  text: string;
+}) {
+  return (
+    <View style={s.fact}>
+      <Ionicons name={icon} size={16} color={c.muted} />
+      <Text style={s.caption} numberOfLines={1}>
+        {text}
+      </Text>
     </View>
   );
 }

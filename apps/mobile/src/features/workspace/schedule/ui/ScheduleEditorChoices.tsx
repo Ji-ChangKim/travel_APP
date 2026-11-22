@@ -1,8 +1,8 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import DesignButton from '@/components/ui/DesignButton';
-import { Pressable } from 'react-native';
 import { ScheduleChoiceStrip } from './ScheduleControls';
 import {
   formatDayChipLabel,
@@ -51,7 +51,7 @@ export function ScheduleKindChoice(props: ScheduleEditorFieldProps) {
         // 현재 선택된 일정 분류와 일치하는지 확인한다.
         const isSelected = props.form.values.type === kind.type;
         return (
-          <Pressable
+          <CompactPressable
             key={kind.type}
             accessibilityRole="button"
             accessibilityLabel={t(kind.label)}
@@ -70,7 +70,7 @@ export function ScheduleKindChoice(props: ScheduleEditorFieldProps) {
             <Text style={[s.kindLabel, isSelected && s.kindLabelSelected]}>
               {t(kind.label)}
             </Text>
-          </Pressable>
+          </CompactPressable>
         );
       })}
     </ScheduleChoiceStrip>

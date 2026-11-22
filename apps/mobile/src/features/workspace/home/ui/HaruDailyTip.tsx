@@ -42,7 +42,7 @@ export default function HaruDailyTip() {
   const tip = query.data[visit % query.data.length]!;
   return (
     <View style={s.tip} testID="haru-daily-tip">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ fontSize: 13 }} accessible={false}>
           💡
         </Text>

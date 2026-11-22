@@ -1,17 +1,20 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
+import { colors } from '@/constants/theme';
 import { useLocale } from '@/features/localization/localeState';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { foundationQueryKey } from '@wherego/api-client';
 import { useRouter, useIsFocused } from 'expo-router';
 import Text from '@/components/ui/AppText';
+import PhotoScrim from '@/components/ui/PhotoScrim';
 import type { CommunityPost } from '@wherego/domain';
 import MyTripsButton from './MyTripsButton';
 import CommunityPhoto from '../../community/ui/CommunityPhoto';
 import CommunityImportButton from '../../community/ui/CommunityImportButton';
 import { loadCommunity } from '../../community/manager/communityService';
 import { communityFeedPeriod } from '../../community/model/communityFeedCard';
+import { cityGuides, cityPhotoCredit } from '../../community/model/cityGuides';
 import {
   myTripsStyles as s,
   myTripsColors as c,
@@ -20,45 +23,24 @@ import {
 // 개인 여행이 실제로 비어 있을 때만 첫 여행과 실제 공개 일정을 안내한다.
 export default function MyTripsEmpty({ userId }: { userId: string }) {
   useLocale();
-  // 시안의 가방 모티프는 빈 상태 장식이며 가상 여행 표지가 아니다.
   const router = useRouter();
   return (
     <View style={s.section} testID="my-trips-empty">
-      <View style={s.empty}>
-        <View accessible={false} style={s.emptyArt}>
-          <View style={s.notebook}>
-            <Ionicons name="briefcase" size={36} color={c.primary} />
-            <View style={s.artAdd}>
-              <Ionicons name="add" size={18} color={c.card} />
-            </View>
-          </View>
-        </View>
-        <Text accessibilityRole="header" style={[s.headingTitle, s.centered]}>
+      <View style={s.emptyHero}>
+        <Image
+          accessible={false}
+          source={cityGuides.danang.photo}
+          style={s.coverImage}
+          resizeMode="cover"
+        />
+        <PhotoScrim id="my-trips-empty-scrim" />
+        <Text style={s.emptyHeroCredit} numberOfLines={1}>
+          {t('사진:')} {cityPhotoCredit('danang').author} ·{' '}
+          {cityPhotoCredit('danang').license}
+        </Text>
+        <Text accessibilityRole="header" style={[s.coverTitle, s.inverse]}>
           {t('아직 등록된 여행이 없어요')}
         </Text>
-        <Text style={[s.body, s.centered]}>
-          {t(
-            '새로운 여행을 계획하거나, 다른 여행자의 발자국 일정을 참고해 나만의 여행을 시작해 보세요.',
-          )}
-        </Text>
-      </View>
-      <View style={s.createCard}>
-        <View style={s.row}>
-          <View style={[s.heading, s.flex]}>
-            <View style={s.createBadge}>
-              <Text style={s.strongCaption}>{t('추천 시작')}</Text>
-            </View>
-            <Text accessibilityRole="header" style={s.title}>
-              {t('새 여행 계획 만들기')}
-            </Text>
-            <Text style={s.body}>
-              {t('목적지와 일정을 선택하고 나만의 여행 코스를 짜보세요.')}
-            </Text>
-          </View>
-          <View style={s.createIcon}>
-            <Ionicons name="map-outline" size={26} color={c.primary} />
-          </View>
-        </View>
         <MyTripsButton
           label={t('새 여행 계획 만들기')}
           onPress={() => {
@@ -68,24 +50,13 @@ export default function MyTripsEmpty({ userId }: { userId: string }) {
           }}
           style={[s.action, s.primary]}
         >
-          <Ionicons name="add" size={20} color={c.card} />
-          <Text style={[s.actionText, s.inverse]}>
+          <Ionicons name="add" size={20} color={colors.actionForeground} />
+          <Text style={[s.actionText, s.primaryText]}>
             {t('새 여행 계획 만들기')}
           </Text>
         </MyTripsButton>
       </View>
       <MyTripsInspiration userId={userId} />
-      <View style={s.help}>
-        <View style={s.row}>
-          <Ionicons name="bulb-outline" size={22} color={c.primary} />
-          <Text style={s.title}>{t('여행 시작이 막막하신가요?')}</Text>
-        </View>
-        <Text style={s.body}>
-          {t(
-            '발자국에서 다른 여행자의 동선을 살펴보세요. 가고 싶은 장소를 참고해 새 여행 계획을 만들어 보세요.',
-          )}
-        </Text>
-      </View>
     </View>
   );
 }
@@ -113,7 +84,6 @@ function MyTripsInspiration({ userId }: { userId: string }) {
     <View style={s.section} testID="my-trips-inspiration">
       <View style={s.wrapRow}>
         <View style={s.heading}>
-          <Text style={s.strongCaption}>{t('공개 일정')}</Text>
           <Text accessibilityRole="header" style={s.title}>
             {t('다른 여행자의 발자국 둘러보기')}
           </Text>
@@ -181,6 +151,7 @@ function InspirationCard({ post }: { post: CommunityPost }) {
           <Text style={s.caption}>
             {[post.snapshot.country, post.snapshot.city]
               .filter(Boolean)
+              .map(placeName)
               .join(' · ')}{' '}
             · {communityFeedPeriod(post.snapshot)}
           </Text>

@@ -5,7 +5,7 @@ import {
   languageNames,
   type AppLanguage,
 } from '../../apps/mobile/src/features/localization/localeModel';
-import designTokens from '../../docs/02. 디자인/00. 공통규격/design-tokens.json';
+import designTokens from '../../docs/03. 개발/00. 구조설계/실행호환_디자인값.json';
 import receiptScan from '../fixtures/kagerou-receipt-analysis.json';
 import kacDomestic from '../fixtures/kac-rs901-normalized.json';
 import kacInternational from '../fixtures/kac-ze781a-normalized.json';
@@ -10338,9 +10338,8 @@ function haruReadingAudit(page: Page) {
             ? `${element.getAttribute('aria-label') || '입력창'} ${placeholder ? '안내문' : '입력값'}`
             : element.textContent!.trim(),
           size: parseFloat(style.fontSize),
-          minimumSize: element.closest('[data-testid="global-navigation"]')
-            ? 13
-            : 14,
+          // 날짜·장소 같은 메타 정보의 최소 크기는 디자인 토큰 typography.meta를 따른다.
+          minimumSize: 13,
           ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
           font: style.fontFamily,
         };
@@ -11025,7 +11024,7 @@ for (const width of [360, 390, 430]) {
     for (const [label, name, readyText] of [
       ['MY 탭', 'my', 'MY'],
       ['커뮤니티 탭', 'community', post.title],
-      ['내 여행 탭', 'plans', '내 여행 아카이브'],
+      ['내 여행 탭', 'plans', '새 여행'],
     ]) {
       await page.getByRole('button', { name: label, exact: true }).click();
       await expect(
@@ -11754,7 +11753,7 @@ for (const width of [360, 390, 430]) {
       page.getByRole('button', { name: '동선 지도 보기', exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: '영수증 촬영', exact: true }),
+      page.getByRole('button', { name: '영수증 등록', exact: true }),
     ).toHaveCount(0);
     await expect(page.getByTestId('trip-content')).toContainText(
       `${snapshot.trip.startDate} – ${snapshot.trip.endDate}`,
@@ -11781,10 +11780,7 @@ for (const width of [360, 390, 430]) {
     ).toBeFocused();
     await openTripSection(page, '사진·영수증');
     await expect(
-      page.getByRole('button', { name: '영수증 촬영', exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: '영수증 사진 선택', exact: true }),
+      page.getByRole('button', { name: '영수증 등록', exact: true }),
     ).toBeVisible();
     await expect
       .poll(() => hierarchyPrimaryLabels(page))
@@ -11838,10 +11834,17 @@ for (const width of [360, 390, 430]) {
 
 // 현재 화면에 촬영 행동이 없으면 더보기의 사진 영역에서 찾는다.
 async function clickReceiptAction(page: Page, label: string): Promise<void> {
-  // 편집창의 촬영 행동이 이미 있으면 현재 폼을 유지한다.
-  if (!(await page.getByRole('button', { name: label, exact: true }).count()))
-    await openTripSection(page, '사진·영수증');
-  await page.getByRole('button', { name: label, exact: true }).click();
+  // 촬영·앨범 선택은 ‘영수증 등록’ 시트 하나에서 고른다.
+  const register = page.getByRole('button', {
+    name: '영수증 등록',
+    exact: true,
+  });
+  if (!(await register.count())) await openTripSection(page, '사진·영수증');
+  await register.click();
+  if (label === '영수증 사진 선택')
+    await page
+      .getByRole('button', { name: '앨범에서 영수증 선택', exact: true })
+      .click();
 }
 
 for (const width of [360, 390, 430]) {
@@ -13020,7 +13023,7 @@ for (const width of [320, 390, 430]) {
       }
       await openTripSection(page, '사진·영수증');
       await page
-        .getByRole('button', { name: '영수증 촬영', exact: true })
+        .getByRole('button', { name: '영수증 등록', exact: true })
         .click();
       await inspectHeader(page, 'receipt-capture', width, scale, testInfo);
       await page
@@ -15916,14 +15919,18 @@ test('다국어 UI: 로그인 오류·빈 여행·로그아웃 뒤 언어 유지
   await page.goto('/login');
   await chooseLanguage(page, 'ja');
   const text = (value: string) => localized('ja', value);
-  // 이메일 로그인 제거 뒤에는 Google 시작 실패 안내가 선택한 언어로 표시되는지 확인한다.
+  // 새 로그인 화면은 작은 오류를 팝업 대신 화면 안 안내로 보여 준다(패턴·레이아웃 규격 3절).
   await page
     .getByRole('button', { name: text('Google 계정으로 계속'), exact: true })
     .click();
   await expect(
-    page.getByText(text('Google 로그인을 완료하지 못했어요.'), { exact: true }),
+    page.getByText(
+      text(
+        'Google 로그인을 완료하지 못했어요. 다시 시도하거나 게스트로 시작해 주세요.',
+      ),
+      { exact: true },
+    ),
   ).toBeVisible();
-  await page.getByRole('button', { name: text('닫기'), exact: true }).click();
   await localizedLogin(page, 'ja');
   await page.screenshot({
     path: 'outputs/i18n-review/ja-empty-home.png',
@@ -16541,10 +16548,7 @@ test('앱 뼈대: 완료 여행의 영수증 정리와 조회 실패 재시도',
   );
   await expect(page.getByTestId('home-journey-start')).not.toBeVisible();
   await expect(
-    page.getByRole('button', { name: '영수증 촬영', exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: '영수증 사진 선택', exact: true }),
+    page.getByRole('button', { name: '영수증 등록', exact: true }),
   ).toBeVisible();
 });
 

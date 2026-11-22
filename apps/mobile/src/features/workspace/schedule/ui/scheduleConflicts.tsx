@@ -24,7 +24,7 @@ export default function ScheduleConflictNotice({
       accessibilityRole="alert"
       style={{
         padding: 12,
-        gap: 6,
+        gap: 8,
         backgroundColor: colors.warningSoft,
         borderRadius: 12,
       }}

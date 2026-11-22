@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { returnToScreen } from '@/components/navigation/navigationModel';
 import {
@@ -128,7 +128,7 @@ function ArchiveContent({
                     key={String(label)}
                     style={{ alignItems: 'center', gap: 4 }}
                   >
-                    <Text style={s.meta}>{label}</Text>
+                    <Text style={s.meta}>{t(String(label))}</Text>
                     <Text style={s.section}>{count}</Text>
                   </View>
                 );
@@ -285,10 +285,10 @@ function ArchiveCard({
         {snapshot?.postId ? t('커뮤니티에 공개 중') : t('여행 완료')}
       </Text>
       <Text accessibilityRole="header" style={s.section}>
-        {trip.title}
+        {tripTitle(trip.title)}
       </Text>
       <Text style={s.meta}>
-        {[trip.country, trip.city].filter(Boolean).join(' · ')}
+        {[trip.country, trip.city].filter(Boolean).map(placeName).join(' · ')}
       </Text>
       <Text style={s.meta}>
         {travelDateRange(trip.startDate, trip.endDate)}
@@ -339,7 +339,7 @@ function ArchiveCard({
       )}
       <LedgerAction
         label={t('기록 열기')}
-        accessibilityLabel={t('{p0} 기록 열기', { p0: trip.title })}
+        accessibilityLabel={t('{p0} 기록 열기', { p0: tripTitle(trip.title) })}
         onPress={() => {
           // 해당 여행의 멤버 원본을 연다.
           return router.push(`/diary/${trip.id}`);

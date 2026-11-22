@@ -1,3 +1,4 @@
+import { placeName } from '@/features/localization/translate';
 import { matchesDestination } from './countryRegions';
 
 // 외교부 여행금지 현황을 2026-10-05에 확인한 국가 선택 정책이다.
@@ -198,7 +199,7 @@ export function searchCountries(query: string) {
   return travelCountries.filter((item) => {
     // 국가명·코드·별칭 중 하나에 검색어가 있으면 표시한다.
     return matchesDestination(
-      `${item.country} ${item.code} ${aliases[item.code] || ''}`,
+      `${item.country} ${placeName(item.country)} ${item.code} ${aliases[item.code] || ''}`,
       query,
     );
   });

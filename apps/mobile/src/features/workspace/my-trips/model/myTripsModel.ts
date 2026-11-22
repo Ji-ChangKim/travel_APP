@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import {
   tripToday,
   validTripDates,
@@ -93,7 +94,7 @@ export function myTripTiming(trip: PersistedTrip, now = new Date()) {
       (info.phase === 'DRAFT' || info.phase === 'PLANNED')
         ? `D-${1 - elapsed}`
         : total && info.phase === 'IN_PROGRESS'
-          ? `${day}일차`
+          ? t('{p0}일차', { p0: day })
           : null,
   };
 }

@@ -553,6 +553,21 @@ export function renderScheduleContext({
           city={snapshot?.trip.city || ''}
           disabled={busy}
           initialShare={form.values.sharedMapsText}
+          onImport={(place) => {
+            // 공유 링크의 이름·주소·위치를 저장 전 폼에 채운다.
+            if (place.query) onChange('title', place.query);
+            onChange('address', place.address || '');
+            onChange('googlePlaceId', place.googlePlaceId);
+            onChange(
+              'mapLocation',
+              place.latitude === undefined || place.longitude === undefined
+                ? ''
+                : JSON.stringify({
+                    latitude: place.latitude,
+                    longitude: place.longitude,
+                  }),
+            );
+          }}
           onSelect={(placeId, authoredTitle) => {
             // 사용자 제목과 구글 장소 ID만 영구 기록에 포함한다.
             onChange('googlePlaceId', placeId);

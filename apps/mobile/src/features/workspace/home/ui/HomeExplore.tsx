@@ -1,4 +1,5 @@
-import { t } from '@/features/localization/translate';
+import CompactPressable from '@/components/ui/CompactPressable';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -102,7 +103,7 @@ function ExploreTrips({ posts }: { posts: CommunityPost[] }) {
         {[null, ...cities].map((item) => {
           // 선택된 도시의 상태를 화면과 보조 기술에 함께 전달한다.
           return (
-            <Pressable
+            <CompactPressable
               key={item ?? 'all'}
               accessibilityRole="button"
               accessibilityLabel={t('공개 여행 {p0}', { p0: item ?? '전체' })}
@@ -119,7 +120,7 @@ function ExploreTrips({ posts }: { posts: CommunityPost[] }) {
               >
                 {item ?? t('전체')}
               </Text>
-            </Pressable>
+            </CompactPressable>
           );
         })}
       </ScrollView>
@@ -157,6 +158,7 @@ function ExploreCard({ post }: { post: CommunityPost }) {
         <Text style={s.location}>
           {[post.snapshot.country, post.snapshot.city]
             .filter(Boolean)
+            .map(placeName)
             .join(' · ')}
         </Text>
         <Text accessibilityRole="header" style={s.cardTitle}>

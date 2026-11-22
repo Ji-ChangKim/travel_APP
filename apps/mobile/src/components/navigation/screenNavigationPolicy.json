@@ -16,8 +16,8 @@
   {
     "file": "(tabs)/index.tsx",
     "path": "/",
-    "header": "brand",
-    "title": "TripPrint",
+    "header": "root",
+    "title": "내 여행",
     "gnb": true
   },
   {
@@ -31,28 +31,28 @@
     "file": "(tabs)/footprints.tsx",
     "path": "/footprints",
     "header": "root",
-    "title": "커뮤니티",
+    "title": "내 여행",
     "gnb": true
   },
   {
     "file": "(tabs)/community.tsx",
     "path": "/community",
     "header": "root",
-    "title": "커뮤니티",
+    "title": "내 여행",
     "gnb": true
   },
   {
     "file": "(tabs)/my.tsx",
     "path": "/my",
     "header": "root",
-    "title": "MY",
+    "title": "계정",
     "gnb": true
   },
   {
     "file": "new-trip.tsx",
     "path": "/new-trip",
     "header": "task",
-    "title": "여행 계획 만들기",
+    "title": "여행 만들기",
     "gnb": false
   },
   {
@@ -101,7 +101,7 @@
     "file": "account.tsx",
     "path": "/account",
     "header": "task",
-    "title": "계정 관리",
+    "title": "계정 삭제",
     "gnb": false
   },
   {
@@ -129,7 +129,7 @@
     "file": "local-records.tsx",
     "path": "/local-records",
     "header": "task",
-    "title": "나의 발자취",
+    "title": "기기 여행 가져오기",
     "gnb": false
   },
   {
@@ -158,6 +158,41 @@
     "path": null,
     "header": "inline",
     "title": "페이지를 찾을 수 없어요",
+    "gnb": false
+  },
+  {
+    "file": "(tabs)/places.tsx",
+    "path": "/places",
+    "header": "root",
+    "title": "장소 찾기",
+    "gnb": true
+  },
+  {
+    "file": "planner/help.tsx",
+    "path": "/planner/help",
+    "header": "task",
+    "title": "도움·문의",
+    "gnb": false
+  },
+  {
+    "file": "planner/policy.tsx",
+    "path": "/planner/policy",
+    "header": "task",
+    "title": "약관·개인정보",
+    "gnb": false
+  },
+  {
+    "file": "planner/places.tsx",
+    "path": "/planner/places",
+    "header": "task",
+    "title": "장소 찾기",
+    "gnb": false
+  },
+  {
+    "file": "trips/[id]/map.tsx",
+    "path": "/trips/:id/map",
+    "header": "task",
+    "title": "여행 지도",
     "gnb": false
   }
 ]

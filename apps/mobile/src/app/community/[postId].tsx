@@ -1,1 +1,1 @@
-export { default } from '@/features/workspace/community/ui/CommunityPlanScreen';
+export { SharedTripScreen as default } from '@/features/travel-planner/ui/SupportScreens';

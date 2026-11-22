@@ -9,7 +9,7 @@ function run(args) {
       stdio: 'inherit',
       env: {
         ...process.env,
-        TRIPPRINT_PREVIEW_NAME: 'header-standard-web',
+        TRIPPRINT_PREVIEW_NAME: 'planner-header-web',
         TRIPPRINT_PREVIEW_PORT: '8810',
       },
     });
@@ -28,7 +28,5 @@ await run([
   'node_modules/@playwright/test/cli.js',
   'test',
   '--config',
-  'tests/config/playwright.header.config.ts',
-  '--grep',
-  '헤더 규격|WCAG AA|GNB 통합|헤더 복귀',
+  'tests/config/playwright.planner.config.ts',
 ]);

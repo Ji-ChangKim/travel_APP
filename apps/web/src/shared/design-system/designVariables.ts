@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import tokens from '../../../../../docs/02. 디자인/00. 공통규격/design-tokens.json';
+import tokens from '../../../../../docs/03. 개발/00. 구조설계/실행호환_디자인값.json';
 
 // 값은 앱과 같은 원본에서 읽고 웹에 필요한 단위만 변환한다.
 export const designVariables: CSSProperties = Object.fromEntries(

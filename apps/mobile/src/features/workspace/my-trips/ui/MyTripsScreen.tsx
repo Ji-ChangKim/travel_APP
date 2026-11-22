@@ -116,23 +116,17 @@ function MyTripsContent({ userId, local }: { userId: string; local: boolean }) {
         windowSize={5}
         removeClippedSubviews={false}
         ListHeaderComponent={
-          <View style={s.section}>
-            {local && (
-              <Text style={s.caption}>
-                {t('이 기기에서만 볼 수 있는 여행이에요.')}
-              </Text>
-            )}
-            {loaded && (
-              <MyTripsControls
-                empty={trips.length === 0}
-                selectionState={selectionState}
-              />
-            )}
-          </View>
+          loaded ? (
+            <MyTripsControls
+              empty={trips.length === 0}
+              selectionState={selectionState}
+            />
+          ) : null
         }
-        renderItem={({ item }) => {
-          /* 실제 목록에 있는 여행만 상세 원본과 연결한다. */ return (
-            <MyTripCard trip={item} userId={userId} />
+        renderItem={({ item, index }) => {
+          // 화면의 주요 행동은 맨 위 여행 하나에만 둔다.
+          return (
+            <MyTripCard trip={item} userId={userId} primary={index === 0} />
           );
         }}
         ListEmptyComponent={
@@ -191,38 +185,11 @@ function MyTripsContent({ userId, local }: { userId: string; local: boolean }) {
         }
         ListFooterComponent={
           <View style={s.section}>
-            {loaded && trips.length > 0 && (
-              <View style={s.banner}>
-                <View style={s.heading}>
-                  <Text style={s.strongCaption}>{t('다음 여행 준비')}</Text>
-                  <Text style={s.title}>
-                    {t('새로운 여행을 계획 중인가요?')}
-                  </Text>
-                </View>
-                <MyTripsButton
-                  label={t('새로운 여행 만들기')}
-                  style={[s.action, s.primary]}
-                  onPress={() => {
-                    /* 같은 여행 작성 화면으로 이동한다. */ return router.push(
-                      '/new-trip',
-                    );
-                  }}
-                >
-                  <Text style={[s.actionText, s.inverse]}>
-                    {t('여행 만들기 →')}
-                  </Text>
-                </MyTripsButton>
-              </View>
-            )}
             {loaded && (
               <View style={s.footer}>
-                <Text style={s.caption}>{t('나의 여행을 한곳에')}</Text>
-                <Text style={[s.body, s.centered]}>
-                  {t('여행을 계획하고 소중한 순간을 기록해요.')}
-                </Text>
                 <MyTripsButton
                   label={t('나의 여행 기록 보기')}
-                  style={s.action}
+                  style={s.footerLink}
                   onPress={() => {
                     /* 기존 개인 기록 보관함을 연다. */ return router.push(
                       '/my-footprints',
@@ -230,7 +197,13 @@ function MyTripsContent({ userId, local }: { userId: string; local: boolean }) {
                   }}
                 >
                   <Text style={s.actionText}>{t('나의 여행 기록 보기')}</Text>
+                  <Ionicons name="chevron-forward" size={18} color={c.muted} />
                 </MyTripsButton>
+                {local && (
+                  <Text style={[s.caption, s.centered]}>
+                    {t('이 기기에서만 볼 수 있는 여행이에요.')}
+                  </Text>
+                )}
               </View>
             )}
           </View>

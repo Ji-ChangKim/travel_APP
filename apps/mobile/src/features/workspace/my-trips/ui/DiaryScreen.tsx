@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { returnToScreen } from '@/components/navigation/navigationModel';
 import { workspaceQueryOptions } from '../../shared/manager/tripQueries';
@@ -51,7 +51,7 @@ function DiaryContent({ id, userId }: { id: string; userId: string }) {
   const snapshot = query.isError ? undefined : query.data;
   return (
     <LedgerScreen
-      title={snapshot?.trip.title || t('여행기록')}
+      title={tripTitle(snapshot?.trip.title || '') || t('여행기록')}
       onBack={() => {
         // 개인 기록 상세는 공개 피드가 아닌 나의 보관함으로 돌아간다.
         return returnToScreen(router, '/my-footprints');

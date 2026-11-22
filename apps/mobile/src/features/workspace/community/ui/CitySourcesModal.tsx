@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import ScreenHeader from '@/components/navigation/ScreenHeader';
@@ -90,7 +90,7 @@ export default function CitySourcesModal({
       <SafeAreaView style={[s.backdrop, { backgroundColor: 'transparent' }]}>
         <View accessibilityViewIsModal style={s.sheet}>
           <ScreenHeader
-            title={t('{p0} 정보·사진 출처', { p0: city.city })}
+            title={t('{p0} 정보·사진 출처', { p0: placeName(city.city) })}
             onBack={onClose}
             backLabel={t('출처 닫기')}
           />
@@ -160,19 +160,19 @@ function Attribution({
       style={styles.card}
     >
       <Text accessibilityRole="header" style={styles.label}>
-        {source.title}
+        {t(source.title)}
       </Text>
       <Text>
-        {t('저작자·제공자:')} {source.author}
+        {t('저작자·제공자:')} {t(source.author)}
       </Text>
       <Text selectable>
         {t('원문:')} {source.sourceUrl}
       </Text>
       <Text>
-        {t('이용 조건:')} {source.license}
+        {t('이용 조건:')} {t(source.license)}
       </Text>
       <Text>
-        {t('변경·편집:')} {source.changes}
+        {t('변경·편집:')} {t(source.changes)}
       </Text>
       {source.checkedAt && (
         <Text style={s.caption}>
@@ -181,7 +181,7 @@ function Attribution({
       )}
       <Action
         label={t('원문 보기')}
-        accessibilityLabel={t('원문 열기 · {p0}', { p0: source.title })}
+        accessibilityLabel={t('원문 열기 · {p0}', { p0: t(source.title) })}
         disabled={busy}
         onPress={() => {
           // 선택한 자료 한 건의 원문만 연다.

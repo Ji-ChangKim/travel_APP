@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
 import Text from '../ui/AppText';
-import { colors, typography } from '@/constants/theme';
+import { transitType, useTransitTheme } from '@/constants/transitTheme';
 
 // 화면 제목은 위치와 관계없이 같은 글꼴 크기·행간·왼쪽 정렬을 유지한다.
 export default function ScreenTitle({
@@ -10,6 +10,7 @@ export default function ScreenTitle({
   children: string;
   grow?: boolean;
 }) {
+  const { color } = useTransitTheme();
   // 줄 수나 글자 배율을 제한하지 않고 긴 제목을 자연스럽게 줄바꿈한다.
   return (
     <Text
@@ -18,7 +19,7 @@ export default function ScreenTitle({
       textBreakStrategy="highQuality"
       testID="screen-title"
       accessibilityRole="header"
-      style={[s.title, grow && s.grow]}
+      style={[s.title, { color: color.text }, grow && s.grow]}
     >
       {children}
     </Text>
@@ -30,9 +31,8 @@ const s = StyleSheet.create({
   title: {
     minWidth: 0,
     flexShrink: 1,
-    color: colors.text,
-    fontSize: typography.headlineLarge.size,
-    lineHeight: typography.headlineLarge.lineHeight,
+    fontSize: transitType.section.fontSize,
+    lineHeight: transitType.section.lineHeight,
     fontWeight: '700',
     textAlign: 'left',
     paddingVertical: 2,

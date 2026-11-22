@@ -20,8 +20,6 @@ import TripTimeline, {
 import type { WorkspaceDraftKind } from '../model/workspaceDrafts';
 import type { WorkspaceScreenActions } from '../model/workspaceScreenActions';
 import { workspaceDaySelection } from '../model/workspaceDaySelection';
-import { tripMapStops } from '../model/tripMapModel';
-import TripMapCanvas from './TripMapCanvas';
 
 type RenderWorkspaceCourseProps = {
   snapshot: WorkspaceSnapshot | undefined;
@@ -121,7 +119,7 @@ export function renderWorkspaceItinerary({
   retrySave,
   reload,
 }: RenderWorkspaceItineraryProps) {
-  // 유효한 선택 날짜와 해당 날짜의 지도 방문 핀 목록을 계산한다.
+  // 유효한 선택 날짜를 계산한다.
   const daySelection = workspaceDaySelection(
     snapshot.days,
     selectedDay || 'all',
@@ -132,7 +130,6 @@ export function renderWorkspaceItinerary({
     daySelection.visibleDays[0]?.id ||
     snapshot.days[0]?.id ||
     '';
-  const mapStops = tripMapStops(snapshot.itinerary, activeDayId);
 
   return (
     activeSection === 'itinerary' && (
@@ -153,31 +150,6 @@ export function renderWorkspaceItinerary({
             setSelectedDay(dayId);
           }}
         />
-        {writable && (
-          <View style={{ alignItems: 'flex-start' }} testID="trip-flight-add">
-            <DesignButton
-              size="chip"
-              label={t('항공권 추가')}
-              accessibilityLabel={t('항공권 추가')}
-              disabled={busy || scanning || hasPending}
-              icon={(color) => (
-                <Ionicons name="airplane-outline" size={16} color={color} />
-              )}
-              onPress={() => actions.addFlightSchedule(activeDayId)}
-            />
-          </View>
-        )}
-        {mapStops.length > 0 && (
-          <TripMapCanvas
-            stops={mapStops}
-            selectedId={selectedScheduleId}
-            onSelect={(id) => {
-              // 상단 동선 지도 핀 선택을 아래 타임라인 카드 강조와 동기화한다.
-              triggerHaptic('selection');
-              setSelectedScheduleId?.(id);
-            }}
-          />
-        )}
         {daySelection.visibleDays.map((day) => {
           // 표시 대상인 각 일차의 타임라인과 빈 상태 가이드를 렌더링한다.
           return (
@@ -199,7 +171,6 @@ export function renderWorkspaceItinerary({
               day={day}
               selectedScheduleId={selectedScheduleId}
               onSelectSchedule={(id) => {
-                // 타임라인 카드 선택을 상단 미니맵 핀 강조와 동기화한다.
                 triggerHaptic('selection');
                 setSelectedScheduleId?.(id);
               }}
@@ -273,6 +244,21 @@ export function renderWorkspaceItinerary({
             />
           );
         })}
+        {/* 항공권은 자주 쓰지 않으므로 일정을 가리지 않게 목록 끝에 둔다. */}
+        {writable && (
+          <View style={{ alignItems: 'flex-start' }} testID="trip-flight-add">
+            <DesignButton
+              size="chip"
+              label={t('항공권 추가')}
+              accessibilityLabel={t('항공권 추가')}
+              disabled={busy || scanning || hasPending}
+              icon={(color) => (
+                <Ionicons name="airplane-outline" size={16} color={color} />
+              )}
+              onPress={() => actions.addFlightSchedule(activeDayId)}
+            />
+          </View>
+        )}
       </>
     )
   );

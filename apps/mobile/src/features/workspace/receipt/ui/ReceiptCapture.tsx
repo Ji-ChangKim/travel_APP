@@ -133,12 +133,12 @@ export default function ReceiptCapture({
 
 const s = StyleSheet.create({
   list: {
-    gap: 10,
+    gap: 12,
   },
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
     padding: 16,
     borderRadius: 18,
     borderWidth: 1,
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
   },
   optionText: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   optionTitle: {
     fontSize: 16,

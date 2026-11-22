@@ -19,7 +19,7 @@ import { styles } from '../../hub/styles/workspaceStyles';
 const routeStyles = StyleSheet.create({
   connector: {
     padding: 12,
-    gap: 10,
+    gap: 12,
     borderRadius: 12,
     backgroundColor: colors.background,
     borderWidth: 1,
@@ -30,7 +30,7 @@ const routeStyles = StyleSheet.create({
   routeTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   routeLabel: {
     fontSize: 13,
@@ -41,9 +41,9 @@ const routeStyles = StyleSheet.create({
   resultPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 8,
     backgroundColor: colors.selectedSurface,
     alignSelf: 'flex-start',

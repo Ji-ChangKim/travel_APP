@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import type { FlightDetails, WorkspaceSchedule } from '@wherego/domain';
 import { flightDetailsSchema } from '@wherego/validation';
 
@@ -31,7 +32,7 @@ const airportNames: Record<string, string> = {
 // 알고 있는 공항 이름만 표시하고 다른 코드는 그대로 제공한다.
 export function flightAirportName(code: string): string {
   // 공항 코드를 임의의 도시로 추측하지 않는다.
-  return airportNames[code] || code;
+  return airportNames[code] ? t(airportNames[code]) : code;
 }
 
 // 과거 앱이 생성한 편명·공항 제목에서만 기본 구간을 복원한다.
@@ -75,7 +76,14 @@ export function flightDuration(minutes?: number): string {
   // 누락된 소요시간을 출발·도착 시차로 추측하지 않는다.
   return minutes === undefined
     ? ''
-    : `${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}시간` : ''}${minutes % 60 ? `${Math.floor(minutes / 60) ? ' ' : ''}${minutes % 60}분` : ''}`;
+    : [
+        Math.floor(minutes / 60)
+          ? t('{p0}시간', { p0: Math.floor(minutes / 60) })
+          : '',
+        minutes % 60 ? t('{p0}분', { p0: minutes % 60 }) : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
 }
 
 // 입력하지 않은 선택 필드는 저장 객체에서 제외한다.

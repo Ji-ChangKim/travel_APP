@@ -14,12 +14,23 @@ export interface SchedulePlanContent {
   choiceKind?: 'choice' | 'backup';
 }
 export interface WorkspaceDay {
+  conditions?: DayConditions;
   destinationId?: string;
   id: string;
   dayNumber: number;
   tripDate: string;
   planTitle?: string;
   planConcept?: string;
+}
+export interface DayConditions {
+  departure: string;
+  departureTime: string;
+  returnPlace: string;
+  returnTime: string;
+  oneWay: boolean;
+  walkSegmentLimitMinutes: number | null;
+  walkDayLimitMinutes: number | null;
+  memo: string;
 }
 export interface WorkspaceSchedule {
   id: string;

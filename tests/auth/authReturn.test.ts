@@ -91,8 +91,8 @@ test('R06 초대·공유가 내 여행·상세 복귀보다 우선한다', () =>
   );
 });
 
-test('새 여행 기본 입력만 로그인 전에 허용하고 저장된 여행은 보호한다', () => {
-  assert.equal(isPublicBrowsePath('/new-trip'), true);
+test('새 여행 만들기는 Google·게스트 진입 후 허용하고 저장된 여행도 보호한다', () => {
+  assert.equal(isPublicBrowsePath('/new-trip'), false);
   assert.equal(isPublicBrowsePath(`/trips/${tripId}`), false);
   assert.equal(isPublicBrowsePath('/new-trip/private'), false);
   assert.equal(isPublicBrowsePath('/my'), false);

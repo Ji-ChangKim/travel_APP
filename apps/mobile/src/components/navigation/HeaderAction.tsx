@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import DesignButton from '../ui/DesignButton';
-import { designTokens } from '@/constants/theme';
+import { numberToken } from '@/constants/transitTheme';
 
 const icons = {
-  back: 'arrow-back',
+  back: 'chevron-back-outline',
   close: 'close',
   more: 'ellipsis-horizontal',
   search: 'search-outline',
@@ -40,7 +40,7 @@ export default function HeaderAction({
         return (
           <Ionicons
             name={icons[icon]}
-            size={designTokens.navigation.headerIconSize}
+            size={numberToken('component.iconButton.iconSize')}
             color={color}
           />
         );

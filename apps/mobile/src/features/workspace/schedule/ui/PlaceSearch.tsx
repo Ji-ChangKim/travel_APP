@@ -10,6 +10,7 @@ import SharedPlaceInput from './SharedPlaceInput';
 import { ScheduleButton, ScheduleField } from './ScheduleControls';
 import { scheduleStyles as schedule } from '../styles/scheduleTheme';
 import PlaceSearchResults from './PlaceSearchResults';
+import type { MapsPlace } from '../manager/mapsLinkImport';
 
 // 직접 검색·외부 지도·공유 링크를 사용자의 선택으로 연결한다.
 export default function PlaceSearch({
@@ -17,6 +18,7 @@ export default function PlaceSearch({
   city,
   disabled,
   onSelect,
+  onImport,
   initialShare,
   compact = false,
   value,
@@ -28,6 +30,7 @@ export default function PlaceSearch({
   city: string;
   disabled: boolean;
   onSelect: (placeId: string, authoredTitle: string, category?: string) => void;
+  onImport: (place: MapsPlace) => void;
   initialShare?: string;
   compact?: boolean;
   value?: string;
@@ -124,8 +127,7 @@ export default function PlaceSearch({
                 disabled={disabled}
                 initialText={initialShare}
                 compact={compact}
-                onQuery={setQuery}
-                onSelect={onSelect}
+                onImport={onImport}
               />
             </>
           )}

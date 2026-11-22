@@ -14,7 +14,7 @@ export default function ReceiptDetails({
   useLocale();
   // 등록된 원문 항목과 결제 합계를 분리하여 중복 지출로 계산하지 않는다.
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <Text style={styles.subtitle}>
         {t('영수증으로 기록 ·')}{' '}
         {receipt.keepPhoto === false ? t('원본 미보관') : t('원본 보관')}

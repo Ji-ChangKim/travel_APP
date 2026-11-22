@@ -68,8 +68,8 @@ export const styles = StyleSheet.create({
   },
   authBadge: {
     backgroundColor: colors.primarySoft,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 6,
   },
   authBadgeText: { fontSize: 14, fontWeight: '700', color: colors.primary },
@@ -79,8 +79,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: colors.primarySoft,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
   },
   editProfileBtnText: {
@@ -91,7 +91,7 @@ export const styles = StyleSheet.create({
   bioContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     backgroundColor: colors.background,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -106,8 +106,8 @@ export const styles = StyleSheet.create({
   travelStylesWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 2,
+    gap: 8,
+    marginTop: 4,
   },
   travelStyleChip: {
     backgroundColor: colors.primarySoft,
@@ -173,7 +173,7 @@ export const styles = StyleSheet.create({
   },
   settingTextGroup: { flex: 1, paddingRight: 12 },
   settingTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
-  settingDesc: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  settingDesc: { fontSize: 14, color: colors.muted, marginTop: 4 },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
   listCard: {
     backgroundColor: colors.surface,
@@ -187,7 +187,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     minHeight: 58,
   },
   listRowPressed: {
@@ -223,7 +223,7 @@ export const styles = StyleSheet.create({
   listTextGroup: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   listTitle: {
     fontSize: 16,
@@ -257,7 +257,7 @@ export const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 2,
+    paddingVertical: 4,
     flexWrap: 'wrap',
     gap: 8,
   },
@@ -267,9 +267,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     backgroundColor: colors.dangerSoft,
-    paddingVertical: 13,
+    paddingVertical: 12,
     borderRadius: 14,
     marginTop: 4,
   },
@@ -289,14 +289,14 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   modalDesc: { fontSize: 14, color: colors.muted, lineHeight: 22 },
-  editInputGroup: { gap: 6 },
+  editInputGroup: { gap: 8 },
   editInputLabel: { fontSize: 14, fontWeight: '700', color: colors.text },
   modalTextInput: {
     borderWidth: 1,
     borderColor: colors.borderStrong,
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     fontSize: 16,
     lineHeight: 26,
     backgroundColor: colors.surface,
@@ -309,11 +309,11 @@ export const styles = StyleSheet.create({
   tagSelectWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
   },
   tagOptionChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
@@ -339,8 +339,8 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 12,
-    gap: 6,
-    marginTop: 6,
+    gap: 8,
+    marginTop: 8,
   },
   modalSubmitBtnText: {
     color: colors.textLight,
@@ -363,7 +363,7 @@ export const styles = StyleSheet.create({
   },
   guestPillBadge: {
     backgroundColor: '#E9EDFA',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
   },
@@ -383,7 +383,7 @@ export const styles = StyleSheet.create({
   guestConnectTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
   googleLogoBox: {
     width: 44,
@@ -408,7 +408,7 @@ export const styles = StyleSheet.create({
   googleConnectBtn: {
     minHeight: 50,
     borderRadius: 14,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.actionPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
@@ -418,7 +418,7 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     fontWeight: '700',
-    color: colors.textLight,
+    color: colors.actionForeground,
   },
   softBlueIconBox: {
     width: 40,

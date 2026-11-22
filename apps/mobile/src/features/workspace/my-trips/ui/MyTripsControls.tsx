@@ -29,7 +29,7 @@ export type MyTripsSelectionState = [
   Dispatch<SetStateAction<MyTripsSelection>>,
 ];
 
-// 내 여행의 표준 헤더 제목과 검색·프로필 이동을 함께 표시한다.
+// 내 여행의 표준 헤더 제목과 검색·새 여행 행동을 함께 표시한다.
 export function MyTripsHeader({
   selectionState: [selection, setSelection],
 }: {
@@ -54,11 +54,11 @@ export function MyTripsHeader({
           },
         },
         {
-          icon: 'account',
-          label: t('내 계정 보기'),
+          icon: 'add',
+          label: t('새 여행 만들기'),
           onPress: () => {
-            // 계정 탭으로 이동해도 여행 목록 상태를 유지한다.
-            return router.navigate('/(tabs)/my');
+            // 기존 여행 작성 화면을 연다.
+            return router.push('/new-trip');
           },
         },
       ]}
@@ -75,30 +75,10 @@ export function MyTripsControls({
   selectionState: MyTripsSelectionState;
 }) {
   useLocale();
-  // 새 여행과 실제 검색·정렬 동작은 원본 데이터 변경 없이 실행한다.
-  const router = useRouter();
+  // 검색·정렬 동작은 원본 데이터를 바꾸지 않는다.
+  if (empty) return null;
   return (
     <View style={s.section}>
-      {!empty && (
-        <View style={s.wrapRow}>
-          <View style={s.heading}>
-            <Text accessibilityRole="header" style={s.headingTitle}>
-              {t('내 여행 아카이브')}
-            </Text>
-            <Text style={s.body}>{t('나의 모든 여정과 소중한 기록')}</Text>
-          </View>
-          <MyTripsButton
-            label={t('새 여행 만들기')}
-            style={[s.action, s.primary]}
-            onPress={() => {
-              /* 기존 여행 작성 화면을 연다. */ return router.push('/new-trip');
-            }}
-          >
-            <Ionicons name="add" size={18} color={c.card} />
-            <Text style={[s.actionText, s.inverse]}>{t('새 여행')}</Text>
-          </MyTripsButton>
-        </View>
-      )}
       {selection.searching && (
         <View style={s.search}>
           <Ionicons name="search-outline" size={20} color={c.muted} />
@@ -127,9 +107,10 @@ export function MyTripsControls({
           </MyTripsButton>
         </View>
       )}
-      <View style={s.row}>
+      <View style={s.filterRow}>
         <ScrollView
           horizontal
+          style={s.filterScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.filters}
           accessibilityLabel={t('여행 상태 필터')}
@@ -137,7 +118,7 @@ export function MyTripsControls({
           {myTripFilters.map(([filter, label]) => (
             <MyTripsButton
               key={filter}
-              label={t('{p0} 여행 필터', { p0: label })}
+              label={t('{p0} 여행 필터', { p0: t(label) })}
               compact
               selected={selection.filter === filter}
               style={[s.chip, selection.filter === filter && s.selectedChip]}
@@ -148,25 +129,25 @@ export function MyTripsControls({
               }}
             >
               <Text
-                style={[s.chipText, selection.filter === filter && s.inverse]}
+                style={[
+                  s.chipText,
+                  selection.filter === filter && s.selectedChipText,
+                ]}
               >
                 {t(label)}
               </Text>
             </MyTripsButton>
           ))}
-        </ScrollView>
-        {!empty && (
           <MyTripsButton
             label={t('여행 정렬 변경')}
             compact
             style={[s.chip, { paddingHorizontal: 8 }]}
             onPress={() => {
-              /* 최신 생성이라고 추정하지 않고 실제 출발일을 오름·내림차순으로 바꾼다. */ return setSelection(
-                {
-                  ...selection,
-                  sort: selection.sort === 'recent' ? 'departure' : 'recent',
-                },
-              );
+              // 실제 출발일을 기준으로 오름·내림차순을 바꾼다.
+              return setSelection({
+                ...selection,
+                sort: selection.sort === 'recent' ? 'departure' : 'recent',
+              });
             }}
           >
             <View style={s.row}>
@@ -180,7 +161,7 @@ export function MyTripsControls({
               </Text>
             </View>
           </MyTripsButton>
-        )}
+        </ScrollView>
       </View>
     </View>
   );

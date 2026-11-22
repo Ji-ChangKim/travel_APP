@@ -48,7 +48,7 @@ export default function LoadingBrand() {
 
 const s = StyleSheet.create({
   slot: { minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   symbol: { width: 50, height: 32 },
   logo: { width: 120, height: 28 },
   wordmark: {

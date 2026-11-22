@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import { useState } from 'react';
@@ -64,13 +64,13 @@ function PhotoAttempt({
         },
       ]}
     >
-      <Text style={s.title}>{city.city}</Text>
+      <Text style={s.title}>{placeName(city.city)}</Text>
       <Text accessibilityRole="alert">
         {t('사진을 불러오지 못했어요. 여행 정보는 계속 볼 수 있어요.')}
       </Text>
       {!compact && (
         <Action
-          label={t('{p0} 사진 다시 불러오기', { p0: city.city })}
+          label={t('{p0} 사진 다시 불러오기', { p0: placeName(city.city) })}
           onPress={onRetry}
         />
       )}
@@ -78,7 +78,7 @@ function PhotoAttempt({
   ) : (
     <Image
       testID={`city-photo-${city.key}`}
-      accessibilityLabel={cityGuides[city.key].photoDescription}
+      accessibilityLabel={t(cityGuides[city.key].photoDescription)}
       source={cityGuides[city.key].photo}
       style={[s.photo, !compact && { height: 240, borderRadius: 18 }]}
       resizeMode="cover"

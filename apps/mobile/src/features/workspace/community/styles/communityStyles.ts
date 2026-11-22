@@ -23,7 +23,7 @@ export const communityStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
   },
   avatar: {
     minWidth: 44,
@@ -40,7 +40,7 @@ export const communityStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
   },
-  authorInfo: { flex: 1, minWidth: 0, gap: 2 },
+  authorInfo: { flex: 1, minWidth: 0, gap: 4 },
   authorName: {
     fontSize: 14,
     lineHeight: 22,
@@ -55,12 +55,12 @@ export const communityStyles = StyleSheet.create({
     color: colors.text,
   },
   body: { fontSize: 16, lineHeight: 26, color: colors.text },
-  details: { gap: 6 },
+  details: { gap: 8 },
   itinerary: {
     backgroundColor: colors.background,
     borderRadius: 12,
     padding: 12,
-    gap: 6,
+    gap: 8,
   },
   time: {
     fontSize: 14,

@@ -82,7 +82,7 @@ for (const entry of await readdir(reportRoot, { withFileTypes: true })) {
 reports.sort((a, b) => b.date.localeCompare(a.date));
 const tokens = JSON.parse(
   await readFile(
-    resolve(root, 'docs/02. 디자인/00. 공통규격/design-tokens.json'),
+    resolve(root, 'docs/03. 개발/00. 구조설계/실행호환_디자인값.json'),
     'utf8',
   ),
 );

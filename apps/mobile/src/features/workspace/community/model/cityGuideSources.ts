@@ -1,3 +1,4 @@
+import { placeName, t } from '@/features/localization/translate';
 import type { DiscoveryDestination } from '@wherego/domain';
 import type { DiscoveryCity, DestinationDiscovery } from '@wherego/validation';
 import credits from '../../../../../assets/destinations/credits.json';
@@ -96,8 +97,8 @@ export function storyAttribution(
     matchesArticle(story.sourceUrl, city.article)
     ? {
         id: 'story',
-        title: `${city.city} 도시 이야기`,
-        author: '한국어 위키백과 기여자',
+        title: t('{p0} 도시 이야기', { p0: placeName(city.city) }),
+        author: t('한국어 위키백과 기여자'),
         sourceUrl: story.sourceUrl,
         license: 'CC BY-SA 4.0',
         licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',

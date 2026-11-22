@@ -1,5 +1,9 @@
 import { suggestedTripTitle } from '@wherego/validation';
-import { t } from '@/features/localization/translate';
+import {
+  placeName,
+  shortTripPeriod,
+  t,
+} from '@/features/localization/translate';
 import { calendarPeriodDays } from '../model/calendarPeriod';
 
 import TripFields from './TripFields';
@@ -24,10 +28,10 @@ export default function TripPlanningBasics({
     const place =
       props.form.values.city?.trim() || props.form.values.country.trim();
     const periodLabel =
-      days && days > 1
-        ? t('{p0}박 {p1}일', { p0: days - 1, p1: days })
-        : t('당일치기');
-    const defaultTitle = suggestedTripTitle(`${place} ${periodLabel} 여행`);
+      days && days > 1 ? shortTripPeriod(days - 1, days) : t('당일치기');
+    const defaultTitle = suggestedTripTitle(
+      t('{p0} {p1} 여행', { p0: placeName(place), p1: periodLabel }),
+    );
     create({
       startDate,
       endDate,

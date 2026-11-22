@@ -24,7 +24,10 @@ export function releaseSourceManifest() {
     'apps/mobile/index.ts',
     'apps/mobile/assets',
     'apps/mobile/public',
+    'docs/03. 개발/00. 구조설계/실행호환_디자인값.json',
     'docs/02. 디자인/00. 공통규격/design-tokens.json',
+    // 앱 화면 문구를 이 파일에서 읽으므로 문구만 바뀐 후보도 다른 소스로 판정한다.
+    'docs/02. 디자인/00. 공통규격/mvp-screen-copy.json',
     'apps/mobile/modules',
     'apps/mobile/plugins',
     'apps/mobile/android/app/src',

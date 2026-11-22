@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { tripListQueryOptions } from '../../shared/manager/tripQueries';
 import Text from '@/components/ui/AppText';
@@ -153,7 +153,9 @@ function proceed(
         .catch(() => {
           // 저장 목록과 여러 링크를 임의 장소로 등록하지 않는다.
           return patch(set, {
-            error: 'Google Maps에서 장소 하나의 공유 링크를 붙여 넣어 주세요.',
+            error: t(
+              'Google Maps에서 장소 하나의 공유 링크를 붙여 넣어 주세요.',
+            ),
           });
         })
         .finally(() => {
@@ -247,15 +249,15 @@ function ImportView({ controller }: { controller: Controller }) {
               })
               .map((trip) => (
                 <View key={trip.id} style={styles.card}>
-                  <Text style={styles.title}>{trip.title}</Text>
+                  <Text style={styles.title}>{tripTitle(trip.title)}</Text>
                   <Text>
-                    {trip.city} ·{' '}
+                    {placeName(trip.city)} ·{' '}
                     {travelDateRange(trip.startDate, trip.endDate)}
                   </Text>
                   <Action
                     label={t('이 여행에 장소 추가')}
                     accessibilityLabel={t('이 여행에 추가: {p0}', {
-                      p0: trip.title,
+                      p0: tripTitle(trip.title),
                     })}
                     disabled={controller.state.busy}
                     onPress={() => {

@@ -139,7 +139,7 @@ export default function TripMap({
 }
 
 const s = StyleSheet.create({
-  content: { gap: 14 },
+  content: { gap: 16 },
   title: {
     fontSize: 22,
     lineHeight: 30,

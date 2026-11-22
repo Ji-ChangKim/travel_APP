@@ -10,9 +10,8 @@ import {
   type RefObject,
 } from 'react';
 import { View } from 'react-native';
-import { mapsSharePreviewSchema, sharedMapsUrl } from '@wherego/validation';
-import { requestFoundation } from '@wherego/api-client';
-import { serverOptions } from '../../shared/manager/service';
+import { useTripStore } from '@/stores/useTripStore';
+import { importMapsLink, type MapsPlace } from '../manager/mapsLinkImport';
 import { Action, Field } from '../../shared/ui/ui';
 import { styles } from '../../hub/styles/workspaceStyles';
 
@@ -23,7 +22,8 @@ type State = {
   text: string;
   busy: boolean;
   error: string;
-  preview: { query: string; googlePlaceId: string } | null;
+  preview: MapsPlace | null;
+  added: boolean;
 };
 type Set = Dispatch<SetStateAction<State>>;
 type Props = {
@@ -31,8 +31,7 @@ type Props = {
   disabled: boolean;
   initialText?: string;
   compact?: boolean;
-  onQuery: (query: string) => void;
-  onSelect: (id: string, title: string) => void;
+  onImport: (place: MapsPlace) => void;
 };
 
 // 변경한 공유문과 요청 상태를 동일한 입력 상태로 보관한다.
@@ -71,33 +70,20 @@ function importLink(
 ): void {
   // 링크 후보를 일정으로 저장하기 전에 사용자가 확인한다.
   return void Promise.resolve(
-    patch(set, { busy: true, error: '', preview: null }),
+    patch(set, { busy: true, error: '', preview: null, added: false }),
   )
     .then(() => {
-      // 클라이언트에서도 Google 지도 한 개 링크를 검증한다.
-      return sharedMapsUrl(state.text);
+      // 저장 전 확인할 장소 후보 하나만 만든다.
+      return importMapsLink(state.text, props.userId);
     })
-    .then((text) => {
-      // 서버에 현재 사용자 세션만 전달한다.
-      return serverOptions(props.userId).then((options) => {
-        // 단축 주소 해석은 API 서버가 제한된 Google 호스트에서 수행한다.
-        return requestFoundation(
-          options,
-          `/places/import?text=${encodeURIComponent(text)}`,
-        );
-      });
-    })
-    .then((response) => {
-      // 미리보기 계약이 유효한 경우에만 결과를 표시한다.
-      return applyCurrent(request, id, set, {
-        preview: mapsSharePreviewSchema.parse(response.data),
-      });
+    .then((preview) => {
+      return applyCurrent(request, id, set, { preview });
     })
     .catch(() => {
       // 저장 목록·지원하지 않는 링크는 장소별 공유 또는 직접 검색을 안내한다.
       return applyCurrent(request, id, set, {
         error:
-          '장소 링크를 확인하지 못했습니다. 저장 목록에서 장소 하나를 공유하거나 이름으로 검색해 주세요.',
+          '장소 링크를 확인하지 못했어요. Google 지도에서 장소 하나를 공유한 링크인지 확인해 주세요.',
       });
     })
     .finally(() => {
@@ -123,7 +109,7 @@ function SharedPlaceView({
   const Input = props.compact ? ScheduleField : Field;
   // 외부 페이지의 원문을 표시하지 않고 검증한 후보만 보여준다.
   return (
-    <View style={props.compact ? { gap: 10 } : styles.card}>
+    <View style={props.compact ? { gap: 12 } : styles.card}>
       {!props.compact && (
         <Text style={styles.title}>{t('Google Maps 공유 장소 가져오기')}</Text>
       )}
@@ -139,7 +125,13 @@ function SharedPlaceView({
           // 입력 변경은 진행 중인 이전 요청을 무효화한다.
           return void Promise.resolve(nextRequest(request)).then(() => {
             // 최신 링크의 미리보기는 새 확인을 요청한다.
-            return patch(set, { text, preview: null, busy: false, error: '' });
+            return patch(set, {
+              text,
+              preview: null,
+              added: false,
+              busy: false,
+              error: '',
+            });
           });
         }}
       />
@@ -153,24 +145,34 @@ function SharedPlaceView({
       />
       {state.preview && (
         <>
-          <Text>{state.preview.query || t('공유한 장소를 찾았어요.')}</Text>
+          <Text style={styles.title}>
+            {state.preview.query || t('지도에서 고른 위치')}
+          </Text>
+          {state.preview.address ? (
+            <Text style={styles.subtitle}>{state.preview.address}</Text>
+          ) : null}
           <Button
-            label={
-              state.preview.googlePlaceId
-                ? t('이 장소 선택')
-                : t('이 장소 이름으로 검색')
-            }
+            label={t('이 장소를 일정에 넣기')}
             disabled={props.disabled}
             onPress={() => {
-              // 추출한 이름은 최종 저장 전에 사용자가 제목과 장소를 확인한다.
-              return state.preview!.googlePlaceId
-                ? props.onSelect(
-                    state.preview!.googlePlaceId,
-                    state.preview!.query,
-                  )
-                : props.onQuery(state.preview!.query);
+              // 게스트는 Google 장소 상세를 조회할 수 없어 이름과 위치만 넣는다.
+              const guest =
+                useTripStore.getState().currentUser?.authProvider === 'guest';
+              props.onImport(
+                guest
+                  ? { ...state.preview!, googlePlaceId: '' }
+                  : state.preview!,
+              );
+              patch(set, { added: true });
             }}
           />
+          {state.added ? (
+            <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+              {state.preview.query
+                ? t('일정에 넣었어요. 날짜를 확인하고 저장해 주세요.')
+                : t('위치를 넣었어요. 일정 제목을 입력하고 저장해 주세요.')}
+            </Text>
+          ) : null}
         </>
       )}
       {state.error && (
@@ -194,6 +196,7 @@ export default function SharedPlaceInput(props: Props) {
         busy: false,
         error: '',
         preview: null,
+        added: false,
       })}
       request={useRef(0)}
     />

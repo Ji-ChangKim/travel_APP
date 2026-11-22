@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as Location from 'expo-location';
@@ -63,7 +64,7 @@ function ensureNotificationChannel() {
   // iOS에는 Android 채널 생성 API를 호출하지 않는다.
   return Platform.OS === 'android'
     ? Notifications.setNotificationChannelAsync('trip-reminders', {
-        name: '여행 출발 알림',
+        name: t('여행 출발 알림'),
         importance: Notifications.AndroidImportance.DEFAULT,
       })
     : Promise.resolve();

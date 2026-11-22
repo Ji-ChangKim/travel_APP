@@ -28,11 +28,11 @@ export const homeTravelStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 76,
-    gap: 18,
+    gap: 24,
   },
   // Section 1: 상단 인사 & 실시간 컨텍스트 바
   greetingSection: {
-    gap: 6,
+    gap: 8,
   },
   greetingTopRow: {
     flexDirection: 'row',
@@ -52,7 +52,7 @@ export const homeTravelStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: homePalette.coralFixed,
@@ -82,7 +82,7 @@ export const homeTravelStyles = StyleSheet.create({
   contextItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexShrink: 1,
   },
   contextText: {
@@ -112,7 +112,7 @@ export const homeTravelStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: homePalette.surfaceContainer,
@@ -144,8 +144,8 @@ export const homeTravelStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 14,
+    gap: 12,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
     backgroundColor: homePalette.surfaceLow,
@@ -153,14 +153,14 @@ export const homeTravelStyles = StyleSheet.create({
   emptyPromptLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 0,
   },
   emptyPromptCopy: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   emptyPromptTitle: {
     fontSize: 13,
@@ -178,25 +178,25 @@ export const homeTravelStyles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: homePalette.coralDeep,
+    backgroundColor: colors.actionPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   emptyPrimaryBtnText: {
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '700',
-    color: colors.textLight,
+    color: colors.actionForeground,
   },
   emptySecondaryLink: {
-    minHeight: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    paddingTop: 2,
+    paddingTop: 4,
   },
   emptySecondaryLinkText: {
     fontSize: 13,
@@ -214,8 +214,8 @@ export const homeTravelStyles = StyleSheet.create({
   },
   conciergeTop: {
     padding: 16,
-    gap: 10,
-    backgroundColor: homePalette.surfaceLow,
+    gap: 12,
+    backgroundColor: homePalette.surfaceLowest,
   },
   conciergeHeaderRow: {
     flexDirection: 'row',
@@ -226,7 +226,7 @@ export const homeTravelStyles = StyleSheet.create({
   },
   conciergePill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: homePalette.coralFixed,
   },
@@ -243,6 +243,12 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurfaceVariant,
     flexShrink: 1,
   },
+  conciergeDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   conciergeTitle: {
     fontSize: 18,
     lineHeight: 25,
@@ -255,14 +261,10 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurfaceVariant,
   },
   conciergeStepBox: {
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: homePalette.surfaceLowest,
-    borderWidth: 1,
-    borderColor: 'rgba(198, 198, 205, 0.3)',
   },
   conciergeStepIcon: {
     width: 36,
@@ -276,13 +278,13 @@ export const homeTravelStyles = StyleSheet.create({
   conciergeStepBody: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   conciergeStepTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
+    gap: 8,
     flexWrap: 'wrap',
   },
   conciergeStepTime: {
@@ -292,8 +294,8 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.coralDeep,
   },
   conciergeStepTag: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 4,
     backgroundColor: homePalette.surfaceLow,
   },
@@ -310,7 +312,8 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurface,
   },
   conciergeBottom: {
-    padding: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
     gap: 8,
     backgroundColor: homePalette.surfaceLowest,
   },
@@ -324,32 +327,32 @@ export const homeTravelStyles = StyleSheet.create({
     minWidth: 136,
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: homePalette.coralDeep,
+    backgroundColor: colors.actionPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   conciergePrimaryBtnText: {
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '700',
-    color: colors.textLight,
+    color: colors.actionForeground,
   },
   conciergeSecondaryBtn: {
     flex: 1,
     minWidth: 136,
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 10,
     backgroundColor: homePalette.surfaceLow,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   conciergeSecondaryBtnText: {
     fontSize: 13,
@@ -372,7 +375,7 @@ export const homeTravelStyles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     flexWrap: 'wrap',
-    padding: 14,
+    padding: 16,
     borderRadius: 14,
     backgroundColor: homePalette.surfaceLowest,
     borderWidth: 1,
@@ -381,7 +384,7 @@ export const homeTravelStyles = StyleSheet.create({
   compactCreateLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 160,
   },
@@ -397,7 +400,7 @@ export const homeTravelStyles = StyleSheet.create({
   compactCreateCopy: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   compactCreateTitle: {
     fontSize: 14,
@@ -412,10 +415,10 @@ export const homeTravelStyles = StyleSheet.create({
   },
   compactCreateBtn: {
     minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: homePalette.coralDeep,
+    backgroundColor: homePalette.surfaceLow,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -425,11 +428,11 @@ export const homeTravelStyles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '700',
-    color: colors.textLight,
+    color: homePalette.onSurface,
   },
   // Section 4: 검증 코스 가로 캐러셀
   courseSection: {
-    gap: 10,
+    gap: 12,
   },
   courseHeaderRow: {
     flexDirection: 'row',
@@ -441,7 +444,7 @@ export const homeTravelStyles = StyleSheet.create({
   courseHeaderTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexShrink: 1,
   },
   courseHeaderTitle: {
@@ -452,7 +455,7 @@ export const homeTravelStyles = StyleSheet.create({
   },
   courseHeaderBadgePill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: homePalette.coralFixed,
   },
@@ -464,7 +467,7 @@ export const homeTravelStyles = StyleSheet.create({
   },
   courseScroll: {
     gap: 12,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
   courseCard: {
     width: 268,
@@ -485,7 +488,7 @@ export const homeTravelStyles = StyleSheet.create({
   },
   courseCityPill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: homePalette.surfaceLow,
   },
@@ -513,13 +516,13 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurfaceVariant,
   },
   courseBottomArea: {
-    gap: 10,
-    paddingTop: 6,
+    gap: 12,
+    paddingTop: 8,
   },
   courseBudgetRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexWrap: 'wrap',
   },
   courseBadgeDark: {
@@ -555,7 +558,7 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurfaceVariant,
   },
   courseActionBtn: {
-    minHeight: 40,
+    minHeight: 48,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -563,7 +566,7 @@ export const homeTravelStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   courseActionBtnText: {
     fontSize: 12,
@@ -573,7 +576,7 @@ export const homeTravelStyles = StyleSheet.create({
   },
   // Section 5: 여행 전·중 핵심 도구 3열 그리드 & 하단 비공개 안심 배너
   toolsSection: {
-    gap: 10,
+    gap: 12,
   },
   toolsHeaderRow: {
     flexDirection: 'row',
@@ -600,7 +603,7 @@ export const homeTravelStyles = StyleSheet.create({
   toolCard: {
     flex: 1,
     minHeight: 96,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 8,
     borderRadius: 14,
     backgroundColor: homePalette.surfaceLowest,
@@ -608,7 +611,7 @@ export const homeTravelStyles = StyleSheet.create({
     borderColor: homePalette.surfaceContainer,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   toolIconCircleCoral: {
     width: 36,
@@ -648,8 +651,8 @@ export const homeTravelStyles = StyleSheet.create({
   privacyTrustBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
+    gap: 12,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
     backgroundColor: homePalette.surfaceLow,
@@ -710,10 +713,10 @@ export const homeTravelStyles = StyleSheet.create({
   highlightSection: {
     paddingHorizontal: 16,
     paddingBottom: 16,
-    gap: 10,
+    gap: 12,
     borderTopWidth: 1,
     borderTopColor: homePalette.surfaceContainer,
-    paddingTop: 14,
+    paddingTop: 16,
   },
   subHeaderRow: {
     flexDirection: 'row',
@@ -735,8 +738,8 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.coralDeep,
   },
   timelineHorizontal: {
-    gap: 10,
-    paddingVertical: 2,
+    gap: 12,
+    paddingVertical: 4,
   },
   dayCard: {
     width: 148,
@@ -765,14 +768,10 @@ export const homeTravelStyles = StyleSheet.create({
     color: homePalette.onSurfaceVariant,
   },
   contextWidget: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: homePalette.surfaceLow,
-    borderWidth: 1,
-    borderColor: homePalette.surfaceContainer,
-    gap: 10,
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: homePalette.surfaceContainer,
+    gap: 12,
   },
   widgetGrid: {
     flexDirection: 'row',
@@ -782,10 +781,7 @@ export const homeTravelStyles = StyleSheet.create({
   widgetBox: {
     flex: 1,
     minWidth: 120,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: homePalette.surfaceLowest,
-    gap: 2,
+    gap: 4,
   },
   widgetLabel: {
     fontSize: 11,
@@ -803,7 +799,7 @@ export const homeTravelStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
     padding: 12,
     borderRadius: 14,
     backgroundColor: homePalette.surfaceLow,
@@ -814,7 +810,7 @@ export const homeTravelStyles = StyleSheet.create({
   receiptFeedLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 140,
   },
@@ -854,8 +850,8 @@ export const homeTravelStyles = StyleSheet.create({
   },
   destTag: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     marginBottom: 4,
@@ -885,7 +881,7 @@ export const homeTravelStyles = StyleSheet.create({
     minHeight: 112,
   },
   thumb: { width: 88, height: 88, borderRadius: 10 },
-  copy: { flex: 1, gap: 6, minWidth: 0 },
+  copy: { flex: 1, gap: 8, minWidth: 0 },
   rowTitle: {
     fontSize: 17,
     lineHeight: 24,
@@ -896,8 +892,8 @@ export const homeTravelStyles = StyleSheet.create({
     backgroundColor: homePalette.coralFixed,
     color: homePalette.onCoralFixed,
     borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     fontSize: 12,
     lineHeight: 18,
     fontWeight: '700',

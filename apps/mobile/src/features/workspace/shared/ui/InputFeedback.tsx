@@ -213,7 +213,7 @@ function AnchorContent({
         );
       }}
       focusable
-      style={{ gap: 6 }}
+      style={{ gap: 8 }}
     >
       {children}
       {scope.feedback.fields[name] ? (

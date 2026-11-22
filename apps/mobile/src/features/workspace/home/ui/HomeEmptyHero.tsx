@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: '500',
   },
-  actions: { gap: 10, paddingBottom: 4 },
+  actions: { gap: 12, paddingBottom: 4 },
   create: {
     minHeight: 52,
     borderRadius: 16,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,

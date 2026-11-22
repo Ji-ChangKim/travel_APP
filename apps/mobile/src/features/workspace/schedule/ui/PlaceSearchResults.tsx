@@ -92,7 +92,7 @@ export default function PlaceSearchResults(props: Props) {
 
   // 검색 결과를 선택해도 일정 저장은 별도의 사용자 확인을 거친다.
   return (
-    <View style={{ gap: 10 }} testID="place-search-results">
+    <View style={{ gap: 12 }} testID="place-search-results">
       <Button
         label={state.busy ? t('장소 검색 중…') : t('장소 검색')}
         disabled={
@@ -152,7 +152,7 @@ export default function PlaceSearchResults(props: Props) {
         </>
       ) : null}
       {state.error ? (
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 8 }}>
           <Text accessibilityRole="alert" style={styles.error}>
             {t(state.error)}
           </Text>

@@ -1,3 +1,4 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +14,7 @@ import DesignButton from '@/components/ui/DesignButton';
 import TripIcon from '@/components/icons/TripIcon';
 import Text from '@/components/ui/AppText';
 import { colors } from '@/constants/theme';
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { schedulesForDay } from '../model/schedulePresentation';
 import {
@@ -109,7 +110,8 @@ export default function DaySchedule(props: Props) {
   useLocale();
   const items = schedulesForDay(props.snapshot.itinerary, props.day.id);
   const destinationName =
-    props.snapshot.trip.city || props.snapshot.trip.country || t('여행지');
+    placeName(props.snapshot.trip.city || props.snapshot.trip.country) ||
+    t('여행지');
   const durationLabel = formatTripDurationLabel(props.snapshot);
   const keywords = quickKeywordsForDestination(destinationName);
   const [detailId, setDetailId] = useState('');
@@ -215,10 +217,7 @@ export default function DaySchedule(props: Props) {
               </Text>
               <Text style={s.emptyText}>
                 {props.canCreate
-                  ? t(
-                      '가고 싶은 {p0} 명소, 카페, 맛집을 검색하거나\n영수증 사진으로 빠르게 일정을 채워보세요!',
-                      { p0: destinationName },
-                    )
+                  ? t('가고 싶은 곳을 찾아 첫 일정을 넣어 보세요.')
                   : t('등록한 장소는 여기에서 확인할 수 있어요.')}
               </Text>
               {props.canCreate && (
@@ -232,7 +231,7 @@ export default function DaySchedule(props: Props) {
                     </Text>
                     <View style={s.keywordChipRow}>
                       {keywords.map((chip, index) => (
-                        <Pressable
+                        <CompactPressable
                           key={chip.label}
                           testID={`schedule-keyword-chip-${index + 1}`}
                           accessibilityRole="button"
@@ -260,7 +259,7 @@ export default function DaySchedule(props: Props) {
                             {chip.emoji}
                           </Text>
                           <Text style={s.keywordChipText}>{chip.label}</Text>
-                        </Pressable>
+                        </CompactPressable>
                       ))}
                     </View>
                   </View>
@@ -289,50 +288,6 @@ export default function DaySchedule(props: Props) {
                         ›
                       </Text>
                     </Pressable>
-                    <Pressable
-                      testID="schedule-empty-search-guide"
-                      accessibilityRole="button"
-                      accessibilityLabel={t('장소 검색으로 추가')}
-                      disabled={props.disabled}
-                      onPress={() => {
-                        // 선택한 DAY의 장소 검색 작성 모달을 즉시 연다.
-                        return props.onAdd();
-                      }}
-                      style={({ pressed }) => [
-                        s.secondaryGuideLink,
-                        pressed && s.pressed,
-                      ]}
-                    >
-                      <Text style={s.secondaryGuideText}>
-                        {t('직접 장소 검색으로 채우기')}
-                      </Text>
-                      <Text style={s.secondaryGuideChevron} aria-hidden>
-                        ›
-                      </Text>
-                    </Pressable>
-                    {props.onAddFlight && (
-                      <Pressable
-                        testID="schedule-empty-flight-guide"
-                        accessibilityRole="button"
-                        accessibilityLabel={t('항공편 조회로 채우기')}
-                        disabled={props.disabled}
-                        onPress={() => {
-                          // 선택한 DAY의 항공권 조회·추가 모달을 즉시 연다.
-                          return props.onAddFlight?.();
-                        }}
-                        style={({ pressed }) => [
-                          s.secondaryGuideLink,
-                          pressed && s.pressed,
-                        ]}
-                      >
-                        <Text style={s.secondaryGuideText}>
-                          {t('항공편 조회로 채우기')}
-                        </Text>
-                        <Text style={s.secondaryGuideChevron} aria-hidden>
-                          ›
-                        </Text>
-                      </Pressable>
-                    )}
                   </View>
                 </>
               )}

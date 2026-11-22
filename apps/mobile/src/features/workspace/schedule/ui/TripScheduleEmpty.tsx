@@ -195,7 +195,7 @@ export default function TripScheduleEmpty({
           <Text style={s.tipTitle}>{t('여행 팁')}</Text>
           <Text style={s.tipBody} numberOfLines={largeText ? 4 : 2}>
             {guide?.seasons[0]?.description ||
-              guide?.intro ||
+              (guide?.intro && t(guide.intro)) ||
               t(
                 '가고 싶은 장소를 먼저 담아두면 날짜별 동선과 이동수단을 한눈에 비교할 수 있어요.',
               )}
@@ -274,15 +274,15 @@ function CuratedSpotsSection({
                 <Text style={s.spotTag}>
                   {place.areaTag ? t(place.areaTag) : t('추천 명소')}
                 </Text>
-                <Text style={s.spotTitle}>{place.title}</Text>
+                <Text style={s.spotTitle}>{t(place.title)}</Text>
                 <Text style={s.spotDesc} numberOfLines={largeText ? 3 : 2}>
-                  {place.description}
+                  {t(place.description)}
                 </Text>
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('{p0} 바로 담기', {
-                  p0: place.title,
+                  p0: t(place.title),
                 })}
                 disabled={disabled}
                 onPress={() => {

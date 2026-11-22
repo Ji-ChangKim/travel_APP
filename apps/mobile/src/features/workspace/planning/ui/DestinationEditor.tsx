@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -80,7 +80,7 @@ export default function DestinationEditor({
               {items.map((item) => (
                 <Action
                   key={item.id}
-                  label={`DAY ${day.dayNumber} ${item.city}`}
+                  label={`DAY ${day.dayNumber} ${placeName(item.city)}`}
                   selected={
                     assignments.find((entry) => entry.dayId === day.id)
                       ?.destinationId === item.id

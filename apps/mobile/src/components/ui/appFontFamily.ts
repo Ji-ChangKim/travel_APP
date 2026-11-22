@@ -1,6 +1,6 @@
 type FontLanguage = 'ko' | 'en' | 'ja';
 
-// 공통 역할 이름은 유지하면서 선택 언어의 LINE Seed 파일로 연결한다.
+// 공통 역할 이름은 유지하며 Pretendard 별칭을 사용한다. 없는 일본어 글자는 OS가 보완한다.
 export function appFontFamily(
   font: string,
   platform: string,

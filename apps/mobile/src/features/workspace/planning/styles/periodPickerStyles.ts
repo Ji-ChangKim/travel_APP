@@ -10,7 +10,7 @@ export const periodPickerStyles = StyleSheet.create({
     alignSelf: 'center',
     padding: designTokens.layout.screenPaddingMobile,
     gap: 16,
-    paddingBottom: 28,
+    paddingBottom: 32,
   },
   card: {
     backgroundColor: colors.surface,
@@ -18,7 +18,7 @@ export const periodPickerStyles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 14,
+    gap: 16,
   },
   calendarCard: { paddingHorizontal: 8, paddingVertical: 16 },
   endpointRow: {
@@ -27,14 +27,14 @@ export const periodPickerStyles = StyleSheet.create({
     flexWrap: 'nowrap',
     gap: 8,
   },
-  endpointColumn: { flex: 1, minWidth: 0, gap: 6 },
+  endpointColumn: { flex: 1, minWidth: 0, gap: 8 },
   endpointBox: {
     flex: 1,
     flexBasis: 0,
     minWidth: 0,
     minHeight: 72,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -57,7 +57,7 @@ export const periodPickerStyles = StyleSheet.create({
   endpointLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   endpointDot: {
     width: 6,
@@ -83,7 +83,7 @@ export const periodPickerStyles = StyleSheet.create({
   bentoDivider: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 2,
+    paddingHorizontal: 4,
   },
   flightBadge: {
     width: 32,
@@ -108,9 +108,9 @@ export const periodPickerStyles = StyleSheet.create({
   durationPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 9999,
     backgroundColor: colors.selectedSurface,
   },
@@ -133,7 +133,7 @@ export const periodPickerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
   presetsWrap: {
     flexDirection: 'row',
@@ -174,7 +174,7 @@ export const periodPickerStyles = StyleSheet.create({
   cell: {
     width: '14.285714%',
     minHeight: 52,
-    paddingVertical: 2,
+    paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -265,7 +265,7 @@ export const periodPickerStyles = StyleSheet.create({
   },
   infoTextCol: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   footer: {
     width: '100%',
@@ -289,9 +289,9 @@ export const periodPickerStyles = StyleSheet.create({
   destinationContextBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     minHeight: 52,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 14,
     borderWidth: 1,
@@ -327,7 +327,7 @@ export const periodPickerStyles = StyleSheet.create({
     minWidth: 136,
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -379,7 +379,7 @@ export const periodPickerStyles = StyleSheet.create({
   stepperValueCol: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
   },
   stepperValueText: {
     fontSize: 18,
@@ -403,7 +403,7 @@ export const periodPickerStyles = StyleSheet.create({
     borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
     justifyContent: 'center',
-    gap: 10,
+    gap: 12,
   },
   periodSelectorCardActive: {
     borderColor: colors.selected,
@@ -413,12 +413,12 @@ export const periodPickerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
   },
   periodSelectorIconTitle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 0,
   },
@@ -436,7 +436,7 @@ export const periodPickerStyles = StyleSheet.create({
   periodSelectorTextCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   periodSelectorMainText: {
     fontSize: 16,
@@ -450,7 +450,7 @@ export const periodPickerStyles = StyleSheet.create({
     color: colors.muted,
   },
   periodBadgePill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.surface,

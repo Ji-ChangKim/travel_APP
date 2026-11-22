@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import type { CommunityPost } from '@wherego/domain';
 
 // 실제 전체 여행 기간을 시차와 공개 선택 일수의 영향 없이 표시한다.
@@ -11,7 +12,9 @@ export function communityFeedPeriod(
         Date.parse(`${post.startDate}T00:00:00Z`)) /
         86400000,
     ) + 1;
-  return days === 1 ? '당일 여행' : `${days - 1}박 ${days}일`;
+  return days === 1
+    ? t('당일 여행')
+    : t('{p0}박 {p1}일', { p0: days - 1, p1: days });
 }
 
 // 목록 캐시에는 카드에 필요한 값만 남기고 긴 원문은 상세에서 읽는다.

@@ -35,8 +35,8 @@ export default function TripMapCanvas(props: MapCanvasProps) {
         );
       }}
       style={{
-        padding: 14,
-        gap: 10,
+        padding: 16,
+        gap: 12,
         borderRadius: 16,
         backgroundColor: theme.color.surface.low,
         borderWidth: 1,
@@ -65,7 +65,7 @@ export default function TripMapCanvas(props: MapCanvasProps) {
         <View
           style={{
             paddingHorizontal: 8,
-            paddingVertical: 2,
+            paddingVertical: 4,
             borderRadius: 9999,
             backgroundColor: theme.color.surface.card,
             borderWidth: 1,

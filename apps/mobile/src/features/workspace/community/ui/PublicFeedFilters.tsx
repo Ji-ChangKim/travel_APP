@@ -79,16 +79,17 @@ export function PublicFeedFilterChips({
             key={index}
             label={t(chip.hint)}
             expanded={opened}
+            compact
             onPress={onOpen}
             style={[s.chip, chip.selected && s.chipSelected]}
           >
-            <Text style={[s.chipText, chip.selected && s.inverse]}>
+            <Text style={[s.chipText, chip.selected && s.chipTextSelected]}>
               {chip.label}
             </Text>
             <Ionicons
               name="chevron-down"
               size={16}
-              color={chip.selected ? c.card : c.muted}
+              color={chip.selected ? c.ink : c.muted}
             />
           </PublicFeedButton>
         );

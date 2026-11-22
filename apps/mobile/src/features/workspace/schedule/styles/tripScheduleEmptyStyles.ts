@@ -9,7 +9,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   container: { width: '100%', gap: 20 },
   heroCard: {
     width: '100%',
-    paddingVertical: 28,
+    paddingVertical: 32,
     paddingHorizontal: 20,
     gap: 20,
     alignItems: 'center',
@@ -55,7 +55,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   },
   heroCopy: {
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   heroTitle: {
     fontFamily: theme.font.bold,
@@ -74,7 +74,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   guideActions: {
     width: '100%',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   primaryPillBtn: {
     width: '100%',
@@ -145,15 +145,15 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   },
   categoryChip: {
     minHeight: designTokens.accessibility.minimumTouchTarget,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 9999,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
     borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   chipEmoji: {
     fontSize: 15,
@@ -209,13 +209,13 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
     color: c.brand.coralPressed,
   },
   spotList: {
-    gap: 10,
+    gap: 12,
   },
   spotCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 14,
+    padding: 16,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
@@ -234,7 +234,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   spotInfo: {
     flex: 1,
     minWidth: 140,
-    gap: 2,
+    gap: 4,
   },
   spotTag: {
     fontFamily: theme.font.bold,
@@ -256,7 +256,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   },
   addSpotBtn: {
     minHeight: designTokens.accessibility.minimumTouchTarget,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 9999,
     backgroundColor: colors.selectedSurface,
     borderWidth: 1,
@@ -301,7 +301,7 @@ export const tripScheduleEmptyStyles = StyleSheet.create({
   },
   tipContent: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   tipTitle: {
     fontFamily: theme.font.bold,

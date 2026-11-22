@@ -6,6 +6,7 @@ import { readBounded } from '../../shared/http/readBounded';
 import { reserveGoogleCall } from './googleUsage';
 
 const querySchema = z.string().trim().min(2).max(200);
+const languageSchema = z.enum(['ko', 'ja', 'en']).default('ko');
 const responseSchema = z.object({
   places: z
     .array(
@@ -13,6 +14,12 @@ const responseSchema = z.object({
         id: z.string().regex(/^[A-Za-z0-9_-]{1,200}$/),
         displayName: z.object({ text: z.string().min(1).max(300) }),
         formattedAddress: z.string().max(1000).default(''),
+        location: z
+          .object({
+            latitude: z.number().min(-90).max(90),
+            longitude: z.number().min(-180).max(180),
+          })
+          .optional(),
         primaryType: z.string().max(120).optional(),
         types: z.array(z.string().max(120)).max(50).optional(),
         attributions: z
@@ -90,11 +97,12 @@ function googleHeaders(
         'id',
         'displayName',
         'formattedAddress',
+        'location',
         'primaryType',
         'types',
         'attributions',
       ]
-    : ['id', 'displayName', 'formattedAddress', 'attributions'];
+    : ['id', 'displayName', 'formattedAddress', 'location', 'attributions'];
   return {
     'Content-Type': 'application/json',
     'X-Goog-Api-Key': key,
@@ -115,6 +123,7 @@ function displayPlace(place: z.infer<typeof responseSchema>['places'][number]) {
     id: place.id,
     title: place.displayName.text,
     address: place.formattedAddress,
+    location: place.location || null,
     attributions: place.attributions,
     ...(category ? { category } : {}),
   };
@@ -174,7 +183,7 @@ export async function searchPlaces(
         headers: googleHeaders(c.env.GOOGLE_PLACES_API_KEY),
         body: JSON.stringify({
           textQuery: querySchema.parse(c.req.query('q')),
-          languageCode: 'ko',
+          languageCode: languageSchema.parse(c.req.query('language')),
           pageSize: 10,
         }),
         signal: AbortSignal.timeout(10000),
@@ -215,7 +224,7 @@ export async function getGooglePlace(
     await reserveGoogleCall(c.env, 'place-details');
   return c.env.GOOGLE_PLACES_API_KEY
     ? fetcher(
-        `https://places.googleapis.com/v1/places/${encodeURIComponent(id)}?languageCode=ko`,
+        `https://places.googleapis.com/v1/places/${encodeURIComponent(id)}?languageCode=${languageSchema.parse(c.req.query('language'))}`,
         {
           headers: googleHeaders(c.env.GOOGLE_PLACES_API_KEY, ''),
           signal: AbortSignal.timeout(10000),

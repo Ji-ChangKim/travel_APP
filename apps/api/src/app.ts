@@ -30,6 +30,7 @@ import {
 } from './features/places/placePhotos';
 import { registerPlanningRoutes } from './features/planning/planning';
 import { registerGuestImportRoutes } from './features/auth/guestImport';
+import { ownedPlaces } from './features/places/ownedPlaces';
 
 type ApiContext = Context<ApiEnvironment>;
 
@@ -370,6 +371,7 @@ export function createApp(fetcher: typeof fetch = fetch): Hono<ApiEnvironment> {
                       publicPlanPhoto.bind(null, fetcher),
                     )
                     .get('/api/v1/me', getMe.bind(null, fetcher))
+                    .get('/api/v1/planner/places', ownedPlaces)
                     .get(
                       '/api/v1/flights/lookup',
                       lookupFlights.bind(null, fetcher),

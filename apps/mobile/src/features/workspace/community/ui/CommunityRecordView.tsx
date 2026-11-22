@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { View } from 'react-native';
 import type { CommunityPost } from '@wherego/domain';
@@ -14,7 +14,8 @@ export default function CommunityRecordView({ post }: { post: CommunityPost }) {
   return (
     <View style={{ gap: 24 }}>
       <Text style={s.meta}>
-        {post.snapshot.country} · {post.snapshot.city} {t('· 여행기록')}
+        {placeName(post.snapshot.country)} · {placeName(post.snapshot.city)}{' '}
+        {t('· 여행기록')}
       </Text>
       <Text style={s.meta}>
         {travelDateRange(post.snapshot.startDate, post.snapshot.endDate)}
@@ -32,7 +33,7 @@ export default function CommunityRecordView({ post }: { post: CommunityPost }) {
             </Text>
             {item.address ? <Text style={s.meta}>{item.address}</Text> : null}
             {item.receiptPreview?.map((receipt, rIndex) => (
-              <View key={rIndex} style={{ gap: 2, marginTop: 4 }}>
+              <View key={rIndex} style={{ gap: 4, marginTop: 4 }}>
                 {receipt.totalAmount ? (
                   <Text style={s.cost}>
                     {`${t('영수증 합계')}: ${receipt.currency} ${receipt.totalAmount}`}

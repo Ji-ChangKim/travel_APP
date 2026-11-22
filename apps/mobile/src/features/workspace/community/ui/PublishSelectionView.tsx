@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t, tripTitle } from '@/features/localization/translate';
 import Text from '@/components/ui/AppText';
 import type {
   CommunityPost,
@@ -201,7 +201,8 @@ export function renderPublicationPreview({
       )}
       {form.values.kind !== 'plan' && (
         <Text>
-          {preview.snapshot.country} · {preview.snapshot.city}
+          {placeName(preview.snapshot.country)} ·{' '}
+          {placeName(preview.snapshot.city)}
         </Text>
       )}
       {form.values.kind !== 'plan' && (
@@ -213,7 +214,7 @@ export function renderPublicationPreview({
         </Text>
       )}
       {mode === 'both' && form.values.kind !== 'plan' && (
-        <Text>{snapshot.trip.title}</Text>
+        <Text>{tripTitle(snapshot.trip.title)}</Text>
       )}
       {form.values.kind !== 'plan' && <Text>{form.values.body}</Text>}
       {form.values.kind === 'plan' && (

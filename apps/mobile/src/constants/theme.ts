@@ -1,6 +1,6 @@
-import tokens from '../../../../docs/02. 디자인/00. 공통규격/design-tokens.json';
+import tokens from '../../../../docs/03. 개발/00. 구조설계/실행호환_디자인값.json';
 
-// 앱과 일정 화면은 승인한 하루 UI Kit v3 토큰을 공유한다.
+// 현재 앱 외형을 보존하는 호환값이며 새 화면의 디자인 기준은 아니다.
 export const designTokens = tokens;
 
 // 기존 화면의 색상 이름은 유지하고 의미별 공통 토큰으로 연결한다.

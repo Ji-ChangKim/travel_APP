@@ -4547,7 +4547,7 @@
   "성별 (선택)": ["Gender (optional)", "性別（任意）"],
   "기본 닉네임으로 바로 시작하기": [
     "Start right away with default nickname",
-    " 기본ニックネームですぐに始める"
+    "デフォルトのニックネームですぐに始める"
   ],
   "설정": ["Settings", "設定"],
   "계정 정보": ["Account info", "アカウント情報"],
@@ -4828,7 +4828,7 @@
   "현지 동행 컨시어지": ["Live Trip Concierge", "現地同行コンシェルジュ"],
   "{p0}일차 진행 중": ["Day {p0} in progress", "{p0}日目を進行中"],
   "진행 동선": ["Active route", "進行ルート"],
-  "영수증 기록": ["Receipt log", "レシート記録"],
+  "영수증 기록": ["Add receipt", "レシート記録"],
   "방금 결제한 영수증을 찍어 방문 장소와 지출 내역을 정리해 보세요": [
     "Snap a receipt you just paid to organize visited places and expenses",
     "支払ったばかりのレシートを撮って訪問先と支出を整理しましょう"
@@ -5871,5 +5871,1466 @@
     "Invite companions to see the plan and expenses together.",
     "同行者を招待すると、予定と家計簿を一緒に見られます。"
   ],
-  "이번 여행 시기": ["This trip’s season", "今回の旅行の時期"]
+  "이번 여행 시기": ["This trip’s season", "今回の旅行の時期"],
+  "도시 가이드": ["City guide", "都市ガイド"],
+  "다른 나라나 도시로 바꿀 수 있어요": [
+    "You can change the country or city",
+    "別の国や都市に変更できます"
+  ],
+  "여행할 나라나 도시를 골라 주세요": [
+    "Choose a country or city",
+    "旅行する国や都市を選んでください"
+  ],
+  "날짜를 고르거나 여행 일수만 먼저 정해 주세요": [
+    "Pick dates, or set the trip length first",
+    "日付を選ぶか、旅行日数だけ先に決めてください"
+  ],
+  "지도에서 고른 위치": ["Location from the map", "地図で選んだ場所"],
+  "이 장소를 일정에 넣기": [
+    "Add this place to the plan",
+    "この場所を予定に追加"
+  ],
+  "일정에 넣었어요. 날짜를 확인하고 저장해 주세요.": [
+    "Added to the plan. Check the date and save.",
+    "予定に追加しました。日付を確認して保存してください。"
+  ],
+  "위치를 넣었어요. 일정 제목을 입력하고 저장해 주세요.": [
+    "Location added. Enter a title and save.",
+    "場所を追加しました。タイトルを入力して保存してください。"
+  ],
+  "장소 링크를 확인하지 못했어요. Google 지도에서 장소 하나를 공유한 링크인지 확인해 주세요.": [
+    "We couldn't read this link. Make sure it's a link to one place shared from Google Maps.",
+    "リンクを確認できませんでした。Googleマップで1つの場所を共有したリンクか確認してください。"
+  ],
+  "대한민국": ["South Korea", "韓国"],
+  "미국": ["United States", "アメリカ"],
+  "프랑스": ["France", "フランス"],
+  "영국": ["United Kingdom", "イギリス"],
+  "이탈리아": ["Italy", "イタリア"],
+  "스페인": ["Spain", "スペイン"],
+  "독일": ["Germany", "ドイツ"],
+  "필리핀": ["Philippines", "フィリピン"],
+  "홍콩": ["Hong Kong", "香港"],
+  "마카오": ["Macau", "マカオ"],
+  "괌": ["Guam", "グアム"],
+  "북마리아나제도": ["Northern Mariana Islands", "北マリアナ諸島"],
+  "말레이시아": ["Malaysia", "マレーシア"],
+  "인도네시아": ["Indonesia", "インドネシア"],
+  "호주": ["Australia", "オーストラリア"],
+  "뉴질랜드": ["New Zealand", "ニュージーランド"],
+  "캐나다": ["Canada", "カナダ"],
+  "스위스": ["Switzerland", "スイス"],
+  "오스트리아": ["Austria", "オーストリア"],
+  "체코": ["Czechia", "チェコ"],
+  "헝가리": ["Hungary", "ハンガリー"],
+  "포르투갈": ["Portugal", "ポルトガル"],
+  "그리스": ["Greece", "ギリシャ"],
+  "네덜란드": ["Netherlands", "オランダ"],
+  "벨기에": ["Belgium", "ベルギー"],
+  "튀르키예": ["Türkiye", "トルコ"],
+  "아랍에미리트": ["United Arab Emirates", "アラブ首長国連邦"],
+  "인도": ["India", "インド"],
+  "네팔": ["Nepal", "ネパール"],
+  "캄보디아": ["Cambodia", "カンボジア"],
+  "라오스": ["Laos", "ラオス"],
+  "몽골": ["Mongolia", "モンゴル"],
+  "몰디브": ["Maldives", "モルディブ"],
+  "멕시코": ["Mexico", "メキシコ"],
+  "브라질": ["Brazil", "ブラジル"],
+  "페루": ["Peru", "ペルー"],
+  "아르헨티나": ["Argentina", "アルゼンチン"],
+  "이집트": ["Egypt", "エジプト"],
+  "모로코": ["Morocco", "モロッコ"],
+  "남아프리카공화국": ["South Africa", "南アフリカ"],
+  "핀란드": ["Finland", "フィンランド"],
+  "노르웨이": ["Norway", "ノルウェー"],
+  "스웨덴": ["Sweden", "スウェーデン"],
+  "덴마크": ["Denmark", "デンマーク"],
+  "아이슬란드": ["Iceland", "アイスランド"],
+  "크로아티아": ["Croatia", "クロアチア"],
+  "안도라": ["Andorra", "アンドラ"],
+  "아프가니스탄": ["Afghanistan", "アフガニスタン"],
+  "앤티가바부다": ["Antigua and Barbuda", "アンティグア・バーブーダ"],
+  "알바니아": ["Albania", "アルバニア"],
+  "아르메니아": ["Armenia", "アルメニア"],
+  "앙골라": ["Angola", "アンゴラ"],
+  "아제르바이잔": ["Azerbaijan", "アゼルバイジャン"],
+  "보스니아헤르체고비나": [
+    "Bosnia and Herzegovina",
+    "ボスニア・ヘルツェゴビナ"
+  ],
+  "바베이도스": ["Barbados", "バルバドス"],
+  "방글라데시": ["Bangladesh", "バングラデシュ"],
+  "부르키나파소": ["Burkina Faso", "ブルキナファソ"],
+  "불가리아": ["Bulgaria", "ブルガリア"],
+  "바레인": ["Bahrain", "バーレーン"],
+  "부룬디": ["Burundi", "ブルンジ"],
+  "베냉": ["Benin", "ベナン"],
+  "브루나이": ["Brunei", "ブルネイ"],
+  "볼리비아": ["Bolivia", "ボリビア"],
+  "바하마": ["Bahamas", "バハマ"],
+  "부탄": ["Bhutan", "ブータン"],
+  "보츠와나": ["Botswana", "ボツワナ"],
+  "벨라루스": ["Belarus", "ベラルーシ"],
+  "벨리즈": ["Belize", "ベリーズ"],
+  "콩고민주공화국": ["DR Congo", "コンゴ民主共和国"],
+  "중앙아프리카공화국": ["Central African Republic", "中央アフリカ共和国"],
+  "콩고공화국": ["Republic of the Congo", "コンゴ共和国"],
+  "코트디부아르": ["Côte d'Ivoire", "コートジボワール"],
+  "칠레": ["Chile", "チリ"],
+  "카메룬": ["Cameroon", "カメルーン"],
+  "콜롬비아": ["Colombia", "コロンビア"],
+  "코스타리카": ["Costa Rica", "コスタリカ"],
+  "쿠바": ["Cuba", "キューバ"],
+  "카보베르데": ["Cabo Verde", "カーボベルデ"],
+  "키프로스": ["Cyprus", "キプロス"],
+  "지부티": ["Djibouti", "ジブチ"],
+  "도미니카연방": ["Dominica", "ドミニカ国"],
+  "도미니카공화국": ["Dominican Republic", "ドミニカ共和国"],
+  "알제리": ["Algeria", "アルジェリア"],
+  "에콰도르": ["Ecuador", "エクアドル"],
+  "에스토니아": ["Estonia", "エストニア"],
+  "에리트레아": ["Eritrea", "エリトリア"],
+  "에티오피아": ["Ethiopia", "エチオピア"],
+  "피지": ["Fiji", "フィジー"],
+  "미크로네시아": ["Micronesia", "ミクロネシア"],
+  "가봉": ["Gabon", "ガボン"],
+  "그레나다": ["Grenada", "グレナダ"],
+  "조지아": ["Georgia", "ジョージア"],
+  "가나": ["Ghana", "ガーナ"],
+  "감비아": ["Gambia", "ガンビア"],
+  "기니": ["Guinea", "ギニア"],
+  "적도기니": ["Equatorial Guinea", "赤道ギニア"],
+  "과테말라": ["Guatemala", "グアテマラ"],
+  "기니비사우": ["Guinea-Bissau", "ギニアビサウ"],
+  "가이아나": ["Guyana", "ガイアナ"],
+  "온두라스": ["Honduras", "ホンジュラス"],
+  "아이티": ["Haiti", "ハイチ"],
+  "아일랜드": ["Ireland", "アイルランド"],
+  "이스라엘": ["Israel", "イスラエル"],
+  "이라크": ["Iraq", "イラク"],
+  "이란": ["Iran", "イラン"],
+  "자메이카": ["Jamaica", "ジャマイカ"],
+  "요르단": ["Jordan", "ヨルダン"],
+  "케냐": ["Kenya", "ケニア"],
+  "키르기스스탄": ["Kyrgyzstan", "キルギス"],
+  "키리바시": ["Kiribati", "キリバス"],
+  "코모로": ["Comoros", "コモロ"],
+  "세인트키츠네비스": [
+    "Saint Kitts and Nevis",
+    "セントクリストファー・ネイビス"
+  ],
+  "쿠웨이트": ["Kuwait", "クウェート"],
+  "카자흐스탄": ["Kazakhstan", "カザフスタン"],
+  "레바논": ["Lebanon", "レバノン"],
+  "세인트루시아": ["Saint Lucia", "セントルシア"],
+  "리히텐슈타인": ["Liechtenstein", "リヒテンシュタイン"],
+  "스리랑카": ["Sri Lanka", "スリランカ"],
+  "라이베리아": ["Liberia", "リベリア"],
+  "레소토": ["Lesotho", "レソト"],
+  "리투아니아": ["Lithuania", "リトアニア"],
+  "룩셈부르크": ["Luxembourg", "ルクセンブルク"],
+  "라트비아": ["Latvia", "ラトビア"],
+  "리비아": ["Libya", "リビア"],
+  "모나코": ["Monaco", "モナコ"],
+  "몰도바": ["Moldova", "モルドバ"],
+  "몬테네그로": ["Montenegro", "モンテネグロ"],
+  "마다가스카르": ["Madagascar", "マダガスカル"],
+  "마셜제도": ["Marshall Islands", "マーシャル諸島"],
+  "북마케도니아": ["North Macedonia", "北マケドニア"],
+  "말리": ["Mali", "マリ"],
+  "미얀마": ["Myanmar", "ミャンマー"],
+  "모리타니": ["Mauritania", "モーリタニア"],
+  "몰타": ["Malta", "マルタ"],
+  "모리셔스": ["Mauritius", "モーリシャス"],
+  "말라위": ["Malawi", "マラウイ"],
+  "모잠비크": ["Mozambique", "モザンビーク"],
+  "나미비아": ["Namibia", "ナミビア"],
+  "니제르": ["Niger", "ニジェール"],
+  "나이지리아": ["Nigeria", "ナイジェリア"],
+  "니카라과": ["Nicaragua", "ニカラグア"],
+  "나우루": ["Nauru", "ナウル"],
+  "오만": ["Oman", "オマーン"],
+  "파나마": ["Panama", "パナマ"],
+  "파푸아뉴기니": ["Papua New Guinea", "パプアニューギニア"],
+  "파키스탄": ["Pakistan", "パキスタン"],
+  "폴란드": ["Poland", "ポーランド"],
+  "푸에르토리코": ["Puerto Rico", "プエルトリコ"],
+  "팔레스타인": ["Palestine", "パレスチナ"],
+  "팔라우": ["Palau", "パラオ"],
+  "파라과이": ["Paraguay", "パラグアイ"],
+  "카타르": ["Qatar", "カタール"],
+  "루마니아": ["Romania", "ルーマニア"],
+  "세르비아": ["Serbia", "セルビア"],
+  "러시아": ["Russia", "ロシア"],
+  "르완다": ["Rwanda", "ルワンダ"],
+  "사우디아라비아": ["Saudi Arabia", "サウジアラビア"],
+  "솔로몬제도": ["Solomon Islands", "ソロモン諸島"],
+  "세이셸": ["Seychelles", "セーシェル"],
+  "수단": ["Sudan", "スーダン"],
+  "슬로베니아": ["Slovenia", "スロベニア"],
+  "슬로바키아": ["Slovakia", "スロバキア"],
+  "시에라리온": ["Sierra Leone", "シエラレオネ"],
+  "산마리노": ["San Marino", "サンマリノ"],
+  "세네갈": ["Senegal", "セネガル"],
+  "소말리아": ["Somalia", "ソマリア"],
+  "수리남": ["Suriname", "スリナム"],
+  "남수단": ["South Sudan", "南スーダン"],
+  "상투메프린시페": ["São Tomé and Príncipe", "サントメ・プリンシペ"],
+  "엘살바도르": ["El Salvador", "エルサルバドル"],
+  "시리아": ["Syria", "シリア"],
+  "에스와티니": ["Eswatini", "エスワティニ"],
+  "차드": ["Chad", "チャド"],
+  "토고": ["Togo", "トーゴ"],
+  "타지키스탄": ["Tajikistan", "タジキスタン"],
+  "동티모르": ["Timor-Leste", "東ティモール"],
+  "투르크메니스탄": ["Turkmenistan", "トルクメニスタン"],
+  "튀니지": ["Tunisia", "チュニジア"],
+  "통가": ["Tonga", "トンガ"],
+  "트리니다드토바고": ["Trinidad and Tobago", "トリニダード・トバゴ"],
+  "투발루": ["Tuvalu", "ツバル"],
+  "탄자니아": ["Tanzania", "タンザニア"],
+  "우크라이나": ["Ukraine", "ウクライナ"],
+  "우간다": ["Uganda", "ウガンダ"],
+  "우루과이": ["Uruguay", "ウルグアイ"],
+  "우즈베키스탄": ["Uzbekistan", "ウズベキスタン"],
+  "바티칸": ["Vatican City", "バチカン"],
+  "세인트빈센트그레나딘": [
+    "Saint Vincent and the Grenadines",
+    "セントビンセント・グレナディーン"
+  ],
+  "베네수엘라": ["Venezuela", "ベネズエラ"],
+  "바누아투": ["Vanuatu", "バヌアツ"],
+  "사모아": ["Samoa", "サモア"],
+  "코소보": ["Kosovo", "コソボ"],
+  "예멘": ["Yemen", "イエメン"],
+  "잠비아": ["Zambia", "ザンビア"],
+  "짐바브웨": ["Zimbabwe", "ジンバブエ"],
+  "서울": ["Seoul", "ソウル"],
+  "부산": ["Busan", "釜山"],
+  "제주": ["Jeju", "済州"],
+  "경주": ["Gyeongju", "慶州"],
+  "강릉": ["Gangneung", "江陵"],
+  "여수": ["Yeosu", "麗水"],
+  "전주": ["Jeonju", "全州"],
+  "인천": ["Incheon", "仁川"],
+  "대구": ["Daegu", "大邱"],
+  "대전": ["Daejeon", "大田"],
+  "속초": ["Sokcho", "束草"],
+  "교토": ["Kyoto", "京都"],
+  "후쿠오카": ["Fukuoka", "福岡"],
+  "삿포로": ["Sapporo", "札幌"],
+  "오키나와": ["Okinawa", "沖縄"],
+  "고베": ["Kobe", "神戸"],
+  "히로시마": ["Hiroshima", "広島"],
+  "와카야마": ["Wakayama", "和歌山"],
+  "가나자와": ["Kanazawa", "金沢"],
+  "센다이": ["Sendai", "仙台"],
+  "가고시마": ["Kagoshima", "鹿児島"],
+  "뉴욕": ["New York", "ニューヨーク"],
+  "로스앤젤레스": ["Los Angeles", "ロサンゼルス"],
+  "샌프란시스코": ["San Francisco", "サンフランシスコ"],
+  "라스베이거스": ["Las Vegas", "ラスベガス"],
+  "시애틀": ["Seattle", "シアトル"],
+  "시카고": ["Chicago", "シカゴ"],
+  "보스턴": ["Boston", "ボストン"],
+  "호놀룰루": ["Honolulu", "ホノルル"],
+  "마이애미": ["Miami", "マイアミ"],
+  "올랜도": ["Orlando", "オーランド"],
+  "파리": ["Paris", "パリ"],
+  "니스": ["Nice", "ニース"],
+  "리옹": ["Lyon", "リヨン"],
+  "마르세유": ["Marseille", "マルセイユ"],
+  "보르도": ["Bordeaux", "ボルドー"],
+  "스트라스부르": ["Strasbourg", "ストラスブール"],
+  "런던": ["London", "ロンドン"],
+  "에든버러": ["Edinburgh", "エディンバラ"],
+  "맨체스터": ["Manchester", "マンチェスター"],
+  "리버풀": ["Liverpool", "リバプール"],
+  "옥스퍼드": ["Oxford", "オックスフォード"],
+  "바스": ["Bath", "バース"],
+  "로마": ["Rome", "ローマ"],
+  "밀라노": ["Milan", "ミラノ"],
+  "베네치아": ["Venice", "ベネチア"],
+  "피렌체": ["Florence", "フィレンツェ"],
+  "나폴리": ["Naples", "ナポリ"],
+  "볼로냐": ["Bologna", "ボローニャ"],
+  "바르셀로나": ["Barcelona", "バルセロナ"],
+  "마드리드": ["Madrid", "マドリード"],
+  "세비야": ["Seville", "セビリア"],
+  "그라나다": ["Granada", "グラナダ"],
+  "발렌시아": ["Valencia", "バレンシア"],
+  "베를린": ["Berlin", "ベルリン"],
+  "뮌헨": ["Munich", "ミュンヘン"],
+  "프랑크푸르트": ["Frankfurt", "フランクフルト"],
+  "함부르크": ["Hamburg", "ハンブルク"],
+  "쾰른": ["Cologne", "ケルン"],
+  "드레스덴": ["Dresden", "ドレスデン"],
+  "베이징": ["Beijing", "北京"],
+  "칭다오": ["Qingdao", "青島"],
+  "광저우": ["Guangzhou", "広州"],
+  "청두": ["Chengdu", "成都"],
+  "시안": ["Xi'an", "西安"],
+  "항저우": ["Hangzhou", "杭州"],
+  "장자제": ["Zhangjiajie", "張家界"],
+  "가오슝": ["Kaohsiung", "高雄"],
+  "타이중": ["Taichung", "台中"],
+  "타이난": ["Tainan", "台南"],
+  "화롄": ["Hualien", "花蓮"],
+  "치앙마이": ["Chiang Mai", "チェンマイ"],
+  "푸껫": ["Phuket", "プーケット"],
+  "파타야": ["Pattaya", "パタヤ"],
+  "끄라비": ["Krabi", "クラビ"],
+  "코사무이": ["Koh Samui", "サムイ島"],
+  "하노이": ["Hanoi", "ハノイ"],
+  "호찌민": ["Ho Chi Minh City", "ホーチミン"],
+  "호치민": ["Ho Chi Minh City", "ホーチミン"],
+  "나트랑": ["Nha Trang", "ニャチャン"],
+  "호이안": ["Hoi An", "ホイアン"],
+  "달랏": ["Da Lat", "ダラット"],
+  "푸꾸옥": ["Phu Quoc", "フーコック"],
+  "후에": ["Hue", "フエ"],
+  "마닐라": ["Manila", "マニラ"],
+  "세부": ["Cebu", "セブ"],
+  "보라카이": ["Boracay", "ボラカイ"],
+  "보홀": ["Bohol", "ボホール"],
+  "푸에르토프린세사": ["Puerto Princesa", "プエルトプリンセサ"],
+  "사이판": ["Saipan", "サイパン"],
+  "티니안": ["Tinian", "テニアン"],
+  "쿠알라룸푸르": ["Kuala Lumpur", "クアラルンプール"],
+  "코타키나발루": ["Kota Kinabalu", "コタキナバル"],
+  "페낭": ["Penang", "ペナン"],
+  "랑카위": ["Langkawi", "ランカウイ"],
+  "말라카": ["Malacca", "マラッカ"],
+  "발리": ["Bali", "バリ"],
+  "자카르타": ["Jakarta", "ジャカルタ"],
+  "욕야카르타": ["Yogyakarta", "ジョグジャカルタ"],
+  "롬복": ["Lombok", "ロンボク"],
+  "수라바야": ["Surabaya", "スラバヤ"],
+  "시드니": ["Sydney", "シドニー"],
+  "멜버른": ["Melbourne", "メルボルン"],
+  "브리즈번": ["Brisbane", "ブリスベン"],
+  "골드코스트": ["Gold Coast", "ゴールドコースト"],
+  "퍼스": ["Perth", "パース"],
+  "케언스": ["Cairns", "ケアンズ"],
+  "애들레이드": ["Adelaide", "アデレード"],
+  "오클랜드": ["Auckland", "オークランド"],
+  "퀸스타운": ["Queenstown", "クイーンズタウン"],
+  "크라이스트처치": ["Christchurch", "クライストチャーチ"],
+  "웰링턴": ["Wellington", "ウェリントン"],
+  "로토루아": ["Rotorua", "ロトルア"],
+  "밴쿠버": ["Vancouver", "バンクーバー"],
+  "토론토": ["Toronto", "トロント"],
+  "몬트리올": ["Montreal", "モントリオール"],
+  "퀘벡": ["Quebec City", "ケベック"],
+  "캘거리": ["Calgary", "カルガリー"],
+  "오타와": ["Ottawa", "オタワ"],
+  "취리히": ["Zurich", "チューリッヒ"],
+  "루체른": ["Lucerne", "ルツェルン"],
+  "인터라켄": ["Interlaken", "インターラーケン"],
+  "제네바": ["Geneva", "ジュネーブ"],
+  "베른": ["Bern", "ベルン"],
+  "체르마트": ["Zermatt", "ツェルマット"],
+  "빈": ["Vienna", "ウィーン"],
+  "잘츠부르크": ["Salzburg", "ザルツブルク"],
+  "인스브루크": ["Innsbruck", "インスブルック"],
+  "할슈타트": ["Hallstatt", "ハルシュタット"],
+  "프라하": ["Prague", "プラハ"],
+  "체스키크룸로프": ["Český Krumlov", "チェスキー・クルムロフ"],
+  "브르노": ["Brno", "ブルノ"],
+  "부다페스트": ["Budapest", "ブダペスト"],
+  "데브레첸": ["Debrecen", "デブレツェン"],
+  "페치": ["Pécs", "ペーチ"],
+  "리스본": ["Lisbon", "リスボン"],
+  "포르투": ["Porto", "ポルト"],
+  "신트라": ["Sintra", "シントラ"],
+  "파루": ["Faro", "ファロ"],
+  "아테네": ["Athens", "アテネ"],
+  "산토리니": ["Santorini", "サントリーニ"],
+  "미코노스": ["Mykonos", "ミコノス"],
+  "테살로니키": ["Thessaloniki", "テッサロニキ"],
+  "암스테르담": ["Amsterdam", "アムステルダム"],
+  "로테르담": ["Rotterdam", "ロッテルダム"],
+  "헤이그": ["The Hague", "ハーグ"],
+  "위트레흐트": ["Utrecht", "ユトレヒト"],
+  "브뤼셀": ["Brussels", "ブリュッセル"],
+  "브뤼허": ["Bruges", "ブルージュ"],
+  "안트베르펜": ["Antwerp", "アントワープ"],
+  "헨트": ["Ghent", "ゲント"],
+  "이스탄불": ["Istanbul", "イスタンブール"],
+  "앙카라": ["Ankara", "アンカラ"],
+  "괴레메": ["Göreme", "ギョレメ"],
+  "안탈리아": ["Antalya", "アンタルヤ"],
+  "이즈미르": ["Izmir", "イズミル"],
+  "두바이": ["Dubai", "ドバイ"],
+  "아부다비": ["Abu Dhabi", "アブダビ"],
+  "샤르자": ["Sharjah", "シャルジャ"],
+  "뉴델리": ["New Delhi", "ニューデリー"],
+  "뭄바이": ["Mumbai", "ムンバイ"],
+  "자이푸르": ["Jaipur", "ジャイプール"],
+  "아그라": ["Agra", "アーグラ"],
+  "바라나시": ["Varanasi", "バラナシ"],
+  "카트만두": ["Kathmandu", "カトマンズ"],
+  "포카라": ["Pokhara", "ポカラ"],
+  "시엠레아프": ["Siem Reap", "シェムリアップ"],
+  "프놈펜": ["Phnom Penh", "プノンペン"],
+  "비엔티안": ["Vientiane", "ビエンチャン"],
+  "루앙프라방": ["Luang Prabang", "ルアンパバーン"],
+  "방비엥": ["Vang Vieng", "バンビエン"],
+  "울란바토르": ["Ulaanbaatar", "ウランバートル"],
+  "달란자드가드": ["Dalanzadgad", "ダランザドガド"],
+  "말레": ["Malé", "マレ"],
+  "멕시코시티": ["Mexico City", "メキシコシティ"],
+  "칸쿤": ["Cancún", "カンクン"],
+  "과달라하라": ["Guadalajara", "グアダラハラ"],
+  "오아하카": ["Oaxaca", "オアハカ"],
+  "상파울루": ["São Paulo", "サンパウロ"],
+  "리우데자네이루": ["Rio de Janeiro", "リオデジャネイロ"],
+  "브라질리아": ["Brasília", "ブラジリア"],
+  "리마": ["Lima", "リマ"],
+  "쿠스코": ["Cusco", "クスコ"],
+  "아레키파": ["Arequipa", "アレキパ"],
+  "부에노스아이레스": ["Buenos Aires", "ブエノスアイレス"],
+  "우수아이아": ["Ushuaia", "ウシュアイア"],
+  "카이로": ["Cairo", "カイロ"],
+  "룩소르": ["Luxor", "ルクソール"],
+  "아스완": ["Aswan", "アスワン"],
+  "후르가다": ["Hurghada", "ハルガダ"],
+  "마라케시": ["Marrakesh", "マラケシュ"],
+  "카사블랑카": ["Casablanca", "カサブランカ"],
+  "페스": ["Fes", "フェズ"],
+  "케이프타운": ["Cape Town", "ケープタウン"],
+  "요하네스버그": ["Johannesburg", "ヨハネスブルグ"],
+  "더반": ["Durban", "ダーバン"],
+  "헬싱키": ["Helsinki", "ヘルシンキ"],
+  "로바니에미": ["Rovaniemi", "ロヴァニエミ"],
+  "오슬로": ["Oslo", "オスロ"],
+  "베르겐": ["Bergen", "ベルゲン"],
+  "트롬쇠": ["Tromsø", "トロムソ"],
+  "스톡홀름": ["Stockholm", "ストックホルム"],
+  "예테보리": ["Gothenburg", "ヨーテボリ"],
+  "코펜하겐": ["Copenhagen", "コペンハーゲン"],
+  "오르후스": ["Aarhus", "オーフス"],
+  "레이캬비크": ["Reykjavík", "レイキャビク"],
+  "아퀴레이리": ["Akureyri", "アークレイリ"],
+  "두브로브니크": ["Dubrovnik", "ドゥブロヴニク"],
+  "자그레브": ["Zagreb", "ザグレブ"],
+  "스플리트": ["Split", "スプリト"],
+  "아시아": ["Asia", "アジア"],
+  "동아시아": ["East Asia", "東アジア"],
+  "남아시아": ["South Asia", "南アジア"],
+  "중앙아시아": ["Central Asia", "中央アジア"],
+  "서아시아": ["West Asia", "西アジア"],
+  "유럽": ["Europe", "ヨーロッパ"],
+  "동유럽": ["Eastern Europe", "東ヨーロッパ"],
+  "서유럽": ["Western Europe", "西ヨーロッパ"],
+  "북유럽": ["Northern Europe", "北ヨーロッパ"],
+  "남유럽": ["Southern Europe", "南ヨーロッパ"],
+  "아프리카": ["Africa", "アフリカ"],
+  "북아프리카": ["North Africa", "北アフリカ"],
+  "동아프리카": ["East Africa", "東アフリカ"],
+  "중앙아프리카": ["Central Africa", "中部アフリカ"],
+  "남아프리카": ["Southern Africa", "南部アフリカ"],
+  "서아프리카": ["West Africa", "西アフリカ"],
+  "아메리카": ["Americas", "アメリカ大陸"],
+  "북아메리카": ["North America", "北アメリカ"],
+  "중앙아메리카": ["Central America", "中央アメリカ"],
+  "카리브해": ["Caribbean", "カリブ海"],
+  "남아메리카": ["South America", "南アメリカ"],
+  "오세아니아": ["Oceania", "オセアニア"],
+  "호주·뉴질랜드": [
+    "Australia & New Zealand",
+    "オーストラリア・ニュージーランド"
+  ],
+  "멜라네시아": ["Melanesia", "メラネシア"],
+  "폴리네시아": ["Polynesia", "ポリネシア"],
+  "기타 지역": ["Other regions", "その他の地域"],
+  "잠보앙가 반도 및 술루·바실란·타위타위 군도": [
+    "Zamboanga Peninsula and the Sulu, Basilan and Tawi-Tawi islands",
+    "サンボアンガ半島およびスールー・バシラン・タウィタウィ諸島"
+  ],
+  "쿠르스크 주 전체 및 지정된 우크라이나 접경 지역": [
+    "All of Kursk Oblast and designated areas bordering Ukraine",
+    "クルスク州全域および指定されたウクライナ国境地域"
+  ],
+  "브레스트·고멜 지역 내 우크라이나 국경 30km 구간": [
+    "The 30 km zone along the Ukrainian border in the Brest and Gomel regions",
+    "ブレスト・ゴメリ地域のウクライナ国境30km区間"
+  ],
+  "아제르바이잔 접경 지정 구간": [
+    "Designated areas bordering Azerbaijan",
+    "アゼルバイジャン国境の指定区間"
+  ],
+  "아르메니아 접경 지정 구간": [
+    "Designated areas bordering Armenia",
+    "アルメニア国境の指定区間"
+  ],
+  "가자지구": ["Gaza Strip", "ガザ地区"],
+  "샨 주 북부·동부, 까야 주, 라카인 주, 미야와디 지역": [
+    "Northern and eastern Shan State, Kayah State, Rakhine State and the Myawaddy area",
+    "シャン州北部・東部、カヤー州、ラカイン州、ミャワディ地域"
+  ],
+  "골든트라이앵글 경제특구": [
+    "Golden Triangle Special Economic Zone",
+    "ゴールデントライアングル経済特区"
+  ],
+  "북부 레바논 접경 4km 지역": [
+    "The 4 km zone along the northern border with Lebanon",
+    "北部レバノン国境から4kmの地域"
+  ],
+  "남부 접경·남부 주·나바티예 주 및 베이루트 등 지정 지역": [
+    "The southern border area, South and Nabatieh governorates, and designated areas including Beirut",
+    "南部国境地域、南部県、ナバティーエ県およびベイルートなどの指定地域"
+  ],
+  "북키부·남키부·이투리 주": [
+    "North Kivu, South Kivu and Ituri provinces",
+    "北キブ州、南キブ州、イトゥリ州"
+  ],
+  "수도 니아메를 제외한 전 지역": [
+    "All areas except the capital, Niamey",
+    "首都ニアメを除く全地域"
+  ],
+  "허용된 골란고원 일부를 제외한 지역": [
+    "All areas except the permitted part of the Golan Heights",
+    "許可されたゴラン高原の一部を除く地域"
+  ],
+  "발루치스탄 주": ["Balochistan Province", "バローチスターン州"],
+  "인천국제공항": ["Incheon International Airport", "仁川国際空港"],
+  "김포국제공항": ["Gimpo International Airport", "金浦国際空港"],
+  "김해국제공항": ["Gimhae International Airport", "金海国際空港"],
+  "제주국제공항": ["Jeju International Airport", "済州国際空港"],
+  "청주국제공항": ["Cheongju International Airport", "清州国際空港"],
+  "대구국제공항": ["Daegu International Airport", "大邱国際空港"],
+  "무안국제공항": ["Muan International Airport", "務安国際空港"],
+  "양양국제공항": ["Yangyang International Airport", "襄陽国際空港"],
+  "광주공항": ["Gwangju Airport", "光州空港"],
+  "울산공항": ["Ulsan Airport", "蔚山空港"],
+  "여수공항": ["Yeosu Airport", "麗水空港"],
+  "포항경주공항": ["Pohang Gyeongju Airport", "浦項慶州空港"],
+  "사천공항": ["Sacheon Airport", "泗川空港"],
+  "군산공항": ["Gunsan Airport", "群山空港"],
+  "원주공항": ["Wonju Airport", "原州空港"],
+  "타오위안국제공항": ["Taoyuan International Airport", "桃園国際空港"],
+  "나리타국제공항": ["Narita International Airport", "成田国際空港"],
+  "하네다공항": ["Haneda Airport", "羽田空港"],
+  "간사이국제공항": ["Kansai International Airport", "関西国際空港"],
+  "후쿠오카공항": ["Fukuoka Airport", "福岡空港"],
+  "신치토세공항": ["New Chitose Airport", "新千歳空港"],
+  "존 F. 케네디 국제공항": [
+    "John F. Kennedy International Airport",
+    "ジョン・F・ケネディ国際空港"
+  ],
+  "로스앤젤레스국제공항": [
+    "Los Angeles International Airport",
+    "ロサンゼルス国際空港"
+  ],
+  "샌프란시스코국제공항": [
+    "San Francisco International Airport",
+    "サンフランシスコ国際空港"
+  ],
+  "일본 · 간사이 대표 미식 도시": [
+    "Japan · Kansai's food capital",
+    "日本・関西を代表する美食の街"
+  ],
+  "일본 · 트렌드와 전통의 수도": [
+    "Japan · Capital of trends and tradition",
+    "日本・流行と伝統の首都"
+  ],
+  "일본 · 규슈 미식과 온천 여행": [
+    "Japan · Kyushu food and hot springs",
+    "日本・九州の美食と温泉の旅"
+  ],
+  "일본 · 홋카이도 설경과 자연": [
+    "Japan · Hokkaido snow and nature",
+    "日本・北海道の雪景色と自然"
+  ],
+  "일본 · 고즈넉한 사찰과 산책길": [
+    "Japan · Quiet temples and walking paths",
+    "日本・静かな寺院と散歩道"
+  ],
+  "일본 · 중부 역사와 미식 도시": [
+    "Japan · Central Japan's history and food",
+    "日本・中部の歴史と美食の街"
+  ],
+  "베트남 · 해변 휴양과 미식": [
+    "Vietnam · Beach escapes and food",
+    "ベトナム・ビーチリゾートと美食"
+  ],
+  "베트남 · 활기찬 남부 대도시": [
+    "Vietnam · Lively southern metropolis",
+    "ベトナム・活気ある南部の大都市"
+  ],
+  "대만 · 야시장과 온천 산책": [
+    "Taiwan · Night markets and hot springs",
+    "台湾・夜市と温泉散歩"
+  ],
+  "태국 · 강변 사원과 야시장": [
+    "Thailand · Riverside temples and night markets",
+    "タイ・川沿いの寺院と夜市"
+  ],
+  "중국 · 와이탄 야경과 미식": [
+    "China · The Bund at night and great food",
+    "中国・外灘の夜景と美食"
+  ],
+  "중국 · 역사와 문화의 수도": [
+    "China · Capital of history and culture",
+    "中国・歴史と文化の首都"
+  ],
+  "중국 · 해안 산책과 미식": [
+    "China · Coastal walks and food",
+    "中国・海岸散歩と美食"
+  ],
+  "싱가포르 · 정원 도시와 야경": [
+    "Singapore · Garden city and night views",
+    "シンガポール・庭園都市と夜景"
+  ],
+  "프랑스 · 예술과 낭만의 도시": [
+    "France · City of art and romance",
+    "フランス・芸術とロマンの街"
+  ],
+  "영국 · 박물관과 클래식 거리": [
+    "UK · Museums and classic streets",
+    "イギリス・博物館とクラシックな街並み"
+  ],
+  "미국 · 스카이라인과 문화 중심지": [
+    "USA · Skyline and cultural hub",
+    "アメリカ・摩天楼と文化の中心地"
+  ],
+  "미국 · 금문교와 해안 언덕 도시": [
+    "USA · Golden Gate and coastal hills",
+    "アメリカ・金門橋と海辺の坂の街"
+  ],
+  "대한민국 · 바다와 오름 힐링 여행": [
+    "South Korea · Sea and volcanic hills",
+    "韓国・海とオルムの癒やし旅"
+  ],
+  "도톤보리 미식과 오사카성 산책": [
+    "Dotonbori food and Osaka Castle walks",
+    "道頓堀グルメと大阪城散歩"
+  ],
+  "아사쿠사 골목과 시부야 거리": [
+    "Asakusa alleys and Shibuya streets",
+    "浅草の路地と渋谷の街"
+  ],
+  "미케 해변 휴식과 한강 야경": [
+    "My Khe Beach and Han River nights",
+    "ミーケービーチの休息とハン川の夜景"
+  ],
+  "감성 골목과 베이터우 온천": [
+    "Charming alleys and Beitou hot springs",
+    "趣ある路地と北投温泉"
+  ],
+  "짜오프라야 강변 사원과 야시장": [
+    "Chao Phraya temples and night markets",
+    "チャオプラヤー川沿いの寺院と夜市"
+  ],
+  "마리나 베이와 정원 도시 산책": [
+    "Marina Bay and garden city walks",
+    "マリーナベイと庭園都市の散歩"
+  ],
+  "나고야성과 사카에 미식 여행": [
+    "Nagoya Castle and Sakae food trip",
+    "名古屋城と栄のグルメ旅"
+  ],
+  "와이탄 강변 야경과 예원 산책": [
+    "The Bund at night and Yu Garden walks",
+    "外灘の夜景と豫園散歩"
+  ],
+  "도쿄 · 3박 4일": ["Tokyo · 3 nights, 4 days", "東京・3泊4日"],
+  "오사카 · 3박 4일": ["Osaka · 3 nights, 4 days", "大阪・3泊4日"],
+  "나고야 · 2박 3일": ["Nagoya · 2 nights, 3 days", "名古屋・2泊3日"],
+  "타이베이 · 3박 4일": ["Taipei · 3 nights, 4 days", "台北・3泊4日"],
+  "다낭 · 3박 4일": ["Da Nang · 3 nights, 4 days", "ダナン・3泊4日"],
+  "도쿄 아사쿠사 산책 & 시부야 스카이 힐링 로드": [
+    "Tokyo: Asakusa walk & Shibuya Sky",
+    "東京 浅草散歩&渋谷スカイの癒やしルート"
+  ],
+  "아사쿠사 센소지 · 메이지신궁 · 시부야 스카이 동선": [
+    "Senso-ji in Asakusa · Meiji Jingu · Shibuya Sky",
+    "浅草 浅草寺・明治神宮・渋谷スカイを巡るルート"
+  ],
+  "도심·전통 코스": ["City and tradition course", "都心と伝統のコース"],
+  "오사카성 공원 산책 & 도톤보리 미식 투어": [
+    "Osaka Castle Park walk & Dotonbori food tour",
+    "大阪城公園散歩&道頓堀グルメツアー"
+  ],
+  "오사카성 천수각 · 도톤보리 강변 · 나카자키초 골목": [
+    "Osaka Castle keep · Dotonbori riverside · Nakazakicho alleys",
+    "大阪城天守閣・道頓堀川沿い・中崎町の路地"
+  ],
+  "미식·산책 코스": ["Food and walking course", "グルメと散歩のコース"],
+  "나고야성 혼마루 & 도쿠가와엔 단풍 산책 로드": [
+    "Nagoya Castle Honmaru & Tokugawaen autumn walk",
+    "名古屋城本丸&徳川園の紅葉散歩ルート"
+  ],
+  "나고야성 · 사카에 미라이 타워 · 오스 상점가 동선": [
+    "Nagoya Castle · Mirai Tower in Sakae · Osu shopping street",
+    "名古屋城・栄のミライタワー・大須商店街を巡るルート"
+  ],
+  "정원·미식 코스": ["Gardens and food course", "庭園とグルメのコース"],
+  "다다오청 옛 거리 & 야시장 미식 감성 여행": [
+    "Dadaocheng old streets & night market food trip",
+    "迪化街の古い街並み&夜市グルメの旅"
+  ],
+  "용산사 · 다다오청 부두 · 라오허제 야시장 동선": [
+    "Longshan Temple · Dadaocheng Wharf · Raohe Night Market",
+    "龍山寺・大稲埕埠頭・饒河街夜市を巡るルート"
+  ],
+  "야시장·차 문화": ["Night markets and tea culture", "夜市とお茶の文化"],
+  "미케비치 해변 휴양 & 오행산 전망 투어": [
+    "My Khe Beach break & Marble Mountains views",
+    "ミーケービーチの休日&五行山の展望ツアー"
+  ],
+  "미케비치 · 오행산 · 한시장 & 용다리 야경 동선": [
+    "My Khe Beach · Marble Mountains · Han Market & Dragon Bridge at night",
+    "ミーケービーチ・五行山・ハン市場&ドラゴン橋の夜景ルート"
+  ],
+  "휴양·야경 코스": [
+    "Relaxation and night views course",
+    "リゾートと夜景のコース"
+  ],
+  "결제·교통카드 (Welcome Suica)": [
+    "Payment & transit card (Welcome Suica)",
+    "決済・交通系IC(Welcome Suica)"
+  ],
+  "일본 · JNTO 공식 안내": [
+    "Japan · JNTO official guide",
+    "日本・JNTO公式案内"
+  ],
+  "일본 현지 대중교통 IC 카드와 모바일 결제 준비 방법을 공식 가이드에서 확인하세요.": [
+    "See the official guide to get a transit IC card and set up mobile payment in Japan.",
+    "日本の交通系ICカードとモバイル決済の準備方法を公式ガイドで確認しましょう。"
+  ],
+  "동남아 차량 호출 (Grab)": [
+    "Ride-hailing in Southeast Asia (Grab)",
+    "東南アジアの配車サービス(Grab)"
+  ],
+  "동남아 · Grab 공식 안내": [
+    "Southeast Asia · Grab official guide",
+    "東南アジア・Grab公式案内"
+  ],
+  "다낭·방콕·싱가포르 등 현지 공항 픽업과 차량 호출 이용법을 확인하세요.": [
+    "Learn how to book airport pickups and rides in Da Nang, Bangkok, Singapore and more.",
+    "ダナン・バンコク・シンガポールなどの空港送迎と配車の使い方を確認しましょう。"
+  ],
+  "철도·지하철 노선 (GO TOKYO)": [
+    "Rail & subway lines (GO TOKYO)",
+    "鉄道・地下鉄路線(GO TOKYO)"
+  ],
+  "일본 도쿄 · 공식 교통 안내": [
+    "Tokyo, Japan · Official transit guide",
+    "日本・東京の公式交通案内"
+  ],
+  "나리타·하네다 공항 철도와 도심 환승 패스 정보를 공식 안내에서 살펴보세요.": [
+    "Check the official guide for Narita and Haneda rail links and city transit passes.",
+    "成田・羽田空港の鉄道と都心の乗り換えパス情報を公式案内で確認しましょう。"
+  ],
+  "현지 안전·비상 여행 가이드": [
+    "Local safety & emergency guide",
+    "現地の安全・緊急時ガイド"
+  ],
+  "현지 긴급 상황 대처법과 여행자 안내센터 연결 정보를 미리 확인해 두세요.": [
+    "Learn what to do in an emergency and how to reach traveler information centers.",
+    "現地での緊急時の対処法と旅行者案内所の連絡先を事前に確認しておきましょう。"
+  ],
+  "숙소부터 추가": ["Start with a stay", "宿泊先から追加"],
+  "숙소 체크인": ["Hotel check-in", "ホテルにチェックイン"],
+  "식사부터 추가": ["Start with a meal", "食事から追加"],
+  "점심 식사": ["Lunch", "昼食"],
+  "관광부터 추가": ["Start with sightseeing", "観光から追加"],
+  "가보고 싶은 곳": ["Place to visit", "行ってみたい場所"],
+  "나고야성의 푸른 지붕과 겹겹이 이어지는 천수각": [
+    "The green roofs and layered keep of Nagoya Castle",
+    "名古屋城の青い屋根と重なり合う天守閣"
+  ],
+  "나고야성": ["Nagoya Castle", "名古屋城"],
+  "명소 · 혼마루": ["Sights · Honmaru", "名所・本丸"],
+  "나고야 나카구 혼마루": ["Honmaru, Naka Ward, Nagoya", "名古屋市中区本丸"],
+  "사카에·히사야오도리 공원": ["Sakae & Hisaya-odori Park", "栄・久屋大通公園"],
+  "도심 · 사카에": ["Downtown · Sakae", "都心・栄"],
+  "나고야 나카구 사카에": ["Sakae, Naka Ward, Nagoya", "名古屋市中区栄"],
+  "오스 상점가": ["Osu Shopping Street", "大須商店街"],
+  "쇼핑 · 오스": ["Shopping · Osu", "ショッピング・大須"],
+  "나고야 나카구 오스": ["Osu, Naka Ward, Nagoya", "名古屋市中区大須"],
+  "도쿠가와엔": ["Tokugawaen", "徳川園"],
+  "정원 · 도쿠가와": ["Garden · Tokugawa", "庭園・徳川"],
+  "나고야 히가시구 도쿠가와초": [
+    "Tokugawacho, Higashi Ward, Nagoya",
+    "名古屋市東区徳川町"
+  ],
+  "히쓰마부시": ["Hitsumabushi", "ひつまぶし"],
+  "미소카츠·미소니코미 우동": [
+    "Miso katsu & miso nikomi udon",
+    "味噌カツ・味噌煮込みうどん"
+  ],
+  "테바사키·오구라 토스트": ["Tebasaki & Ogura toast", "手羽先・小倉トースト"],
+  "3월 말~4월": ["Late Mar–Apr", "3月下旬〜4月"],
+  "10~11월": ["Oct–Nov", "10〜11月"],
+  "12~2월": ["Dec–Feb", "12〜2月"],
+  "나고야 관광청 · 도시 여행 안내": [
+    "Nagoya tourism board · City guide",
+    "名古屋観光局・街の旅行案内"
+  ],
+  "신주쿠 고층 빌딩이 이어지는 도쿄의 도심 풍경": [
+    "Tokyo's skyline of Shinjuku high-rises",
+    "新宿の高層ビルが連なる東京の都心風景"
+  ],
+  "아사쿠사·센소지": ["Asakusa & Senso-ji", "浅草・浅草寺"],
+  "명소 · 아사쿠사": ["Sights · Asakusa", "名所・浅草"],
+  "도쿄 다이토구 아사쿠사": ["Asakusa, Taito City, Tokyo", "東京都台東区浅草"],
+  "시부야·하라주쿠": ["Shibuya & Harajuku", "渋谷・原宿"],
+  "거리 · 시부야": ["Streets · Shibuya", "街歩き・渋谷"],
+  "도쿄 시부야구": ["Shibuya City, Tokyo", "東京都渋谷区"],
+  "우에노 공원": ["Ueno Park", "上野公園"],
+  "공원 · 우에노": ["Park · Ueno", "公園・上野"],
+  "도쿄 다이토구 우에노 공원": [
+    "Ueno Park, Taito City, Tokyo",
+    "東京都台東区上野公園"
+  ],
+  "에도마에 스시": ["Edomae sushi", "江戸前寿司"],
+  "몬자야키": ["Monjayaki", "もんじゃ焼き"],
+  "소바·덴푸라": ["Soba & tempura", "そば・天ぷら"],
+  "7~8월": ["Jul–Aug", "7〜8月"],
+  "11~12월": ["Nov–Dec", "11〜12月"],
+  "도쿄 관광청 · 여행 안내": [
+    "Tokyo tourism board · Travel guide",
+    "東京観光局・旅行案内"
+  ],
+  "오사카성의 천수각과 주변 녹음": [
+    "Osaka Castle's keep and surrounding greenery",
+    "大阪城の天守閣と周囲の緑"
+  ],
+  "도톤보리": ["Dotonbori", "道頓堀"],
+  "관광지 · 난바": ["Sights · Namba", "観光地・難波"],
+  "오사카 주오구 도톤보리": [
+    "Dotonbori, Chuo Ward, Osaka",
+    "大阪市中央区道頓堀"
+  ],
+  "오사카성 공원": ["Osaka Castle Park", "大阪城公園"],
+  "명소 · 오사카성": ["Sights · Osaka Castle", "名所・大阪城"],
+  "오사카 주오구 오사카성": ["Osakajo, Chuo Ward, Osaka", "大阪市中央区大阪城"],
+  "구로몬 시장·신세카이": ["Kuromon Market & Shinsekai", "黒門市場・新世界"],
+  "시장 · 미식 골목": ["Market · Food alleys", "市場・グルメ横丁"],
+  "오사카 니혼바시·신세카이": [
+    "Nipponbashi & Shinsekai, Osaka",
+    "大阪 日本橋・新世界"
+  ],
+  "타코야키": ["Takoyaki", "たこ焼き"],
+  "오코노미야키": ["Okonomiyaki", "お好み焼き"],
+  "쿠시카츠": ["Kushikatsu", "串カツ"],
+  "오사카 관광국 · 지역 음식": [
+    "Osaka tourism bureau · Local food",
+    "大阪観光局・地元グルメ"
+  ],
+  "방콕 도심의 건물과 도시 전경": [
+    "Buildings and cityscape of central Bangkok",
+    "バンコク中心部の建物と街の全景"
+  ],
+  "왕궁·왓 프라깨우": [
+    "Grand Palace & Wat Phra Kaew",
+    "王宮・ワット・プラケオ"
+  ],
+  "사원 · 구시가지": ["Temples · Old town", "寺院・旧市街"],
+  "방콕 프라나콘": ["Phra Nakhon, Bangkok", "バンコク プラナコーン"],
+  "왓 아룬·강변": ["Wat Arun & riverside", "ワット・アルン・川沿い"],
+  "명소 · 짜오프라야강": [
+    "Sights · Chao Phraya River",
+    "名所・チャオプラヤー川"
+  ],
+  "방콕 왓 아룬": ["Wat Arun, Bangkok", "バンコク ワット・アルン"],
+  "야오와랏": ["Yaowarat", "ヤワラート"],
+  "야시장 · 차이나타운": ["Night market · Chinatown", "夜市・チャイナタウン"],
+  "방콕 삼판타웡 야오와랏": [
+    "Yaowarat, Samphanthawong, Bangkok",
+    "バンコク サンパンタウォン ヤワラート"
+  ],
+  "팟타이": ["Pad Thai", "パッタイ"],
+  "똠얌꿍": ["Tom yum goong", "トムヤムクン"],
+  "망고 찹쌀밥": ["Mango sticky rice", "マンゴーもち米"],
+  "11~2월": ["Nov–Feb", "11〜2月"],
+  "4월": ["April", "4月"],
+  "5~10월": ["May–Oct", "5〜10月"],
+  "태국 관광청 · 방콕 여행": [
+    "Tourism Authority of Thailand · Bangkok",
+    "タイ国政府観光庁・バンコク旅行"
+  ],
+  "황푸강과 푸둥의 고층 건물이 보이는 상하이 풍경": [
+    "Shanghai's Huangpu River and the Pudong skyline",
+    "黄浦江と浦東の高層ビルが見える上海の風景"
+  ],
+  "와이탄·황푸강": ["The Bund & Huangpu River", "外灘・黄浦江"],
+  "명소 · 강변 야경": ["Sights · Riverside night views", "名所・川沿いの夜景"],
+  "상하이 황푸구 와이탄": [
+    "The Bund, Huangpu District, Shanghai",
+    "上海市黄浦区外灘"
+  ],
+  "예원": ["Yu Garden", "豫園"],
+  "전통 정원 · 구시가지": ["Traditional garden · Old town", "伝統庭園・旧市街"],
+  "상하이 황푸구 예원": [
+    "Yu Garden, Huangpu District, Shanghai",
+    "上海市黄浦区豫園"
+  ],
+  "주자자오": ["Zhujiajiao", "朱家角"],
+  "근교 · 수향마을": ["Day trip · Water town", "近郊・水郷の町"],
+  "상하이 칭푸구 주자자오": [
+    "Zhujiajiao, Qingpu District, Shanghai",
+    "上海市青浦区朱家角"
+  ],
+  "샤오롱바오": ["Xiaolongbao", "小籠包"],
+  "성젠바오": ["Shengjianbao", "生煎包"],
+  "상하이식 면 요리": ["Shanghai-style noodles", "上海風の麺料理"],
+  "3~5월": ["Mar–May", "3〜5月"],
+  "9~11월": ["Sep–Nov", "9〜11月"],
+  "상하이 문화관광국 · 도시 여행": [
+    "Shanghai culture and tourism bureau · City travel",
+    "上海市文化観光局・街の旅行"
+  ],
+  "타이베이 101을 중심으로 펼쳐지는 도심 전경": [
+    "Downtown Taipei spreading out around Taipei 101",
+    "台北101を中心に広がる都心の全景"
+  ],
+  "타이베이 101·샹산": ["Taipei 101 & Elephant Mountain", "台北101・象山"],
+  "전망 · 신이구": ["Views · Xinyi District", "展望・信義区"],
+  "타이베이 신이구": ["Xinyi District, Taipei", "台北市信義区"],
+  "다다오청": ["Dadaocheng", "大稲埕"],
+  "감성 골목 · 다퉁구": [
+    "Charming alleys · Datong District",
+    "趣ある路地・大同区"
+  ],
+  "타이베이 다퉁구 다다오청": [
+    "Dadaocheng, Datong District, Taipei",
+    "台北市大同区大稲埕"
+  ],
+  "베이터우": ["Beitou", "北投"],
+  "온천 · 휴식": ["Hot springs · Relaxation", "温泉・休息"],
+  "타이베이 베이터우구": ["Beitou District, Taipei", "台北市北投区"],
+  "우육면": ["Beef noodle soup", "牛肉麺"],
+  "루러우판": ["Lu rou fan", "魯肉飯"],
+  "야시장 간식": ["Night market snacks", "夜市のおやつ"],
+  "2~4월": ["Feb–Apr", "2〜4月"],
+  "타이베이 관광청 · 명소 안내": [
+    "Taipei travel office · Attractions",
+    "台北市観光局・名所案内"
+  ],
+  "한강을 가로지르는 다낭의 용다리": [
+    "Da Nang's Dragon Bridge over the Han River",
+    "ハン川に架かるダナンのドラゴン橋"
+  ],
+  "미케 해변": ["My Khe Beach", "ミーケービーチ"],
+  "해변 · 산책": ["Beach · Walks", "ビーチ・散歩"],
+  "다낭 선짜구 미케 해변": [
+    "My Khe Beach, Son Tra District, Da Nang",
+    "ダナン市ソンチャ区ミーケービーチ"
+  ],
+  "용다리·한강": ["Dragon Bridge & Han River", "ドラゴン橋・ハン川"],
+  "야경 · 한강변": ["Night views · Han riverside", "夜景・ハン川沿い"],
+  "다낭 하이쩌우구 용다리": [
+    "Dragon Bridge, Hai Chau District, Da Nang",
+    "ダナン市ハイチャウ区ドラゴン橋"
+  ],
+  "오행산·선짜반도": [
+    "Marble Mountains & Son Tra Peninsula",
+    "五行山・ソンチャ半島"
+  ],
+  "자연 · 사원": ["Nature · Temples", "自然・寺院"],
+  "다낭 응우하인선": ["Ngu Hanh Son, Da Nang", "ダナン市グーハインソン"],
+  "미꽝": ["Mi Quang", "ミークアン"],
+  "반쎄오": ["Banh xeo", "バインセオ"],
+  "해산물": ["Seafood", "シーフード"],
+  "6~8월": ["Jun–Aug", "6〜8月"],
+  "9~12월": ["Sep–Dec", "9〜12月"],
+  "베트남 관광청 · 다낭 명소·음식·방문 시기": [
+    "Vietnam tourism board · Da Nang sights, food and when to visit",
+    "ベトナム観光局・ダナンの名所・グルメ・訪問時期"
+  ],
+  "마리나 베이의 머라이언상과 도심 풍경": [
+    "The Merlion at Marina Bay and the city skyline",
+    "マリーナベイのマーライオン像と都心の風景"
+  ],
+  "마리나 베이·머라이언 공원": [
+    "Marina Bay & Merlion Park",
+    "マリーナベイ・マーライオン公園"
+  ],
+  "명소 · 마리나 베이": ["Sights · Marina Bay", "名所・マリーナベイ"],
+  "싱가포르 마리나 베이": [
+    "Marina Bay, Singapore",
+    "シンガポール マリーナベイ"
+  ],
+  "가든스 바이 더 베이": ["Gardens by the Bay", "ガーデンズ・バイ・ザ・ベイ"],
+  "식물원 · 온실 정원": ["Botanic garden · Conservatories", "植物園・温室庭園"],
+  "싱가포르 가든스 바이 더 베이": [
+    "Gardens by the Bay, Singapore",
+    "シンガポール ガーデンズ・バイ・ザ・ベイ"
+  ],
+  "차이나타운·리틀 인디아": [
+    "Chinatown & Little India",
+    "チャイナタウン・リトルインディア"
+  ],
+  "문화 거리 · 미식": ["Cultural streets · Food", "文化の街・グルメ"],
+  "싱가포르 차이나타운": [
+    "Chinatown, Singapore",
+    "シンガポール チャイナタウン"
+  ],
+  "치킨라이스": ["Chicken rice", "チキンライス"],
+  "락사": ["Laksa", "ラクサ"],
+  "칠리크랩": ["Chili crab", "チリクラブ"],
+  "1~12월": ["Jan–Dec", "1〜12月"],
+  "9~3월": ["Sep–Mar", "9〜3月"],
+  "여행하는 달": ["Month of your trip", "旅行する月"],
+  "싱가포르 관광청 · 여행 안내": [
+    "Singapore Tourism Board · Travel guide",
+    "シンガポール政府観光局・旅行案内"
+  ],
+  "여행 제목": ["Trip title", "旅行タイトル"],
+  "예: 와카야마에서 남기는 발자취": [
+    "e.g. Footprints in Wakayama",
+    "例:和歌山で残す足あと"
+  ],
+  "예: 와카야마": ["e.g. Wakayama", "例:和歌山"],
+  "귀국일": ["Return date", "帰国日"],
+  "항공편명": ["Flight number", "便名"],
+  "예: KE123": ["e.g. KE123", "例:KE123"],
+  "검색할 운항일": ["Flight date to search", "検索する運航日"],
+  "예: ICN": ["e.g. ICN", "例:ICN"],
+  "예: KIX": ["e.g. KIX", "例:KIX"],
+  "출발 공항 현지 날짜": [
+    "Local date at departure airport",
+    "出発空港の現地日付"
+  ],
+  "출발 공항 현지 시각": [
+    "Local time at departure airport",
+    "出発空港の現地時刻"
+  ],
+  "출발 공항 시간대 (한국·일본 +09:00)": [
+    "Departure airport time zone (Korea/Japan +09:00)",
+    "出発空港のタイムゾーン(韓国・日本 +09:00)"
+  ],
+  "도착 공항 현지 날짜": [
+    "Local date at arrival airport",
+    "到着空港の現地日付"
+  ],
+  "도착 공항 현지 시각": [
+    "Local time at arrival airport",
+    "到着空港の現地時刻"
+  ],
+  "도착 공항 시간대 (한국·일본 +09:00)": [
+    "Arrival airport time zone (Korea/Japan +09:00)",
+    "到着空港のタイムゾーン(韓国・日本 +09:00)"
+  ],
+  "계획 날짜": ["Planned date", "予定日"],
+  "계획 시각": ["Planned time", "予定時刻"],
+  "장소·일정 이름": ["Place or plan name", "場所・予定の名前"],
+  "방문할 식당·숙소·장소": [
+    "Restaurant, stay or place to visit",
+    "訪れる飲食店・宿・場所"
+  ],
+  "주소": ["Address", "住所"],
+  "확인한 주소": ["Confirmed address", "確認した住所"],
+  "계획·메모": ["Plan & notes", "予定・メモ"],
+  "예약·하고 싶은 일·예상 메뉴": [
+    "Bookings, things to do, dishes to try",
+    "予約・やりたいこと・食べたいメニュー"
+  ],
+  "영수증에 표시된 상호": [
+    "Business name on the receipt",
+    "レシートに記載の店名"
+  ],
+  "실제 결제 시각": ["Actual payment time", "実際の支払い時刻"],
+  "영수증 총액": ["Receipt total", "レシートの合計金額"],
+  "예: 2500": ["e.g. 2500", "例:2500"],
+  "구매·방문 상세": ["Purchase & visit details", "購入・訪問の詳細"],
+  "메뉴, 수량, 단가, 이용한 서비스": [
+    "Items, quantity, unit price, services used",
+    "メニュー、数量、単価、利用したサービス"
+  ],
+  "실제 경험·다음 방문 팁": [
+    "What it was like & tips for next time",
+    "実際の体験・次回のヒント"
+  ],
+  "계획과 달랐던 점, 예약·결제 팁": [
+    "What differed from the plan, booking and payment tips",
+    "予定と違った点、予約・支払いのヒント"
+  ],
+  "장소 계획": ["Place plan", "場所の予定"],
+  "입력": ["Input", "入力"],
+  "첨부 파일을 정리하지 못했어요. 앱을 다시 열어 확인해 주세요.": [
+    "We couldn't tidy up the attachments. Reopen the app and check again.",
+    "添付ファイルを整理できませんでした。アプリを開き直して確認してください。"
+  ],
+  "Google 로그인을 완료하지 못했어요. 다시 시도하거나 게스트로 시작해 주세요.": [
+    "We couldn't finish signing in with Google. Try again or continue as a guest.",
+    "Googleログインを完了できませんでした。もう一度試すか、ゲストで始めてください。"
+  ],
+  "생년월일 (YYYY-MM-DD)": [
+    "Date of birth (YYYY-MM-DD)",
+    "生年月日(YYYY-MM-DD)"
+  ],
+  "{p0} 계정으로 계속": ["Continue with {p0}", "{p0}アカウントで続行"],
+  "오늘 여행을 떠나요": ["Your trip starts today", "今日は旅行の出発日です"],
+  "{p0} · {p1} 일정을 확인해 보세요.": [
+    "Check your plans for {p0} · {p1}.",
+    "{p0}・{p1}の予定を確認しましょう。"
+  ],
+  "대략 위치예요.": [
+    "This is an approximate location.",
+    "おおよその位置です。"
+  ],
+  "여행 출발 알림": ["Trip departure reminders", "旅行出発のお知らせ"],
+  "링크를 복사하지 못했어요. 공개 화면의 주소를 직접 복사해 주세요.": [
+    "We couldn't copy the link. Copy the address from the public page instead.",
+    "リンクをコピーできませんでした。公開画面のアドレスを直接コピーしてください。"
+  ],
+  "링크를 복사하지 못했어요. 브라우저 권한을 확인하거나 공개 화면의 주소를 직접 복사해 주세요.": [
+    "We couldn't copy the link. Check browser permissions or copy the address from the public page.",
+    "リンクをコピーできませんでした。ブラウザの権限を確認するか、公開画面のアドレスを直接コピーしてください。"
+  ],
+  "이 브라우저에서는 링크를 복사하지 못했어요. 공개 화면의 주소를 직접 복사해 주세요.": [
+    "This browser couldn't copy the link. Copy the address from the public page instead.",
+    "このブラウザではリンクをコピーできませんでした。公開画面のアドレスを直接コピーしてください。"
+  ],
+  "공유 창을 열지 못했어요. 공유 링크 복사를 이용해 주세요.": [
+    "We couldn't open the share sheet. Copy the share link instead.",
+    "共有画面を開けませんでした。共有リンクのコピーをご利用ください。"
+  ],
+  "원문 사이트의 이용 조건 적용": [
+    "Source site terms apply",
+    "元サイトの利用条件が適用されます"
+  ],
+  "{p0} 도시 이야기": ["About {p0}", "{p0}の街の話"],
+  "한국어 위키백과 기여자": [
+    "Korean Wikipedia contributors",
+    "韓国語版ウィキペディアの執筆者"
+  ],
+  "당일 여행": ["Day trip", "日帰り旅行"],
+  "방문 도시": ["Cities visited", "訪れた都市"],
+  "다녀온 여행": ["Past trips", "行った旅行"],
+  "방문 국가": ["Countries visited", "訪れた国"],
+  "친구와": ["With friends", "友達と"],
+  "가족/부모님과": ["With family", "家族・両親と"],
+  "혼자서": ["Solo", "ひとりで"],
+  "연인과": ["With a partner", "恋人と"],
+  "해제": ["Remove", "解除"],
+  "선택": ["Select", "選択"],
+  "인터넷에 연결한 뒤 다시 저장해 주세요. 작성한 내용은 그대로 남아요.": [
+    "Connect to the internet and save again. What you wrote is still here.",
+    "インターネットに接続してからもう一度保存してください。入力した内容はそのまま残ります。"
+  ],
+  "로그인하고 여행을 저장해 주세요.": [
+    "Sign in to save your trip.",
+    "ログインして旅行を保存してください。"
+  ],
+  "일정 작성": ["Write a plan", "予定を作成"],
+  "이날 여행계획": ["Plan for this day", "この日の旅行計画"],
+  "비용 작성": ["Add an expense", "費用を入力"],
+  "맛집·관광지": ["Food & sights", "グルメ・観光地"],
+  "항공·이동": ["Flights & transport", "航空・移動"],
+  "예정": ["Upcoming", "予定"],
+  "다녀옴": ["Completed", "完了"],
+  "기록 열람하기": ["View records", "記録を見る"],
+  "계획 세우기": ["Make a plan", "計画を立てる"],
+  "일정 이어보기": ["Continue planning", "予定の続きを見る"],
+  "전체 기록": ["All records", "すべての記録"],
+  "사진 모아보기": ["Photos", "写真一覧"],
+  "지출 내역": ["Expenses", "支出履歴"],
+  "여행을 정리하지 못했어요. 잠시 후 다시 시도해 주세요.": [
+    "We couldn't update this trip. Please try again shortly.",
+    "旅行を整理できませんでした。しばらくしてからもう一度お試しください。"
+  ],
+  "국가": ["Country", "国"],
+  "도시·지역": ["City or region", "都市・地域"],
+  "식비": ["Food", "食費"],
+  "교통": ["Transport", "交通"],
+  "숙박": ["Lodging", "宿泊"],
+  "관광·액티비티": ["Sights & activities", "観光・アクティビティ"],
+  "기타": ["Other", "その他"],
+  "{p0}번째 나라": ["Country {p0}", "{p0}番目の国"],
+  "{p0}번째 도시": ["City {p0}", "{p0}番目の都市"],
+  "{p0}번째 현지 시간대": [
+    "Local time zone {p0}",
+    "{p0}番目の現地タイムゾーン"
+  ],
+  "한국공항공사": ["Korea Airports Corporation", "韓国空港公社"],
+  "출발 시각 (현지, HH:mm)": [
+    "Departure time (local, HH:mm)",
+    "出発時刻(現地、HH:mm)"
+  ],
+  "항공 편명": ["Flight number", "便名"],
+  "작성 내용을 보관하지 못했어요. 현재 화면에서 다시 시도해 주세요.": [
+    "We couldn't keep your draft. Please try again on this screen.",
+    "入力内容を保存できませんでした。この画面でもう一度お試しください。"
+  ],
+  "도보": ["Walking", "徒歩"],
+  "대중교통": ["Transit", "公共交通機関"],
+  "자동차": ["Car", "車"],
+  "1박 2일": ["1 night, 2 days", "1泊2日"],
+  "5박 6일": ["5 nights, 6 days", "5泊6日"],
+  "6박 7일": ["6 nights, 7 days", "6泊7日"],
+  "{p0} {p1} 여행": ["{p0} trip · {p1}", "{p0} {p1}の旅行"],
+  "결제 통화를 읽지 못했어요. 원본을 확인하고 KRW·JPY·USD·TWD·VND·THB·CNY·SGD 중 실제 결제 통화를 선택해 주세요.": [
+    "We couldn't read the currency. Check the original and choose the one you paid in: KRW, JPY, USD, TWD, VND, THB, CNY or SGD.",
+    "決済通貨を読み取れませんでした。原本を確認し、KRW・JPY・USD・TWD・VND・THB・CNY・SGDから実際の決済通貨を選択してください。"
+  ],
+  "{p0}번 메뉴 이름": ["Item {p0} name", "メニュー{p0}の名前"],
+  "{p0}번 메뉴 수량": ["Item {p0} quantity", "メニュー{p0}の数量"],
+  "{p0}번 메뉴 단가": ["Item {p0} unit price", "メニュー{p0}の単価"],
+  "{p0}번 메뉴 금액": ["Item {p0} amount", "メニュー{p0}の金額"],
+  "선택한 위치": ["Selected location", "選択した場所"],
+  "카페 디저트": ["Cafés & desserts", "カフェ・デザート"],
+  "맛집 식당": ["Restaurants", "グルメ・レストラン"],
+  "관광 명소": ["Sights", "観光名所"],
+  "쇼핑 상점가": ["Shopping", "ショッピング"],
+  "호텔 숙소": ["Hotels & stays", "ホテル・宿泊"],
+  "방문 순서상 ‘{p0}’의 {p1}이 앞 일정 ‘{p2}’의 {p3}보다 빨라요.": [
+    "{p1} for “{p0}” is earlier than {p3} for the previous plan, “{p2}”.",
+    "訪問順では「{p0}」の{p1}が前の予定「{p2}」の{p3}より早くなっています。"
+  ],
+  "‘{p0}’의 체류 시간과 ‘{p1}’의 방문 시간이 겹쳐요.": [
+    "Your stay at “{p0}” overlaps with your visit to “{p1}”.",
+    "「{p0}」の滞在時間と「{p1}」の訪問時間が重なっています。"
+  ],
+  "DAY {p0} 여행 일정": ["DAY {p0} plan", "DAY {p0} の旅行日程"],
+  "등록된 장소 동선": ["Route of added places", "登録した場所のルート"],
+  "내 여행계획": ["My travel plan", "自分の旅行計画"],
+  "선택한 일정에 따라 {p0}개의 DAY가 생성되었습니다. 장소와 메모를 추가해보세요.": [
+    "{p0} days were created from your dates. Add places and notes.",
+    "選択した日程に合わせて{p0}日分のDAYを作成しました。場所やメモを追加しましょう。"
+  ],
+  "DAY {p0} ({p0}일차)": ["DAY {p0} (Day {p0})", "DAY {p0}({p0}日目)"],
+  "추천 동선": ["Suggested route", "おすすめルート"],
+  "에디터 픽 · 테마 코스": [
+    "Editor's pick · Themed course",
+    "エディターのおすすめ・テーマコース"
+  ],
+  "이 코스로 내 여행 만들기": [
+    "Create my trip from this course",
+    "このコースで旅行を作成"
+  ],
+  "맛집": ["Restaurants", "グルメ"],
+  "자연": ["Nature", "自然"],
+  "문화": ["Culture", "文化"],
+  "여유롭게": ["Relaxed", "ゆったり"],
+  "적당히": ["Moderate", "ほどほど"],
+  "알차게": ["Packed", "充実"],
+  "일정 제목": ["Plan title", "予定のタイトル"],
+  "장소명 또는 일정 제목": [
+    "Place name or plan title",
+    "場所名または予定のタイトル"
+  ],
+  "오늘의 장소 검색 한도를 모두 사용했어요. 장소 이름을 직접 입력해 일정을 저장해 주세요.": [
+    "You've used today's place search limit. Enter the place name yourself to save this plan.",
+    "本日の場所検索の上限に達しました。場所の名前を直接入力して予定を保存してください。"
+  ],
+  "장소를 찾지 못했어요. 다시 검색하거나 직접 입력해 주세요.": [
+    "We couldn't find that place. Search again or enter it yourself.",
+    "場所が見つかりませんでした。もう一度検索するか、直接入力してください。"
+  ],
+  "에디터 코스 팁": ["Editor's course tips", "エディターのコースのヒント"],
+  "여행자 꿀팁 후기": ["Traveler tips", "旅行者のお役立ち情報"],
+  "여행 메모": ["Trip notes", "旅行メモ"],
+  "+ 장소/일정 추가": ["+ Add place or plan", "+ 場所・予定を追加"],
+  "+ 관심 장소 스크랩": ["+ Save a place", "+ 気になる場所を保存"],
+  "+ 이동수단/메모": ["+ Transport or note", "+ 移動手段・メモ"],
+  "+ 여행 메모 복사": ["+ Copy trip notes", "+ 旅行メモをコピー"],
+  "항공사: {p0}": ["Airline: {p0}", "航空会社:{p0}"],
+  "항공편: {p0}": ["Flight: {p0}", "便名:{p0}"],
+  "출발: {p0}": ["Departs: {p0}", "出発:{p0}"],
+  "도착: {p0}": ["Arrives: {p0}", "到着:{p0}"],
+  "추가할 일정": ["Plan to add", "追加する予定"],
+  "사용자 등록 항공편": ["Flight you added", "登録した航空便"],
+  "TripPrint 여행 초대": [
+    "TripPrint trip invitation",
+    "TripPrint 旅行への招待"
+  ],
+  "{p0}에 초대합니다.": ["You're invited to {p0}.", "{p0}に招待します。"],
+  "보관": ["Archived", "保管"],
+  "내 여행 보기": ["View my trip", "自分の旅行を見る"],
+  "새로운 동행자": ["New companion", "新しい同行者"],
+  "'{p0}' 여행에 동행자로 참여했습니다!": [
+    "You joined “{p0}” as a companion!",
+    "「{p0}」の旅行に同行者として参加しました!"
+  ],
+  "가고 싶은 {p0} 명소, 카페, 맛집을 검색하거나\\n영수증 사진으로 빠르게 일정을 채워보세요!": [
+    "Search for sights, cafés and restaurants in {p0},\\nor fill your plan quickly with receipt photos.",
+    "行きたい{p0}の名所、カフェ、グルメを検索するか、\\nレシート写真ですばやく予定を埋めましょう。"
+  ],
+  "{p0} 결제로 변경": ["Change to {p0}", "{p0}払いに変更"],
+  "개인 지출로 변경": ["Change to personal expense", "個人の支出に変更"],
+  "공동 정산 (1/N)으로 변경": [
+    "Change to shared split (1/N)",
+    "割り勘(1/N)に変更"
+  ],
+  "{p0}박 {p1}일 여행": ["{p0}-night, {p1}-day trip", "{p0}泊{p1}日の旅行"],
+  "{p0}시간": ["{p0}h", "{p0}時間"],
+  "{p0}분": ["{p0} min", "{p0}分"],
+  "나고야 관광청 · 지역 음식": [
+    "Nagoya tourism board · Local food",
+    "名古屋観光局・地元グルメ"
+  ],
+  "나고야 관광청 · 단풍 명소와 시기": [
+    "Nagoya tourism board · Autumn leaves spots and timing",
+    "名古屋観光局・紅葉の名所と時期"
+  ],
+  "도쿄 관광청 · 계절별 여행": [
+    "Tokyo tourism board · Travel by season",
+    "東京観光局・季節ごとの旅行"
+  ],
+  "도쿄 관광청 · 지역 음식": [
+    "Tokyo tourism board · Local food",
+    "東京観光局・地元グルメ"
+  ],
+  "오사카 관광국 · 공원과 자연": [
+    "Osaka tourism bureau · Parks and nature",
+    "大阪観光局・公園と自然"
+  ],
+  "오사카 관광국 · 가을 여행": [
+    "Osaka tourism bureau · Autumn travel",
+    "大阪観光局・秋の旅行"
+  ],
+  "태국 관광청 · 송끄란 소개": [
+    "Tourism Authority of Thailand · About Songkran",
+    "タイ国政府観光庁・ソンクラーンの紹介"
+  ],
+  "상하이시 · 여행 안내": ["Shanghai city · Travel guide", "上海市・旅行案内"],
+  "타이베이시 · 베이터우 계절 안내": [
+    "Taipei city · Beitou by season",
+    "台北市・北投の季節案内"
+  ],
+  "싱가포르 관광청 · 대표 음식": [
+    "Singapore Tourism Board · Signature food",
+    "シンガポール政府観光局・代表的なグルメ"
+  ],
+  "싱가포르 관광청 · 자연공원": [
+    "Singapore Tourism Board · Nature parks",
+    "シンガポール政府観光局・自然公園"
+  ],
+  "국내 공항의 운항 정보예요. 해외 출발편·인천 국제선·먼 날짜의 항공편은 조회가 어려울 수 있어요. 비어 있는 시각과 터미널은 항공권에서 확인해 주세요.": [
+    "Flight data covers Korean airports. Flights departing abroad, Incheon international flights and far-off dates may not appear. Check your ticket for any missing times or terminals.",
+    "韓国国内の空港の運航情報です。海外発の便、仁川の国際線、先の日付の便は検索できない場合があります。空欄の時刻やターミナルは航空券でご確認ください。"
+  ],
+  "국내 공항의 운항 정보예요. 해외 출발편·인천 국제선·먼 날짜의 항공편은 조회가 어려울 수 있어요. 비어 있는 시각과 터미널은 항공권에서 확인해 주세요. 조회 건수가 많아 일부 결과만 확인했어요.": [
+    "Flight data covers Korean airports. Flights departing abroad, Incheon international flights and far-off dates may not appear. Check your ticket for any missing times or terminals. There were many results, so only some were checked.",
+    "韓国国内の空港の運航情報です。海外発の便、仁川の国際線、先の日付の便は検索できない場合があります。空欄の時刻やターミナルは航空券でご確認ください。 検索件数が多いため、一部の結果のみ確認しました。"
+  ],
+  "입력값을 확인해 주세요.": [
+    "Please check what you entered.",
+    "入力内容を確認してください。"
+  ],
+  "요청을 처리할 수 없습니다.": [
+    "We couldn't process your request.",
+    "リクエストを処理できませんでした。"
+  ],
+  "이 계정은 지금 이용할 수 없어요. 계정 상태를 확인해 주세요.": [
+    "This account can't be used right now. Please check its status.",
+    "このアカウントは現在ご利用いただけません。アカウントの状態を確認してください。"
+  ],
+  "이 계정의 탈퇴가 완료됐어요. 다시 가입해 주세요.": [
+    "This account has been deleted. Please sign up again.",
+    "このアカウントは退会済みです。もう一度登録してください。"
+  ],
+  "계정을 다시 확인해 주세요.": [
+    "Please check your account again.",
+    "アカウントをもう一度確認してください。"
+  ],
+  "프로필 이미지를 다시 선택해 주세요.": [
+    "Please choose your profile image again.",
+    "プロフィール画像をもう一度選択してください。"
+  ],
+  "삭제를 요청한 계정이에요. 새 계정으로 시작해 주세요.": [
+    "Deletion was requested for this account. Please start with a new account.",
+    "削除をリクエストしたアカウントです。新しいアカウントで始めてください。"
+  ],
+  "닉네임을 만들지 못했어요. 잠시 후 다시 시도해 주세요.": [
+    "We couldn't create a nickname. Please try again shortly.",
+    "ニックネームを作成できませんでした。しばらくしてからもう一度お試しください。"
+  ],
+  "연결한 Google 계정으로 로그인해 주세요.": [
+    "Please sign in with your linked Google account.",
+    "連携したGoogleアカウントでログインしてください。"
+  ],
+  "메뉴별 내역을 확인해 주세요.": [
+    "Please check the item details.",
+    "メニューごとの内訳を確認してください。"
+  ],
+  "상호를 읽지 못했어요. 사진을 다시 확인해 주세요.": [
+    "We couldn't read the business name. Please check the photo.",
+    "店名を読み取れませんでした。写真をもう一度確認してください。"
+  ],
+  "결제 날짜를 읽지 못했어요.": [
+    "We couldn't read the payment date.",
+    "決済日を読み取れませんでした。"
+  ],
+  "결제 합계를 확인해 주세요.": [
+    "Please check the payment total.",
+    "決済の合計金額を確認してください。"
+  ],
+  "주소가 보이지 않아 위치를 연결하지 않았어요.": [
+    "No address was visible, so we didn't link a location.",
+    "住所が確認できないため、場所を連携しませんでした。"
+  ],
+  "통화를 읽지 못했어요. 원본에서 결제 통화를 확인해 주세요.": [
+    "We couldn't read the currency. Check the original receipt.",
+    "通貨を読み取れませんでした。原本で決済通貨を確認してください。"
+  ],
+  "Commons 원본을 가로 960px로 축소했어요. 화면에 맞춰 일부가 잘릴 수 있어요.": [
+    "The Commons original was resized to 960 px wide. Parts may be cropped to fit the screen.",
+    "Commonsの原本を横幅960pxに縮小しました。画面に合わせて一部が切り取られる場合があります。"
+  ],
+  "Commons의 잘린 원본(cropped)을 가로 960px로 축소했어요. 화면에 맞춰 일부가 잘릴 수 있어요.": [
+    "The cropped Commons original was resized to 960 px wide. Parts may be cropped to fit the screen.",
+    "Commonsのトリミング済み原本を横幅960pxに縮小しました。画面に合わせて一部が切り取られる場合があります。"
+  ],
+  "나고야 관광청": ["Nagoya tourism board", "名古屋観光局"],
+  "도쿄 관광청": ["Tokyo tourism board", "東京観光局"],
+  "오사카 관광국": ["Osaka tourism bureau", "大阪観光局"],
+  "태국 관광청": ["Tourism Authority of Thailand", "タイ国政府観光庁"],
+  "상하이 문화관광국": [
+    "Shanghai culture and tourism bureau",
+    "上海市文化観光局"
+  ],
+  "상하이시": ["Shanghai city", "上海市"],
+  "타이베이 관광청": ["Taipei travel office", "台北市観光局"],
+  "타이베이시": ["Taipei city", "台北市"],
+  "베트남 관광청": ["Vietnam tourism board", "ベトナム観光局"],
+  "싱가포르 관광청": ["Singapore Tourism Board", "シンガポール政府観光局"],
+  "여행 이름은 1~60자로 입력해 주세요.": [
+    "Enter a trip name of 1 to 60 characters.",
+    "旅行名は1〜60文字で入力してください。"
+  ],
+  "여행의 소유자와 연결된 기록을 확인해 주세요.": [
+    "Please check the trip owner and linked records.",
+    "旅行の所有者と連携された記録を確認してください。"
+  ],
+  "{p0} 여행 실용 정보": ["{p0} travel essentials", "{p0}の旅行実用情報"],
+  "가고 싶은 곳을 찾아 첫 일정을 넣어 보세요.": [
+    "Find a place you want to visit and add your first plan.",
+    "行きたい場所を探して、最初の予定を追加しましょう。"
+  ],
+  "{p0}님,\n어디로 떠날까요?": [
+    "Where to next,\n{p0}?",
+    "{p0}さん、\nどこへ行きますか?"
+  ],
+  "어디로 떠날까요?": ["Where to next?", "どこへ行きますか?"],
+  "{p0} 여행 {p1}일차": ["{p0} trip · Day {p1}", "{p0}旅行 {p1}日目"],
+  "{p0} 여행,\n오늘 출발해요": [
+    "Your {p0} trip\nstarts today",
+    "{p0}旅行、\n今日出発です"
+  ],
+  "{p0} 여행까지\nD-{p1}": ["{p0} trip in\nD-{p1}", "{p0}旅行まで\nD-{p1}"],
+  "기간": ["Dates", "期間"],
+  "언제 떠나시나요? 기간 선택": [
+    "When are you going? Choose dates",
+    "いつ出発しますか?期間を選択"
+  ],
+  "여행 기록": ["Trip record", "旅行の記録"],
+  "경비 기록": ["Expenses", "費用の記録"],
+  "현지 안내": ["Local help", "現地案内"],
+  "여행지 둘러보기": ["Explore destinations", "旅行先を見る"],
+  "삭제할 내 여행 {count}개": [
+    "My trips to delete: {count}",
+    "削除する自分の旅行：{count}件"
+  ],
+  "함께한 여행의 소유권을 먼저 이전해 주세요.": [
+    "Transfer ownership of shared trips first.",
+    "共有旅行の所有権を先に譲渡してください。"
+  ]
 }

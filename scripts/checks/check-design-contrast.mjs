@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const tokens = JSON.parse(
   readFileSync(
-    path.join(root, 'docs/02. 디자인/00. 공통규격/design-tokens.json'),
+    path.join(root, 'docs/03. 개발/00. 구조설계/실행호환_디자인값.json'),
     'utf8',
   ),
 );

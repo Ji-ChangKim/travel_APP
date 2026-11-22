@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import Text from '@/components/ui/AppText';
 import DesignButton from '@/components/ui/DesignButton';
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import {
   removeCreationDraft,
@@ -79,6 +79,7 @@ export default function HomeDraftResume({
             <Text style={s.supporting}>
               {[draft.form.values.country, draft.form.values.city]
                 .filter(Boolean)
+                .map(placeName)
                 .join(' · ')}
             </Text>
           )}

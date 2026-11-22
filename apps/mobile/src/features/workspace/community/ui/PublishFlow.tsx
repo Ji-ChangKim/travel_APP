@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { type RefObject } from 'react';
 import PublishSummary from './PublishSummary';
@@ -67,7 +67,7 @@ export default function PublishFlow({
       style={[styles.modal, { backgroundColor: ledgerColors.canvas }]}
     >
       <ScreenHeader
-        title={preview ? snapshot.trip.title : t('공유할 내용 선택')}
+        title={preview ? tripTitle(snapshot.trip.title) : t('공유할 내용 선택')}
         inlineTitle={preview}
         backLabel={preview ? t('공유 항목 선택으로') : t('공유 화면 닫기')}
         disabled={locked}

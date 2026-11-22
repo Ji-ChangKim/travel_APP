@@ -1,0 +1,83 @@
+{
+  "trip": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "ownerId": "10000000-0000-4000-8000-000000000002",
+    "title": "서울, 취향을 걷다",
+    "country": "대한민국",
+    "city": "서울",
+    "startDate": "2026-06-21",
+    "endDate": "2026-06-22",
+    "timezone": "Asia/Seoul",
+    "defaultCurrency": "KRW",
+    "coverColor": "#086B50",
+    "status": "DRAFT",
+    "version": 1
+  },
+  "myRole": "owner",
+  "days": [
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "dayNumber": 1,
+      "tripDate": "2026-06-21"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "dayNumber": 2,
+      "tripDate": "2026-06-22"
+    }
+  ],
+  "itinerary": [
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "dayId": "10000000-0000-4000-8000-000000000003",
+      "title": "연남동 경의선숲길",
+      "type": "PLACE",
+      "timeSlot": null,
+      "sortOrder": 1,
+      "memo": null,
+      "address": "",
+      "location": null,
+      "durationMinutes": null
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "dayId": "10000000-0000-4000-8000-000000000003",
+      "title": "연남동 공방거리",
+      "type": "PLACE",
+      "timeSlot": null,
+      "sortOrder": 2,
+      "memo": null,
+      "address": "",
+      "location": null,
+      "durationMinutes": null
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "dayId": "10000000-0000-4000-8000-000000000003",
+      "title": "동진시장",
+      "type": "PLACE",
+      "timeSlot": null,
+      "sortOrder": 3,
+      "memo": null,
+      "address": "",
+      "location": null,
+      "durationMinutes": null
+    }
+  ],
+  "travelLegs": [],
+  "expenses": [],
+  "checklists": [],
+  "members": [
+    {
+      "memberId": "10000000-0000-4000-8000-000000000008",
+      "userId": "10000000-0000-4000-8000-000000000002",
+      "nickname": "검수용 소유자",
+      "role": "owner",
+      "isMe": true
+    }
+  ],
+  "media": [],
+  "receipts": [],
+  "invites": [],
+  "postId": null
+}

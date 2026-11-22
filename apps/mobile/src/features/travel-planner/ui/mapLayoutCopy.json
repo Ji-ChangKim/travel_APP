@@ -1,0 +1,20 @@
+{
+  "ko": {
+    "places": "방문 장소 {n}곳",
+    "missing": "위치가 없는 {n}곳은 일정 목록에서 확인해 주세요.",
+    "webMap": "이 화면에서는 지도를 표시할 수 없어요. 일정 목록에서 장소를 확인하거나 장소 상세에서 Google Maps를 열어 주세요.",
+    "unavailable": "지도를 불러올 수 없어요. 다시 시도하거나 일정 목록에서 장소를 확인해 주세요."
+  },
+  "ja": {
+    "places": "訪問先 {n}か所",
+    "missing": "位置情報のない{n}か所は日程一覧で確認してください。",
+    "webMap": "この画面では地図を表示できません。日程一覧で場所を確認するか、場所の詳細からGoogle Mapsを開いてください。",
+    "unavailable": "地図を読み込めません。再試行するか、日程一覧で場所を確認してください。"
+  },
+  "en": {
+    "places": "{n} places to visit",
+    "missing": "Check the itinerary list for {n} places without a location.",
+    "webMap": "A map cannot be displayed on this screen. Check the itinerary list or open Google Maps from place details.",
+    "unavailable": "Could not load the map. Try again or check the places in your itinerary list."
+  }
+}

@@ -20,7 +20,7 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 14,
+    gap: 16,
   },
   headline: {
     fontSize: 23,
@@ -43,7 +43,7 @@ export const homeStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 16,
     gap: 12,
   },
   startText: {
@@ -55,7 +55,7 @@ export const homeStyles = StyleSheet.create({
   },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.78 },
-  section: { gap: 10 },
+  section: { gap: 12 },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -75,17 +75,17 @@ export const homeStyles = StyleSheet.create({
   },
   destinations: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 8,
   },
   destination: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     minHeight: 44,
     paddingHorizontal: 4,
-    paddingVertical: 10,
+    paddingVertical: 12,
     backgroundColor: colors.surface,
     borderRadius: 22,
   },
@@ -93,7 +93,7 @@ export const homeStyles = StyleSheet.create({
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -131,7 +131,7 @@ export const homeStyles = StyleSheet.create({
   ticketFooter: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    marginTop: 6,
+    marginTop: 8,
     paddingTop: 16,
     flexDirection: 'row',
     alignItems: 'center',

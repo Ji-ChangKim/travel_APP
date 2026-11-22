@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -61,7 +61,8 @@ export default function CommunityPlanView({
         </Text>
       )}
       <Text style={s.meta}>
-        {post.snapshot.country} · {post.snapshot.city} · {duration}
+        {placeName(post.snapshot.country)} · {placeName(post.snapshot.city)} ·{' '}
+        {duration}
         {t('일 여행')}
         {days.length !== duration
           ? t(' 중 {p0}일 공개', { p0: days.length })
@@ -183,7 +184,7 @@ function PlanPlace({
       {!large && (
         <View
           accessible={false}
-          style={{ width: 12, alignItems: 'center', paddingTop: 18 }}
+          style={{ width: 12, alignItems: 'center', paddingTop: 20 }}
         >
           <View
             style={{

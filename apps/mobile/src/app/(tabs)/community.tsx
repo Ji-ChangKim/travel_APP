@@ -1,1 +1,1 @@
-export { default } from '@/features/workspace/community/ui/CommunityScreen';
+export { default } from '@/features/travel-planner/ui/LegacyRouteRedirect';

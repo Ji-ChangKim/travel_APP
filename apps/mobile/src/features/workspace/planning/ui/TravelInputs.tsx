@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { getLocale, useLocale } from '@/features/localization/localeState';
 import Modal from '@/components/ui/AppModal';
 import Text from '@/components/ui/AppText';
@@ -74,7 +74,7 @@ export function DateField({
             onChange(event.target.value);
           }}
           style={{
-            padding: 14,
+            padding: 16,
             fontSize: 16 * fontScale,
             lineHeight: `${26 * fontScale}px`,
             fontFamily: appFontFamily('TripPrintRegular', 'web', language),
@@ -221,7 +221,7 @@ function DestinationContent({
               <Text style={styles.label}>{t('나라')}</Text>
               <FormAnchor name="나라">
                 <Action
-                  label={values.country || t('나라 선택')}
+                  label={placeName(values.country) || t('나라 선택')}
                   onPress={() => {
                     /* 나라 선택창을 연다. */ return setPicker('country');
                   }}
@@ -232,7 +232,7 @@ function DestinationContent({
               <Text style={styles.label}>{t('도시')}</Text>
               <FormAnchor name="도시">
                 <Action
-                  label={values.city || t('도시 선택')}
+                  label={placeName(values.city) || t('도시 선택')}
                   disabled={!values.country?.trim()}
                   onPress={() => {
                     /* 선택 국가의 도시 선택창을 연다. */ return setPicker(
@@ -290,13 +290,13 @@ const directStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     minHeight: 56,
     gap: 12,
   },
   bannerTextCol: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   bannerCaption: {
     color: colors.muted,

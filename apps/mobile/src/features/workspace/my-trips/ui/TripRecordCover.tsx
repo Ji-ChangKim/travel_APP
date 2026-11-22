@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { workspaceQueryOptions } from '../../shared/manager/tripQueries';
 import Text from '@/components/ui/AppText';
@@ -67,7 +67,7 @@ function CoverContent({
         <View style={s.dashes} />
         <Ionicons name="airplane-outline" size={28} color={colors.text} />
       </View>
-      <Text style={s.city}>{city || t('나의 여행')}</Text>
+      <Text style={s.city}>{placeName(city) || t('나의 여행')}</Text>
       <Text style={s.caption}>{t('한 장씩 쌓이는 여행의 기억')}</Text>
     </View>
   );

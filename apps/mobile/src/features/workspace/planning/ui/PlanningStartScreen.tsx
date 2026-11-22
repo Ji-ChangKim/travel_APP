@@ -10,7 +10,7 @@ import HaruState from '@/components/feedback/HaruState';
 import { colors } from '@/constants/theme';
 import { onGnbScroll } from '@/components/navigation/navigationScroll';
 import { useLocale } from '@/features/localization/localeState';
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useTripStore } from '@/stores/useTripStore';
 import { useAuthReady } from '@/features/auth/manager/AuthBridge';
 import { tripListQueryOptions } from '../../shared/manager/tripQueries';
@@ -19,18 +19,22 @@ import { readCreationDrafts } from '../manager/creationDraftStorage';
 import {
   homeDaysLeft,
   homeTravelGroups,
+  type HomeTravel,
 } from '../../home/model/homeTravelModel';
+import { homeStageStyles as s_stage } from '../../home/styles/homeStageStyles';
 import { homeTravelStyles as s } from '../../home/styles/homeTravelStyles';
 import HaruDailyTip from '../../home/ui/HaruDailyTip';
 import HomeActionSheets from '../../home/ui/HomeActionSheets';
 import {
-  HomeCoreToolsGrid,
-  HomeEmptySection,
-  HomeGreetingSection,
+  HomeCityGrid,
+  HomeQuickMenu,
+  HomeStartCard,
   HomeVerifiedCoursesSection,
 } from '../../home/ui/HomeConciergeSections';
-import HomeJourneyStart from '../../home/ui/HomeJourneyStart';
-import HomeTravelCard from '../../home/ui/HomeTravelCard';
+import HomeStage from '../../home/ui/HomeStage';
+import HomeTravelCard, {
+  matchDiscoveryDestination,
+} from '../../home/ui/HomeTravelCard';
 
 // 계정 변경 시 이전 사용자의 펼침·조회 상태를 새 화면으로 교체한다.
 export default function PlanningStartScreen() {
@@ -117,7 +121,10 @@ function TravelHome({
     !groups.scheduled.length;
   const showEmptyPlanner =
     !loading && empty && !trips.isError && !drafts.isError;
-  const leadTrip = groups.active[0] || groups.upcoming || groups.undated[0];
+  const leadTrip = groups.active[0] || groups.upcoming;
+  const leadCity = leadTrip
+    ? matchDiscoveryDestination(leadTrip.city, leadTrip.title)
+    : undefined;
 
   // 새 여행 생성 페이지로 이동한다.
   function create() {
@@ -137,11 +144,6 @@ function TravelHome({
       pathname: '/new-trip',
       params: { destination: destinationKey },
     });
-  }
-
-  // 선택한 도시의 커뮤니티 다녀온 기록 목록으로 이동한다.
-  function openCommunityCity(city: string) {
-    router.push({ pathname: '/footprints', params: { q: city } });
   }
 
   return (
@@ -174,21 +176,59 @@ function TravelHome({
           />
         }
       >
-        <HomeGreetingSection
-          nickname={nickname}
-          leadTrip={leadTrip}
-          activeCount={groups.active.length}
-          hasCompleted={Boolean(trips.data?.length)}
+        <HomeStage
+          photoKey={leadCity?.key || 'danang'}
+          headline={stageHeadline(leadTrip, groups.active.length > 0, nickname)}
+          caption={leadTrip?.startDate ? stageDates(leadTrip) : undefined}
+          onOpenGuide={
+            leadCity
+              ? () => router.push(`/destinations/${leadCity.key}`)
+              : undefined
+          }
+        >
+          {loading ? (
+            <View style={s_stage.loading}>
+              <HaruState
+                kind="loading"
+                title={t('내 여행 불러오는 중…')}
+                compact
+              />
+            </View>
+          ) : groups.active[0] ? (
+            <HomeTravelCard
+              item={groups.active[0]}
+              userId={userId}
+              inTrip
+              hero
+            />
+          ) : groups.upcoming ? (
+            <View testID="home-upcoming">
+              <HomeTravelCard item={groups.upcoming} userId={userId} hero />
+            </View>
+          ) : (
+            <HomeStartCard
+              ready={ready}
+              empty={showEmptyPlanner}
+              onCreate={create}
+            />
+          )}
+        </HomeStage>
+
+        <HomeQuickMenu
+          ready={ready}
+          hasTrip={Boolean(leadTrip)}
+          onCreate={create}
+          onCreateRecord={createRecord}
+          onOpenReceipts={() => setReceiptSelection(true)}
+          onOpenChecklist={() => setChecklistSelection(true)}
+          onOpenSafetyGuide={() => setSafetySheetOpen(true)}
         />
 
         <HomeConciergeMainBody
           userId={userId}
-          ready={ready}
           loading={loading}
           tripsError={trips.isError}
           draftsError={drafts.isError}
-          hasCompleted={Boolean(trips.data?.length)}
-          showEmptyPlanner={showEmptyPlanner}
           groups={groups}
           onRefetchTrips={() => {
             // 여행 목록 조회 실패 시 재시도한다.
@@ -197,16 +237,6 @@ function TravelHome({
           onRefetchDrafts={() => {
             // 초안 목록 조회 실패 시 재시도한다.
             void drafts.refetch();
-          }}
-          onCreate={create}
-          onCreateRecord={createRecord}
-          onBrowseCourses={() => {
-            // 인기 여행 코스 둘러보기 클릭 시 발자국 화면으로 이동한다.
-            router.push('/footprints');
-          }}
-          onOpenGuide={(key) => {
-            // 공식 도시 가이드 상세 화면으로 이동한다.
-            router.push(`/destinations/${key}`);
           }}
         />
 
@@ -248,41 +278,13 @@ function TravelHome({
           </View>
         )}
 
-        {!showEmptyPlanner && (
-          <HomeJourneyStart
-            ready={ready}
-            onCreate={create}
-            onReceipts={() => {
-              // 영수증 기록 대상 여행 선택 시트를 연다.
-              setReceiptSelection(true);
-            }}
-            subtitle={t('추천: 도쿄 3박 4일 일정 만들기')}
-          />
-        )}
+        <HomeCityGrid
+          onOpenGuide={(key) => router.push(`/destinations/${key}`)}
+        />
 
         <HomeVerifiedCoursesSection
           onStartCourse={createWithDestination}
-          onOpenGuide={(key) => {
-            // 선택한 코스의 공식 도시 가이드를 연다.
-            router.push(`/destinations/${key}`);
-          }}
-          onOpenCommunityCity={openCommunityCity}
-        />
-
-        <HomeCoreToolsGrid
-          ready={ready}
-          onOpenReceipts={() => {
-            // 가계부/영수증 기록 시트를 연다.
-            setReceiptSelection(true);
-          }}
-          onOpenChecklist={() => {
-            // 필수 준비물 체크리스트 시트를 연다.
-            setChecklistSelection(true);
-          }}
-          onOpenSafetyGuide={() => {
-            // 현지 비상/교통 공식 안내 시트를 연다.
-            setSafetySheetOpen(true);
-          }}
+          onOpenGuide={(key) => router.push(`/destinations/${key}`)}
         />
 
         <View style={s.section}>
@@ -294,7 +296,7 @@ function TravelHome({
               router.push('/plans');
             }}
           />
-          {Boolean(userId) && (
+          {groups.undated.length > 0 && (
             <DesignButton
               label={t('작성 중인 계획 관리')}
               variant="quiet"
@@ -331,44 +333,49 @@ function TravelHome({
   );
 }
 
-// 퍼스트 폴드 컨시어지 영역(로딩·오류·여행 중·다가오는 여행·빈 상태 플래너)을 상태에 맞춰 분기한다.
+// 사진 위 제목은 여행 상태에 맞는 한 문장만 보여 준다.
+function stageHeadline(
+  trip: HomeTravel | undefined,
+  active: boolean,
+  nickname: string,
+): string {
+  if (!trip)
+    return nickname.trim()
+      ? t('{p0}님,\n어디로 떠날까요?', { p0: nickname.trim() })
+      : t('어디로 떠날까요?');
+  const city = placeName(trip.city || trip.country) || t('여행');
+  const days = homeDaysLeft(trip);
+  if (active)
+    return t('{p0} 여행 {p1}일차', { p0: city, p1: Math.abs(days) + 1 });
+  return days === 0
+    ? t('{p0} 여행,\n오늘 출발해요', { p0: city })
+    : t('{p0} 여행까지\nD-{p1}', { p0: city, p1: days });
+}
+
+// 여행 날짜를 사진 위 보조 문구로 표시한다.
+function stageDates(trip: HomeTravel): string {
+  return [trip.startDate, trip.endDate].filter(Boolean).join(' ~ ');
+}
+
+// 사진 아래에 이어지는 오류 안내와 추가 여행을 상태에 맞게 표시한다.
 function HomeConciergeMainBody({
   userId,
-  ready,
   loading,
   tripsError,
   draftsError,
-  hasCompleted,
-  showEmptyPlanner,
   groups,
   onRefetchTrips,
   onRefetchDrafts,
-  onCreate,
-  onCreateRecord,
-  onBrowseCourses,
-  onOpenGuide,
 }: {
   userId: string;
-  ready: boolean;
   loading: boolean;
   tripsError: boolean;
   draftsError: boolean;
-  hasCompleted: boolean;
-  showEmptyPlanner: boolean;
   groups: ReturnType<typeof homeTravelGroups>;
   onRefetchTrips: () => void;
   onRefetchDrafts: () => void;
-  onCreate: () => void;
-  onCreateRecord: () => void;
-  onBrowseCourses: () => void;
-  onOpenGuide: (key: string) => void;
 }) {
-  // 로딩 중에는 스켈레톤 상태를, 완료 후에는 활성 여행 또는 빈 상태 플래너를 렌더링한다.
-  if (loading) {
-    return (
-      <HaruState kind="loading" title={t('내 여행 불러오는 중…')} compact />
-    );
-  }
+  if (loading) return null;
   return (
     <>
       {tripsError && (
@@ -393,37 +400,22 @@ function HomeConciergeMainBody({
           />
         </View>
       )}
-      {groups.active.length > 0 && (
+      {groups.active.length > 1 && (
         <View style={s.section}>
           <Text accessibilityRole="header" style={s.title}>
             {t('여행 중')}
           </Text>
-          {groups.active.map((item) => {
-            // 현재 진행 중인 각 여행을 실시간 컨시어지 카드로 표시한다.
-            return (
-              <HomeTravelCard
-                key={item.id}
-                item={item}
-                userId={userId}
-                inTrip
-              />
-            );
-          })}
+          {groups.active.slice(1).map((item) => (
+            <HomeTravelCard key={item.id} item={item} userId={userId} inTrip />
+          ))}
         </View>
       )}
-      {groups.upcoming && (
+      {groups.active.length > 0 && groups.upcoming && (
         <View testID="home-upcoming" style={s.section}>
-          <View style={s.heading}>
-            <Text accessibilityRole="header" style={s.title}>
-              {t('다가오는 여행')}
-            </Text>
-            <Text style={s.badge}>
-              {homeDaysLeft(groups.upcoming) === 0
-                ? 'D-Day'
-                : `D-${homeDaysLeft(groups.upcoming)}`}
-            </Text>
-          </View>
-          <HomeTravelCard item={groups.upcoming} userId={userId} hero />
+          <Text accessibilityRole="header" style={s.title}>
+            {t('다가오는 여행')}
+          </Text>
+          <HomeTravelCard item={groups.upcoming} userId={userId} />
         </View>
       )}
       {!groups.active.length &&
@@ -444,16 +436,6 @@ function HomeConciergeMainBody({
             ))}
           </View>
         )}
-      {showEmptyPlanner && (
-        <HomeEmptySection
-          ready={ready}
-          hasCompleted={hasCompleted}
-          onCreate={onCreate}
-          onCreateRecord={onCreateRecord}
-          onBrowseCourses={onBrowseCourses}
-          onOpenGuide={onOpenGuide}
-        />
-      )}
     </>
   );
 }

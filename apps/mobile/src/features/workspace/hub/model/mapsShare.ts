@@ -29,12 +29,11 @@ export function incomingMapsText(): string {
         .slice(0, 4096);
 }
 
-// 로그인 복귀 동안 검증한 지도 링크를 임시 보관한다.
+// 로그인 복귀 동안 검증한 지도 공유문을 임시 보관한다.
 export function savePendingMapsShare(text: string): Promise<void> {
-  // 원문 설명 대신 검증한 한 개의 지도 URL만 보관한다.
-  return storeShare(
-    JSON.stringify({ text: sharedMapsUrl(text), savedAt: Date.now() }),
-  );
+  // 링크를 먼저 검증하고, 공유문의 장소 이름·주소도 일정 후보로 함께 보관한다.
+  sharedMapsUrl(text);
+  return storeShare(JSON.stringify({ text, savedAt: Date.now() }));
 }
 
 // 플랫폼별 임시 저장소에 공유 후보 하나를 기록한다.
@@ -80,8 +79,10 @@ function activeShare(value: string): string {
 // 만료하지 않은 공유 후보 하나만 반환한다.
 function validatePending(value: z.infer<typeof pendingSchema>): string {
   // 미래 시각과 만료한 후보는 로그인 화면의 목적지로 사용하지 않는다.
-  return Date.now() >= value.savedAt && Date.now() - value.savedAt < 3600000
-    ? sharedMapsUrl(value.text)
+  return Date.now() >= value.savedAt &&
+    Date.now() - value.savedAt < 3600000 &&
+    sharedMapsUrl(value.text)
+    ? value.text
     : '';
 }
 

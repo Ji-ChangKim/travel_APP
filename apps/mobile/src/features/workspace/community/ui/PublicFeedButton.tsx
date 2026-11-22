@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import CompactPressable from '@/components/ui/CompactPressable';
 import {
   publicFeedStyles as s,
   publicFeedColors as c,
@@ -13,6 +14,7 @@ export default function PublicFeedButton({
   style,
   selected,
   expanded,
+  compact = false,
   disabled = false,
 }: {
   label: string;
@@ -21,12 +23,14 @@ export default function PublicFeedButton({
   style?: StyleProp<ViewStyle>;
   selected?: boolean;
   expanded?: boolean;
+  compact?: boolean;
   disabled?: boolean;
 }) {
   // 초점만 로컬에 보관하고 실제 선택은 상위 상태를 따른다.
   const [focused, setFocused] = useState(false);
+  const Button = compact ? CompactPressable : Pressable;
   return (
-    <Pressable
+    <Button
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected, expanded, disabled }}
@@ -49,6 +53,6 @@ export default function PublicFeedButton({
       ]}
     >
       {children}
-    </Pressable>
+    </Button>
   );
 }

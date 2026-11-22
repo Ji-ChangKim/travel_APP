@@ -41,6 +41,9 @@ export interface FlightDetails {
 
 // 서버 여행 생성의 입력 필드를 정의한다.
 export interface PersistedTripInput {
+  // 날짜 미정은 빈 날짜와 명시적 일수를 함께 저장하며 임의 달력 날짜를 만들지 않는다.
+  dateMode?: 'fixed' | 'undated';
+  dayCount?: number;
   destinations?: import('./planning').TripDestination[];
   title?: string;
   country: string;

@@ -142,7 +142,7 @@ export function TripExpenseHeading({
   return (
     <View style={{ gap: 8 }}>
       <View style={s.heading}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <View style={s.badge}>
             <Text style={s.badgeText}>
               {item.isActual ? t('실제 지출') : t('예상 비용')}

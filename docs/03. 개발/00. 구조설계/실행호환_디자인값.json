@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 3,
+  "revision": "3.1.0",
+  "date": "2026-11-06",
+  "status": "app-integrated",
+  "unit": "logical-pixel",
+  "color": {
+    "brand": {
+      "coral": "#FF6B57",
+      "navy": "#203247",
+      "sky": "#8FD3E8",
+      "sun": "#FFC857",
+      "coralPressed": "#A43E31",
+      "coralSoft": "#FFF0EB",
+      "coralContainer": "#FFF0EB",
+      "navyPressed": "#162536"
+    },
+    "text": {
+      "primary": "#203247",
+      "secondary": "#596574",
+      "link": "#A43E31",
+      "inverse": "#FFFFFF"
+    },
+    "surface": {
+      "canvas": "#F8F9FF",
+      "card": "#FFFFFF",
+      "low": "#F1F4FA",
+      "raised": "#E8EDF5"
+    },
+    "border": {
+      "subtle": "#E2E8F0",
+      "strong": "#8A7B70",
+      "focus": "#203247"
+    },
+    "status": {
+      "success": "#28614E",
+      "successSurface": "#EBF4EF",
+      "warning": "#765214",
+      "warningText": "#765214",
+      "warningSurface": "#FFF4D9",
+      "error": "#9E3438",
+      "errorSurface": "#FCEEEF",
+      "info": "#203247",
+      "infoText": "#203247",
+      "infoSurface": "#EAF5F8"
+    },
+    "action": {
+      "primary": "#FF6B57",
+      "pressed": "#A43E31",
+      "foreground": "#203247",
+      "pressedForeground": "#FFFFFF",
+      "link": "#A43E31",
+      "disabledSurface": "#EEE8E2",
+      "disabledText": "#596574"
+    },
+    "selection": {
+      "surface": "#FFF0EB",
+      "text": "#203247",
+      "border": "#203247"
+    }
+  },
+  "font": {
+    "korean": "LINE Seed KR",
+    "latin": "LINE Seed Sans",
+    "fallback": "system-ui",
+    "koreanWebAsset": "apps/mobile/assets/fonts/line-seed/line-seed-ko-regular.ttf",
+    "nativeAssetsStatus": "integrated",
+    "latinAssetStatus": "integrated",
+    "numericVariant": "tabular-nums",
+    "brand": "Poppins",
+    "semiboldAsset": "apps/mobile/assets/fonts/line-seed/line-seed-ko-bold.ttf",
+    "brandAsset": "apps/mobile/assets/brand/tripprint-v1/fonts/Poppins-Bold.ttf",
+    "japanese": "LINE Seed JP",
+    "semiboldMapping": "Bold (700): LINE Seed는 Semibold 파일을 제공하지 않음",
+    "japaneseAsset": "apps/mobile/assets/fonts/line-seed/line-seed-ja-regular.ttf",
+    "latinAsset": "apps/mobile/assets/fonts/line-seed/line-seed-en-regular.ttf"
+  },
+  "typography": {
+    "displayMobile": {
+      "size": 32,
+      "lineHeight": 42,
+      "weight": 800
+    },
+    "displayDesktop": {
+      "size": 40,
+      "lineHeight": 52,
+      "weight": 800
+    },
+    "headlineLarge": {
+      "size": 26,
+      "lineHeight": 36,
+      "weight": 700
+    },
+    "headlineMedium": {
+      "size": 22,
+      "lineHeight": 30,
+      "weight": 700
+    },
+    "headlineSmall": {
+      "size": 18,
+      "lineHeight": 26,
+      "weight": 600
+    },
+    "bodyLarge": {
+      "size": 16,
+      "lineHeight": 26,
+      "weight": 400
+    },
+    "bodyMedium": {
+      "size": 16,
+      "lineHeight": 26,
+      "weight": 400
+    },
+    "bodySmall": {
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 400
+    },
+    "labelLarge": {
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 600
+    },
+    "labelMedium": {
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 600
+    },
+    "caption": {
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 400
+    },
+    "micro": {
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 600
+    },
+    "meta": {
+      "size": 13,
+      "lineHeight": 18,
+      "weight": 400
+    },
+    "navigation": {
+      "size": 13,
+      "lineHeight": 20,
+      "weight": 600
+    }
+  },
+  "spacing": [4, 8, 12, 16, 20, 24, 32, 40, 48],
+  "radius": {
+    "badge": 4,
+    "input": 12,
+    "smallCard": 12,
+    "card": 16,
+    "modal": 24,
+    "pill": 9999,
+    "button": 12,
+    "cover": 20
+  },
+  "layout": {
+    "screenPaddingMobile": 20,
+    "screenPaddingDesktop": 40,
+    "cardPadding": 16,
+    "inlineGap": 8,
+    "groupGap": 12,
+    "sectionGap": 24,
+    "minimumTouchTarget": 48,
+    "referenceMobileWidth": 390,
+    "reviewMobileWidths": [360, 390, 430],
+    "mobileMaxWidth": 640,
+    "wideGutter": 24,
+    "wideMaxWidth": 1200,
+    "wideBreakpoint": 1024,
+    "sidebarWidth": 256
+  },
+  "control": {
+    "primary": {
+      "height": 52,
+      "paddingHorizontal": 24,
+      "radius": 12,
+      "background": "#FF6B57",
+      "foreground": "#203247"
+    },
+    "primaryHighContrast": {
+      "background": "#A43E31",
+      "foreground": "#FFFFFF"
+    },
+    "medium": {
+      "height": 48,
+      "paddingHorizontal": 24
+    },
+    "small": {
+      "visualHeight": 36,
+      "touchHeight": 48,
+      "paddingHorizontal": 16
+    },
+    "input": {
+      "minimumHeight": 48,
+      "radius": 12
+    },
+    "fab": {
+      "size": 56,
+      "iconSize": 24
+    },
+    "daySelected": {
+      "background": "#203247",
+      "foreground": "#FFFFFF"
+    },
+    "disabled": {
+      "background": "#EEE8E2",
+      "foreground": "#596574"
+    }
+  },
+  "icon": {
+    "viewBox": [0, 0, 24, 24],
+    "baseSize": 24,
+    "sizes": [16, 20, 24, 32, 48],
+    "strokeWidth": 2,
+    "sourceStrokeExceptions": [2.5],
+    "linecap": "round",
+    "linejoin": "round",
+    "color": "currentColor",
+    "defaultColor": "#203247",
+    "accentColor": "#FF6B57",
+    "variants": ["outline", "filled", "duotone"],
+    "manifest": "apps/mobile/assets/icons/tripprint/icon-manifest.json"
+  },
+  "shadow": {
+    "card": "0 2px 10px rgba(32,50,71,0.06)",
+    "soft": "0 4px 16px rgba(48,54,64,0.05)",
+    "floating": "0 4px 12px rgba(48,54,64,0.08)",
+    "nativeConversionStatus": "pending-integration"
+  },
+  "contrastChecks": [
+    {
+      "role": "text.primary",
+      "foreground": "#203247",
+      "background": "#F8F9FF",
+      "ratio": 12.42,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "text.secondary.white",
+      "foreground": "#596574",
+      "background": "#FFFFFF",
+      "ratio": 5.93,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "text.secondary.canvas",
+      "foreground": "#596574",
+      "background": "#F8F9FF",
+      "ratio": 5.65,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "text.link",
+      "foreground": "#A43E31",
+      "background": "#F8F9FF",
+      "ratio": 6.03,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "button.primary",
+      "foreground": "#203247",
+      "background": "#FF6B57",
+      "ratio": 4.66,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "button.pressed",
+      "foreground": "#FFFFFF",
+      "background": "#A43E31",
+      "ratio": 6.34,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "button.disabled",
+      "foreground": "#596574",
+      "background": "#EEE8E2",
+      "ratio": 4.88,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "selection",
+      "foreground": "#203247",
+      "background": "#FFF0EB",
+      "ratio": 11.76,
+      "minimumForSmallText": 4.5,
+      "passes": true,
+      "allowedForSmallText": true
+    },
+    {
+      "role": "control.border.white",
+      "foreground": "#8A7B70",
+      "background": "#FFFFFF",
+      "ratio": 4.08,
+      "minimumForSmallText": 3,
+      "passes": true,
+      "allowedForSmallText": false
+    },
+    {
+      "role": "control.border.canvas",
+      "foreground": "#8A7B70",
+      "background": "#F8F9FF",
+      "ratio": 3.88,
+      "minimumForSmallText": 3,
+      "passes": true,
+      "allowedForSmallText": false
+    }
+  ],
+  "decisions": [
+    {
+      "id": "haru-v3",
+      "basis": "승인한 하루 UI Kit v3를 홈·공동 일정·발자국과 공통 텍스트·버튼·하단 메뉴에 적용한다."
+    },
+    {
+      "id": "small-text-v3",
+      "basis": "본문 16/26, 보조 글자 14/22, 날짜·장소 같은 메타 정보 13/18, 하단 메뉴 13/20. 밝은 코랄은 작은 글자색으로 사용하지 않는다."
+    },
+    {
+      "id": "action-v3",
+      "basis": "주 행동은 코랄/네이비, 눌림은 딥 코랄/흰색. 기존 화면의 primary 별칭은 네이비로 보존하고 actionPrimary로 새 주 행동을 지정한다."
+    }
+  ],
+  "interactionHierarchy": {
+    "maxPrimaryActionsPerScreen": 1,
+    "maxCardDepth": 1,
+    "tripVisibleNavigationItems": 3,
+    "auxiliaryActions": "header-more-menu",
+    "itineraryAction": "일정 추가",
+    "itineraryActionPlacement": "bottom-single",
+    "listCreationAction": "header-icon",
+    "listPrimaryAction": "first-visible-trip",
+    "emptyScheduleActions": ["course-preview", "place-search"]
+  },
+  "navigation": {
+    "headerMinHeight": 56,
+    "headerTouchTarget": 48,
+    "headerMaxWidth": 640,
+    "headerIconSize": 24,
+    "screenTitleStyle": "headlineLarge",
+    "headerPaddingVertical": 6,
+    "headerActionGap": 8,
+    "brandTitleSize": 24,
+    "brandTitleLineHeight": 34,
+    "brandFeed": {
+      "background": "#F8F9FF",
+      "border": "rgba(198, 198, 205, 0.3)"
+    },
+    "gnb": {
+      "background": "#FFFFFF",
+      "border": "#E2E8F0",
+      "foreground": "#596574",
+      "selectedForeground": "#A43E31",
+      "selectedBackground": "#FFF0EB",
+      "pressedBackground": "#F1F4FA",
+      "actionBackground": "#A43E31",
+      "actionPressedBackground": "#A43E31",
+      "actionForeground": "#FFFFFF",
+      "actionLabel": "#203247",
+      "minimumHeight": 64,
+      "chipWidth": 48,
+      "chipHeight": 28,
+      "chipRadius": 14,
+      "iconSize": 22,
+      "actionSize": 56,
+      "actionIconSize": 28,
+      "actionOffset": -14
+    }
+  },
+  "startup": {
+    "bi": {
+      "backgroundTop": "#FFFFFF",
+      "backgroundBottom": "#FFFFFF"
+    }
+  },
+  "format": {
+    "dateRangeSeparator": " – "
+  },
+  "accessibility": {
+    "standard": "WCAG 2.2",
+    "level": "AA",
+    "textContrastMinimum": 4.5,
+    "nonTextContrastMinimum": 3,
+    "placeholderContrastMinimum": 4.5,
+    "disabledTextContrastMinimum": 4.5,
+    "focusOutlineWidth": 2,
+    "minimumTouchTarget": 48,
+    "textResizePercent": 200,
+    "reflowCssWidth": 320,
+    "projectRule": "큰 글자·비활성 글자도 4.5:1로 제작한다. 로고·장식은 정보 전달용 글자로 사용하지 않는다."
+  }
+}

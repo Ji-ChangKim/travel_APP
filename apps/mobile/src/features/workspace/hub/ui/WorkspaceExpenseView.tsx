@@ -1,3 +1,4 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -292,7 +293,7 @@ function WorkspaceExpensesContent({
             {formatLocalCurrency(displayedTotal, primaryCurrency)}
           </Text>
           <View style={es.methodSplitBadgeRow}>
-            <Pressable
+            <CompactPressable
               accessibilityRole="button"
               onPress={() =>
                 setPaymentFilter((prev) => (prev === 'CARD' ? 'ALL' : 'CARD'))
@@ -306,8 +307,8 @@ function WorkspaceExpensesContent({
               <Text style={es.cardBadgeText}>
                 {`💳 ${t('카드')} ${formatLocalCurrency(cardTotal, primaryCurrency)}`}
               </Text>
-            </Pressable>
-            <Pressable
+            </CompactPressable>
+            <CompactPressable
               accessibilityRole="button"
               onPress={() =>
                 setPaymentFilter((prev) => (prev === 'CASH' ? 'ALL' : 'CASH'))
@@ -321,7 +322,7 @@ function WorkspaceExpensesContent({
               <Text style={es.cashBadgeText}>
                 {`💵 ${t('현금')} ${formatLocalCurrency(cashTotal, primaryCurrency)}`}
               </Text>
-            </Pressable>
+            </CompactPressable>
           </View>
         </View>
 
@@ -391,29 +392,8 @@ function WorkspaceExpensesContent({
         </View>
       </View>
 
-      {/* 3. 퀵 액션 2열 버튼 ([영수증 스캔] | [카테고리 통계]) */}
+      {/* 3. 카테고리 통계 열기. 영수증 등록은 상단 버튼 하나로 모은다. */}
       <View style={es.quickActionRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('영수증 스캔')}
-          disabled={!writable || busy || scanning || hasPending}
-          onPress={() => {
-            if (setShowReceiptCapture) {
-              setShowReceiptCapture(true);
-            } else {
-              openDraft?.('expense');
-            }
-          }}
-          style={({ pressed }) => [es.quickActionBtn, pressed && s.pressed]}
-        >
-          <Ionicons
-            name="receipt-outline"
-            size={16}
-            color={colors.primary}
-            aria-hidden
-          />
-          <Text style={es.quickActionText}>{t('영수증 스캔')}</Text>
-        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('카테고리 통계')}
@@ -436,7 +416,7 @@ function WorkspaceExpensesContent({
 
       {/* 카테고리 및 결제수단 필터 칩 영역 */}
       <View style={es.categoryFilterRow} testID="expense-category-filters">
-        <Pressable
+        <CompactPressable
           accessibilityRole="button"
           onPress={() => {
             setSelectedCategory('all');
@@ -459,12 +439,12 @@ function WorkspaceExpensesContent({
           >
             {`${t('전체')} (${actualExpenses.length})`}
           </Text>
-        </Pressable>
+        </CompactPressable>
         {(showCategoryStats
           ? categoryCounts
           : categoryCounts.filter((c) => c.count > 0)
         ).map((cat) => (
-          <Pressable
+          <CompactPressable
             key={cat.key}
             accessibilityRole="button"
             onPress={() =>
@@ -485,7 +465,7 @@ function WorkspaceExpensesContent({
             >
               {cat.count > 0 ? `${t(cat.label)} (${cat.count})` : t(cat.label)}
             </Text>
-          </Pressable>
+          </CompactPressable>
         ))}
       </View>
 
@@ -530,7 +510,7 @@ function WorkspaceExpensesContent({
                 <Ionicons
                   name="receipt-outline"
                   size={18}
-                  color="#9E9689"
+                  color={colors.muted}
                   aria-hidden
                 />
                 <Text style={es.emptyDayText}>
@@ -684,21 +664,6 @@ function WorkspaceExpensesContent({
         );
       })}
 
-      {/* 5. 하단 고정 [+ 지출 추가] 버튼 */}
-      {writable && (
-        <Pressable
-          testID="trip-expense-add-cta"
-          accessibilityRole="button"
-          accessibilityLabel={t('지출 추가')}
-          disabled={busy || scanning || hasPending}
-          onPress={() => openDraft?.('expense')}
-          style={({ pressed }) => [es.addExpenseCta, pressed && s.pressed]}
-        >
-          <Ionicons name="add" size={20} color="#FFFFFF" aria-hidden />
-          <Text style={es.addExpenseCtaText}>{t('지출 추가')}</Text>
-        </Pressable>
-      )}
-
       {/* 지출 항목 우측 상단 ⋮ 빠른 관리 시트 */}
       <ActionSheet
         visible={Boolean(menuExpense)}
@@ -710,8 +675,8 @@ function WorkspaceExpensesContent({
             <DesignButton
               label={
                 resolveExpensePaymentMethod(menuExpense) === 'CARD'
-                  ? `💵 ${t('현금 (Cash)')} 결제로 변경`
-                  : `💳 ${t('카드 (Card)')} 결제로 변경`
+                  ? `💵 ${t('{p0} 결제로 변경', { p0: t('현금 (Cash)') })}`
+                  : `💳 ${t('{p0} 결제로 변경', { p0: t('카드 (Card)') })}`
               }
               onPress={() => {
                 const next =
@@ -726,8 +691,8 @@ function WorkspaceExpensesContent({
             <DesignButton
               label={
                 resolveExpenseSplitType(menuExpense, memberCount) === 'SHARED'
-                  ? `${t('개인 지출')}로 변경`
-                  : `${t('공동 정산')} (1/N)으로 변경`
+                  ? t('개인 지출로 변경')
+                  : t('공동 정산 (1/N)으로 변경')
               }
               onPress={() => {
                 const next =
@@ -986,13 +951,13 @@ function WorkspaceExpensesContent({
 
 const es = StyleSheet.create({
   container: {
-    gap: 14,
+    gap: 16,
     paddingBottom: 24,
   },
   dashboardCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 18,
+    padding: 20,
     gap: 12,
     borderWidth: 1,
     borderColor: '#EFECE6',
@@ -1008,12 +973,12 @@ const es = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#F4F2EE',
     borderRadius: 999,
-    padding: 3,
+    padding: 4,
     gap: 4,
   },
   modeSwitchPill: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 999,
   },
   modeSwitchPillActive: {
@@ -1029,7 +994,7 @@ const es = StyleSheet.create({
     fontWeight: '700',
   },
   currencyBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: '#FFF0EC',
@@ -1037,7 +1002,7 @@ const es = StyleSheet.create({
   currencyBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#E8573F',
+    color: colors.secondary,
   },
   totalCaption: {
     fontSize: 12,
@@ -1060,12 +1025,14 @@ const es = StyleSheet.create({
   methodSplitBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexWrap: 'wrap',
   },
   methodBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: 8,
   },
   methodBadgeSelected: {
@@ -1089,7 +1056,7 @@ const es = StyleSheet.create({
     color: '#15803D',
   },
   progressSection: {
-    gap: 6,
+    gap: 8,
   },
   progressLabelRow: {
     flexDirection: 'row',
@@ -1104,7 +1071,7 @@ const es = StyleSheet.create({
   progressHighlightText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E8573F',
+    color: colors.secondary,
   },
   progressTrack: {
     height: 8,
@@ -1121,14 +1088,13 @@ const es = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8F7F4',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
   subSummaryCol: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   subSummaryDivider: {
     width: 1,
@@ -1147,20 +1113,20 @@ const es = StyleSheet.create({
     color: '#1E2430',
   },
   subSummaryValueAccent: {
-    color: '#E8573F',
+    color: colors.secondary,
   },
   quickActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   quickActionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    minHeight: 44,
+    gap: 8,
+    minHeight: 48,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
@@ -1181,13 +1147,18 @@ const es = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
+    minHeight: 36,
+    justifyContent: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 4,
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'transparent',
     backgroundColor: '#EFECE6',
   },
   filterChipActive: {
-    backgroundColor: '#FF6B57',
+    backgroundColor: colors.selectedSurface,
+    borderColor: colors.selected,
   },
   filterChipText: {
     fontSize: 12,
@@ -1195,10 +1166,10 @@ const es = StyleSheet.create({
     color: '#5C574F',
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    color: colors.selected,
   },
   daySection: {
-    gap: 10,
+    gap: 12,
   },
   daySubtotalText: {
     fontSize: 13,
@@ -1212,19 +1183,19 @@ const es = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   emptyDayText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#8C857B',
+    color: colors.muted,
   },
   dayExpenseList: {
-    gap: 10,
+    gap: 12,
   },
   methodTagPill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 6,
   },
   expenseSubText: {
@@ -1235,7 +1206,7 @@ const es = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginTop: 6,
+    marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: '#F4F1EC',
@@ -1248,32 +1219,17 @@ const es = StyleSheet.create({
   },
   shareRightCol: {
     alignItems: 'flex-end',
-    gap: 2,
+    gap: 4,
   },
   myShareText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E8573F',
+    color: colors.secondary,
   },
   paymentMethodSubText: {
     fontSize: 11,
     fontWeight: '600',
     color: '#7A746B',
-  },
-  addExpenseCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 52,
-    borderRadius: 16,
-    backgroundColor: '#FF6B57',
-    marginTop: 8,
-  },
-  addExpenseCtaText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
 });
 

@@ -48,7 +48,7 @@ export default function PublicPlanExecution({
         }}
       />
       {share.message ? (
-        <Text accessibilityRole="alert">{share.message}</Text>
+        <Text accessibilityRole="alert">{t(share.message)}</Text>
       ) : null}
     </View>
   );

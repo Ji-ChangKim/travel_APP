@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import Text from '@/components/ui/AppText';
 import type { WorkspaceSnapshot } from '@wherego/domain';
 import { destinationForDay } from '@wherego/domain';
@@ -116,6 +116,22 @@ export function renderSchedulePlace({
         }
         disabled={props.busy || props.locked}
         initialShare={props.form.values.sharedMapsText}
+        onImport={(place) => {
+          // 공유 링크의 이름·주소·위치를 저장 전 폼에 채운다.
+          if (place.query) props.onChange('title', place.query);
+          props.onChange('address', place.address || '');
+          props.onChange('googlePlaceId', place.googlePlaceId);
+          props.onChange(
+            'mapLocation',
+            place.latitude === undefined || place.longitude === undefined
+              ? ''
+              : JSON.stringify({
+                  latitude: place.latitude,
+                  longitude: place.longitude,
+                }),
+          );
+          props.onChange('category', '장소');
+        }}
         onSelect={(id, title, category) => {
           // 검색 결과나 공유 링크에서 선택한 실제 장소 ID와 분류를 연결한다.
           return (
@@ -212,7 +228,7 @@ export function renderScheduleHeading({ props }: ScheduleEditorSectionProps) {
           )}
         </Text>
         <Text style={s.meta}>
-          📍 {currentCity} ·{' '}
+          📍 {placeName(currentCity)} ·{' '}
           {scheduleDate(activeDay?.tripDate || props.snapshot.trip.startDate)}
         </Text>
       </View>

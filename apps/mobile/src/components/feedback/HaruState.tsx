@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  compact: { flexDirection: 'row', padding: 14, gap: 14 },
+  compact: { flexDirection: 'row', padding: 16, gap: 16 },
   portrait: { width: 96, height: 112 },
   smallPortrait: { width: 48, height: 56 },
   copy: { width: '100%', gap: 8, alignItems: 'center' },
@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 360,
   },
-  actions: { width: '100%', alignItems: 'center', gap: 10, marginTop: 4 },
+  actions: { width: '100%', alignItems: 'center', gap: 12, marginTop: 4 },
 });

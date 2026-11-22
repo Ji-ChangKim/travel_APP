@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import type { Profile } from '@wherego/domain';
 import {
   requestFoundation,
@@ -35,7 +36,7 @@ export async function saveMemberNickname(
 }
 
 export function memberProfileError(error: unknown): string {
-  if (error instanceof UserFacingError) return error.message;
+  if (error instanceof UserFacingError) return t(error.message);
   if (error instanceof FoundationClientError) {
     if (foundationErrorCode(error) === 'NICKNAME_TAKEN')
       return '이미 사용 중인 닉네임이에요. 다른 이름을 입력해 주세요.';

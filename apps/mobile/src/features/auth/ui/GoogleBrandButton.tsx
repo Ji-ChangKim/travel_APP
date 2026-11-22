@@ -11,12 +11,23 @@ import { AppFontsReady } from '@/components/ui/AppFontProvider';
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
 import { useLocale } from '@/features/localization/localeState';
 import { t } from '@/features/localization/translate';
+import {
+  colorToken,
+  numberToken,
+  useTransitTheme,
+} from '@/constants/transitTheme';
 
 type Props = { disabled: boolean; busy: boolean; onPress: () => void };
 
 // Google 버튼의 공급자 규격을 일반 앱 버튼의 색·글꼴과 분리한다.
 export default function GoogleBrandButton({ disabled, busy, onPress }: Props) {
   const language = useLocale();
+  const { mode } = useTransitTheme();
+  const buttonColor = {
+    backgroundColor: colorToken(`component.googleSignIn.${mode}.background`),
+    borderColor: colorToken(`component.googleSignIn.${mode}.border`),
+  };
+  const foreground = colorToken(`component.googleSignIn.${mode}.foreground`);
   const [focused, setFocused] = useState(false);
   const fontsReady = useContext(AppFontsReady);
   const { fontScale } = useAppAccessibility();
@@ -38,6 +49,7 @@ export default function GoogleBrandButton({ disabled, busy, onPress }: Props) {
       onBlur={() => setFocused(false)}
       style={[
         styles.button,
+        buttonColor,
         Platform.OS === 'ios' && styles.ios,
         focused && styles.focused,
       ]}
@@ -57,6 +69,7 @@ export default function GoogleBrandButton({ disabled, busy, onPress }: Props) {
                 fontFamily: primaryFont,
                 fontSize: 14 * scale,
                 lineHeight: 20 * scale,
+                color: foreground,
               },
             ]}
           >
@@ -80,12 +93,12 @@ export default function GoogleBrandButton({ disabled, busy, onPress }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
+    minHeight: numberToken('component.googleSignIn.minTarget'),
     padding: 12,
-    gap: 10,
+    gap: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 4,
+    borderRadius: numberToken('component.googleSignIn.radius'),
     borderWidth: 1,
     borderColor: '#747775',
     backgroundColor: '#FFFFFF',

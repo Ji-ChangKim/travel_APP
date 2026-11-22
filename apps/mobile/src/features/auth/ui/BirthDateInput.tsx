@@ -62,7 +62,7 @@ function BirthDateField({
             boxSizing: 'border-box',
             minWidth: 0,
             minHeight: 50,
-            padding: 14,
+            padding: 16,
             border: `1px solid ${loginTheme.border}`,
             borderRadius: 14,
             backgroundColor: colors.surface,

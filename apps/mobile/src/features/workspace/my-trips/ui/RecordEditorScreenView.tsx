@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import ActionSheet from '@/components/ui/ActionSheet';
 import Text from '@/components/ui/AppText';
 import HaruState from '@/components/feedback/HaruState';
@@ -85,7 +85,7 @@ export function renderRecordEditor({
         contentContainerStyle={[s.content, wide && s.wideContent]}
       >
         <View style={s.tinted}>
-          <Text style={s.eyebrow}>{snapshot.trip.title}</Text>
+          <Text style={s.eyebrow}>{tripTitle(snapshot.trip.title)}</Text>
           <Text style={s.meta}>
             {t(
               '나와 동행자만 읽는 원본이에요. 공개할 사진과 장소 설명은 공유할 때 직접 골라요.',

@@ -43,12 +43,10 @@ import { Platform } from 'react-native';
 // 복원 완료한 실제 프로필로 다음 화면을 결정한다.
 export function restoredDestination(): Promise<Href> {
   // 로그인 이력이 없으면 시작 화면, 이 기기에서 이용 중인 게스트·회원은 BI 뒤 바로 홈으로 이동한다.
-  // 프로필(닉네임)을 아직 만들지 않았으면 completedDestination이 프로필 만들기로 보낸다.
+  // 추가 프로필 입력 없이 확인된 Google/게스트 보관 방식으로 복귀한다.
   const currentUser = useTripStore.getState().currentUser;
   if (!currentUser) return Promise.resolve('/welcome');
   if (currentUser.authProvider === 'guest') return completedDestination();
-  if (!currentUser.onboardingCompleted)
-    return Promise.resolve('/profile-setup');
   return completedDestination();
 }
 

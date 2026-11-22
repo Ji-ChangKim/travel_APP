@@ -19,16 +19,16 @@ export const discoveryStyles = StyleSheet.create({
   },
   supporting: { fontSize: 14, lineHeight: 23, color: colors.muted },
   caption: { fontSize: 14, lineHeight: 22, color: colors.muted, flexShrink: 1 },
-  carousel: { gap: 6, overflow: 'hidden' },
+  carousel: { gap: 8, overflow: 'hidden' },
   carouselControls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  carouselDots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  carouselDots: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
   activeDot: { width: 20, backgroundColor: colors.primary },
-  carouselActions: { flexDirection: 'row', gap: 2 },
+  carouselActions: { flexDirection: 'row', gap: 4 },
   carouselButton: {
     minWidth: 44,
     minHeight: 44,
@@ -46,7 +46,7 @@ export const discoveryStyles = StyleSheet.create({
   },
   photo: { width: '100%', height: 176, backgroundColor: colors.border },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
-  cardCopy: { padding: 14, gap: 4 },
+  cardCopy: { padding: 16, gap: 4 },
   city: { fontSize: 18, fontWeight: '700', color: colors.text, lineHeight: 26 },
   backdrop: {
     flex: 1,
@@ -63,7 +63,7 @@ export const discoveryStyles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  detail: { padding: 20, gap: 14 },
+  detail: { padding: 20, gap: 16 },
   source: {
     fontSize: 14,
     lineHeight: 22,

@@ -86,7 +86,7 @@ export default function FlightLookupCandidateCard({
             }}
           />
           {details ? (
-            <View style={{ gap: 6 }}>
+            <View style={{ gap: 8 }}>
               {item.aircraftType ? (
                 <Text style={s.note}>
                   {t('기종')} {item.aircraftType}
@@ -112,7 +112,7 @@ const s = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 16,
     padding: 16,
-    gap: 10,
+    gap: 12,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   number: { color: colors.text, fontSize: 18, fontWeight: '700' },
@@ -120,7 +120,7 @@ const s = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.surfaceMuted,
     borderRadius: 6,
-    padding: 6,
+    padding: 8,
     fontSize: 14,
   },
   note: { color: colors.muted, fontSize: 14, lineHeight: 22 },
@@ -129,14 +129,14 @@ const s = StyleSheet.create({
     color: colors.selected,
     fontSize: 14,
     backgroundColor: colors.background,
-    padding: 10,
+    padding: 12,
     borderRadius: 8,
   },
   status: {
     borderTopWidth: 1,
     borderColor: colors.border,
-    paddingTop: 10,
-    gap: 6,
+    paddingTop: 12,
+    gap: 8,
   },
   expand: {
     minHeight: 48,

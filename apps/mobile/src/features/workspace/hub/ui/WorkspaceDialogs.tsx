@@ -293,7 +293,7 @@ function WorkspaceMoreMenuContainer({
               ]
         }
       >
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {deleteError ? (
             <Text accessibilityRole="alert" style={{ color: '#DC2626' }}>
               {t(deleteError)}
@@ -334,7 +334,7 @@ function WorkspaceMoreMenuContainer({
   );
 }
 
-// 04_1 하단 고정 액션바([ 🗺️ 동선 지도 보기 ] | [ 🧾 영수증으로 기록 ] | [ + 일정 추가 ])를 제공한다.
+// 하단 고정 행동은 한 줄로 두어 일정이 가려지지 않게 한다.
 export function renderWorkspaceAddSchedule({
   busy,
   scanning,
@@ -342,7 +342,6 @@ export function renderWorkspaceAddSchedule({
   actions,
   selectedDay,
   snapshot,
-  setActiveSection,
   setShowReceiptCapture,
 }: {
   busy: boolean;
@@ -351,7 +350,6 @@ export function renderWorkspaceAddSchedule({
   actions: WorkspaceScreenActions;
   selectedDay: string;
   snapshot: WorkspaceSnapshot | undefined;
-  setActiveSection?: Dispatch<SetStateAction<string>>;
   setShowReceiptCapture?: Dispatch<SetStateAction<boolean>>;
 }): import('react').ReactNode {
   const dayId =
@@ -364,26 +362,11 @@ export function renderWorkspaceAddSchedule({
       style={[hub.primaryBar, hub.primaryActionRow]}
       testID="trip-primary-action"
     >
-      {setActiveSection && (
-        <View style={hub.secondaryActionWrap}>
-          <DesignButton
-            label={t('동선 지도 보기')}
-            accessibilityLabel={t('동선 지도 보기')}
-            size="chip"
-            disabled={locked}
-            icon={(color) => (
-              <Ionicons name="map-outline" size={16} color={color} />
-            )}
-            onPress={() => setActiveSection('map')}
-          />
-        </View>
-      )}
       {setShowReceiptCapture && (
         <View style={hub.secondaryActionWrap}>
           <DesignButton
-            label={t('영수증으로 기록')}
-            accessibilityLabel={t('영수증으로 기록')}
-            size="chip"
+            label={t('영수증 기록')}
+            accessibilityLabel={t('영수증 기록')}
             disabled={locked}
             icon={(color) => (
               <Ionicons name="receipt-outline" size={16} color={color} />
@@ -398,7 +381,6 @@ export function renderWorkspaceAddSchedule({
           // 화면 문구와 보조기기 이름을 같게 두어 음성 명령·화면 낭독에서 같은 버튼으로 찾게 한다.
           accessibilityLabel={t('일정 추가')}
           variant="primary"
-          size="chip"
           disabled={locked}
           icon={(color) => <Ionicons name="add" size={18} color={color} />}
           onPress={() => actions.addSchedule(dayId)}

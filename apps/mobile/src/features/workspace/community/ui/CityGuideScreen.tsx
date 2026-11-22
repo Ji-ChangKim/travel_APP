@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Modal from '@/components/ui/AppModal';
 import Text from '@/components/ui/AppText';
@@ -86,7 +86,9 @@ function GuideContent(
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScreenHeader
         title={
-          city ? t('{p0} 여행 가이드', { p0: city.city }) : t('여행지 안내')
+          city
+            ? t('{p0} 여행 가이드', { p0: placeName(city.city) })
+            : t('여행지 안내')
         }
         backLabel={t('여행지 목록으로 돌아가기')}
         onBack={() => {
@@ -141,9 +143,9 @@ function GuideItems({
       {items.map((item) => {
         // 이름과 여행에 도움이 되는 설명을 함께 표시한다.
         return (
-          <View key={item.title} style={{ gap: 6 }}>
-            <Text style={styles.label}>{item.title}</Text>
-            <Text style={s.supporting}>{item.description}</Text>
+          <View key={item.title} style={{ gap: 8 }}>
+            <Text style={styles.label}>{t(item.title)}</Text>
+            <Text style={s.supporting}>{t(item.description)}</Text>
           </View>
         );
       })}
@@ -162,7 +164,7 @@ function GuideBody({
   userId?: string;
   query: ReturnType<typeof useQuery<Awaited<ReturnType<typeof loadDiscovery>>>>;
 }) {
-  useLocale();
+  const language = useLocale();
   // 새 도시에서는 모달·사진 오류가 이전 도시에서 이어지지 않는다.
   const [sourcesOpen, setSourcesOpen] = useState(false);
   // 탐색 화면이 뒤에 남아 있어도 출처 창은 현재 화면에만 표시한다.
@@ -187,13 +189,15 @@ function GuideBody({
         contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 40 }}
       >
         <CityGuidePhoto key={city.key} city={city} />
-        <Text style={s.caption}>{cityGuides[city.key].photoDescription}</Text>
+        <Text style={s.caption}>
+          {t(cityGuides[city.key].photoDescription)}
+        </Text>
         <View style={{ gap: 8 }}>
-          <Text style={s.caption}>{city.country}</Text>
+          <Text style={s.caption}>{placeName(city.country)}</Text>
           <Text accessibilityRole="header" style={s.headline}>
-            {city.city}
+            {placeName(city.city)}
           </Text>
-          <Text style={s.supporting}>{cityGuides[city.key].intro}</Text>
+          <Text style={s.supporting}>{t(cityGuides[city.key].intro)}</Text>
         </View>
         <GuideItems
           title={t('추천 여행지·관광지')}
@@ -210,9 +214,9 @@ function GuideBody({
           {cityGuides[city.key].seasons.map((season) => {
             // 계절의 일반적인 볼거리를 월 범위와 함께 표시한다.
             return (
-              <View key={season.months} style={{ gap: 6 }}>
-                <Text style={styles.label}>{season.months}</Text>
-                <Text style={s.supporting}>{season.description}</Text>
+              <View key={season.months} style={{ gap: 8 }}>
+                <Text style={styles.label}>{t(season.months)}</Text>
+                <Text style={s.supporting}>{t(season.description)}</Text>
               </View>
             );
           })}
@@ -224,7 +228,7 @@ function GuideBody({
         </View>
         <Action
           variant="primary"
-          label={t('{p0} 여행 계획하기', { p0: city.city })}
+          label={t('{p0} 여행 계획하기', { p0: placeName(city.city) })}
           onPress={() => {
             /* 현재 도시로 여행 생성을 시작한다. */ return planCity(
               router,
@@ -232,7 +236,8 @@ function GuideBody({
             );
           }}
         />
-        {story && (
+        {/* 위키백과 발췌는 한국어 원문뿐이라 다른 언어에는 번역 없이 섞어 보여 주지 않는다. */}
+        {story && language === 'ko' && (
           <View style={styles.card}>
             <Text style={s.title}>{t('도시 이야기')}</Text>
             <Text style={s.supporting}>{story.excerpt}</Text>
@@ -241,7 +246,7 @@ function GuideBody({
             </Text>
           </View>
         )}
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 8 }}>
           <Text style={s.title}>{t('여행 정보·사진 출처')}</Text>
           <Text style={s.caption}>
             {t('사진:')} {cityPhotoCredit(city.key).author} ·{' '}
@@ -260,7 +265,9 @@ function GuideBody({
         native
         transparent
         visible={sourcesOpen && focused}
-        accessibilityLabel={t('{p0} 정보·사진 출처', { p0: city.city })}
+        accessibilityLabel={t('{p0} 정보·사진 출처', {
+          p0: placeName(city.city),
+        })}
         onRequestClose={() => {
           // 원문 창만 닫고 가이드의 읽던 위치를 유지한다.
           setSourcesOpen(false);

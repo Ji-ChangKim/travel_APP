@@ -25,12 +25,16 @@ function formatFlightSummary(
   const airlineCandidate = number
     ? item.title.replace(number, '').replace(/→.*/, '').trim()
     : '';
-  const airlinePart = airlineCandidate ? `항공사: ${airlineCandidate}` : '';
-  const numberPart = number ? `항공편: ${number}` : '';
+  const airlinePart = airlineCandidate
+    ? t('항공사: {p0}', { p0: airlineCandidate })
+    : '';
+  const numberPart = number ? t('항공편: {p0}', { p0: number }) : '';
   const depTime = item.timeSlot || '';
   const depDateStr = [tripDate, depTime].filter(Boolean).join(' ');
   const depPart = item.flight.departure
-    ? `출발: ${item.flight.departure}${depDateStr ? ` · ${depDateStr}` : ''}`
+    ? t('출발: {p0}', {
+        p0: `${item.flight.departure}${depDateStr ? ` · ${depDateStr}` : ''}`,
+      })
     : '';
   const arrDate =
     item.flight.arrivalDate || (item.flight.arrivalTime ? tripDate : '') || '';
@@ -38,7 +42,9 @@ function formatFlightSummary(
     .filter(Boolean)
     .join(' ');
   const arrPart = item.flight.arrival
-    ? `도착: ${item.flight.arrival}${arrDateStr ? ` · ${arrDateStr}` : ''}`
+    ? t('도착: {p0}', {
+        p0: `${item.flight.arrival}${arrDateStr ? ` · ${arrDateStr}` : ''}`,
+      })
     : '';
   return [airlinePart, numberPart, depPart, arrPart].filter(Boolean).join(' ');
 }
@@ -137,7 +143,7 @@ export default function SchedulePlaceCard({
   const categoryLabel = resolveCategoryTagLabel(item);
   const isReserved =
     item.type === 'RESERVATION' || /예약/i.test(`${memoText} ${planDesc}`);
-  const isFeatured = photos.length > 0 || isReserved || displayStep % 2 === 0;
+  const isFeatured = photos.length > 0 || isReserved;
   const primaryExpense = expenses[0];
   const shortAddress = item.address
     ? item.address.split(',')[0]?.trim() || item.address
@@ -188,34 +194,12 @@ export default function SchedulePlaceCard({
         ]}
       >
         <View style={s.timelineHeaderRow}>
-          <View style={s.tagRow}>
-            <View style={s.categoryTagPill}>
-              <Text style={s.categoryTagText}>{categoryLabel}</Text>
-            </View>
-            {isReserved && (
-              <View style={s.reserveTagPill}>
-                <Text style={s.reserveTagText}>{t('예약완료')}</Text>
-              </View>
-            )}
-            {primaryExpense ? (
-              <View
-                style={s.subTagPill}
-                testID={`schedule-expense-badge-${primaryExpense.id}`}
-              >
-                <Text style={s.subTagText}>
-                  {t('예산 {p0} {p1}', {
-                    p0: primaryExpense.currency,
-                    p1: primaryExpense.amount,
-                  })}
-                </Text>
-              </View>
-            ) : shortAddress ? (
-              <Text style={s.inlineMetaText} numberOfLines={1}>
-                {shortAddress}
-              </Text>
-            ) : null}
-          </View>
-
+          <Text
+            style={[s.timelineItemTitle, s.timelineTitleFlex]}
+            numberOfLines={largeText ? undefined : 2}
+          >
+            {item.title}
+          </Text>
           <View style={s.timelineRightActions}>
             {editingOrder && editable ? (
               <>
@@ -264,13 +248,6 @@ export default function SchedulePlaceCard({
           </View>
         </View>
 
-        <Text
-          style={s.timelineItemTitle}
-          numberOfLines={largeText ? undefined : 2}
-        >
-          {item.title}
-        </Text>
-
         {flightSummary ? (
           <View testID={`schedule-flight-${item.id}`}>
             <Text
@@ -310,26 +287,55 @@ export default function SchedulePlaceCard({
           </View>
         )}
 
-        {canNavigate && (
-          <View style={s.timelineInlineActions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('{p0} 길찾기', { p0: item.title })}
-              onPress={onDirections}
-              style={({ pressed }) => [
-                s.timelineDirectionsBtn,
-                pressed && s.pressed,
-              ]}
-            >
-              <TripIcon
-                name="map-pin-outline"
-                size={14}
-                color={colors.secondary}
-              />
-              <Text style={s.timelineDirectionsText}>{t('길찾기')}</Text>
-            </Pressable>
+        <View style={s.timelineMetaRow}>
+          <View style={s.tagRow}>
+            <View style={s.categoryTagPill}>
+              <Text style={s.categoryTagText}>{categoryLabel}</Text>
+            </View>
+            {isReserved && (
+              <View style={s.reserveTagPill}>
+                <Text style={s.reserveTagText}>{t('예약완료')}</Text>
+              </View>
+            )}
+            {primaryExpense ? (
+              <View
+                style={s.subTagPill}
+                testID={`schedule-expense-badge-${primaryExpense.id}`}
+              >
+                <Text style={s.subTagText}>
+                  {t('예산 {p0} {p1}', {
+                    p0: primaryExpense.currency,
+                    p1: primaryExpense.amount,
+                  })}
+                </Text>
+              </View>
+            ) : shortAddress ? (
+              <Text style={s.inlineMetaText} numberOfLines={1}>
+                {shortAddress}
+              </Text>
+            ) : null}
           </View>
-        )}
+          {canNavigate && (
+            <View style={s.timelineInlineActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('{p0} 길찾기', { p0: item.title })}
+                onPress={onDirections}
+                style={({ pressed }) => [
+                  s.timelineDirectionsBtn,
+                  pressed && s.pressed,
+                ]}
+              >
+                <TripIcon
+                  name="map-pin-outline"
+                  size={14}
+                  color={colors.secondary}
+                />
+                <Text style={s.timelineDirectionsText}>{t('길찾기')}</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
       </Pressable>
     </View>
   );

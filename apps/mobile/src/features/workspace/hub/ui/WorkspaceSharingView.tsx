@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 
 import Text from '@/components/ui/AppText';
 
@@ -80,7 +80,7 @@ export function renderWorkspaceSharing({
             />
             <PublishedPlanActions
               key={snapshot.postId}
-              title={snapshot.trip.title}
+              title={tripTitle(snapshot.trip.title)}
               postId={snapshot.postId}
               disabled={busy || scanning || hasPending}
             />

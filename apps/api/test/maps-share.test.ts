@@ -197,7 +197,15 @@ test('장소 경로는 인코딩된 이름을 검색 후보로 반환하고 잘�
               : null,
           ],
           index === 0
-            ? [200, { query: '도쿄 식당', googlePlaceId: '' }]
+            ? [
+                200,
+                {
+                  query: '도쿄 식당',
+                  googlePlaceId: '',
+                  latitude: 35,
+                  longitude: 139,
+                },
+              ]
             : [422, null],
         );
       });

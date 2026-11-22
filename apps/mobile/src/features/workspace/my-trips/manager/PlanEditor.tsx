@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import Modal from '@/components/ui/AppModal';
 import type { WorkspaceSnapshot } from '@wherego/domain';
 import { useRef, type RefObject } from 'react';
@@ -53,7 +54,7 @@ export default function PlanEditor(props: EditorProps) {
 // 폼 종류가 바뀌면 화면 읽기 이름도 현재 작성 내용으로 갱신한다.
 function editorLabel(form: PlanForm | null): string {
   // 로그인·출처 창과 편집 내용을 읽기 이름으로 구분한다.
-  return (
+  return t(
     (
       {
         schedule: '일정 작성',
@@ -64,7 +65,7 @@ function editorLabel(form: PlanForm | null): string {
         dayPlan: '이날 여행계획',
         expense: '비용 작성',
       } as Record<string, string>
-    )[form?.kind || ''] || '여행 내용 작성'
+    )[form?.kind || ''] || '여행 내용 작성',
   );
 }
 

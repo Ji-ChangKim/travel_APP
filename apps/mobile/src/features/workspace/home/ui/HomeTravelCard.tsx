@@ -1,16 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 import { discoveryDestinations, type WorkspaceSnapshot } from '@wherego/domain';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import Text from '@/components/ui/AppText';
 import DesignButton from '@/components/ui/DesignButton';
 import { getLocale, useLocale } from '@/features/localization/localeState';
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
-import { cityGuides } from '../../community/model/cityGuides';
-import { seasonForTrip } from '../model/tripSeason';
-import { scheduleKind } from '../../schedule/model/schedulePresentation';
 import { useMyTripDetails } from '../../my-trips/manager/useMyTripDetails';
 import { usePrivatePhotoQuery } from '../../schedule/manager/usePrivatePhoto';
 import { homePalette, homeTravelStyles as s } from '../styles/homeTravelStyles';
@@ -116,13 +114,11 @@ export default function HomeTravelCard({
     // 대표 커버로 쓸 사진 미디어를 찾는다.
     return media.purpose === 'photo';
   });
-  const title = item.title || t('새 여행 계획');
+  const title = tripTitle(item.title) || t('새 여행 계획');
   const date = item.startDate
     ? [item.startDate, item.endDate].filter(Boolean).join(' ~ ')
     : t('날짜 미정');
   const dDay = homeDaysLeft(item);
-  const dDayLabel =
-    dDay === 0 ? 'D-DAY' : dDay > 0 ? `D-${dDay}` : `D+${Math.abs(dDay)}`;
   const destinationPhoto = getDestinationPhoto(item.city || item.title || '');
 
   // 카드를 눌렀을 때 초안이면 이어쓰기, 정식 여행이면 상세 화면으로 이동한다.
@@ -143,6 +139,7 @@ export default function HomeTravelCard({
     return (
       <HomeInTripCard
         item={item}
+        embedded={hero}
         title={title}
         date={date}
         dDay={dDay}
@@ -160,14 +157,14 @@ export default function HomeTravelCard({
   }
 
   return (
-    <View testID={`home-travel-${item.id}`} style={s.conciergeCard}>
+    <View
+      testID={`home-travel-${item.id}`}
+      style={hero ? undefined : s.conciergeCard}
+    >
       {hero ? (
         <HomeHeroCard
           item={item}
-          userId={userId}
           title={title}
-          date={date}
-          dDayLabel={dDayLabel}
           snapshot={snapshot}
           isError={query.isError}
           onRefetch={() => {
@@ -189,10 +186,6 @@ export default function HomeTravelCard({
               params: { id: item.id, section: 'companions' },
             });
           }}
-          onOpenGuide={(key) => {
-            // 선택한 도시의 공식 여행 가이드 페이지로 이동한다.
-            router.push(`/destinations/${key}`);
-          }}
         />
       ) : (
         <View
@@ -208,12 +201,15 @@ export default function HomeTravelCard({
               ) : (
                 <Image
                   source={destinationPhoto}
-                  style={StyleSheet.absoluteFill}
+                  style={[
+                    StyleSheet.absoluteFill,
+                    { width: '100%', height: '100%' },
+                  ]}
                   resizeMode="cover"
                   accessible={false}
                 />
               )}
-              <Text style={[s.date, { margin: 6 }]}>
+              <Text style={[s.date, { margin: 8 }]}>
                 {homeDaysLeft(item) >= 0
                   ? `D-${homeDaysLeft(item)}`
                   : t('여행 중')}
@@ -242,86 +238,42 @@ export default function HomeTravelCard({
   );
 }
 
-// 퍼스트 폴드 대표 여행을 시안의 '다음 일정 컨시어지' 카드로 렌더링한다.
+// 홈 사진에 겹친 카드에서 다가오는 여행의 다음 행동만 보여 준다.
 function HomeHeroCard({
   item,
-  userId,
   title,
-  date,
-  dDayLabel,
   snapshot,
   isError,
   onRefetch,
   onOpen,
   onOpenMap,
   onInvite,
-  onOpenGuide,
 }: {
   item: HomeTravel;
-  userId: string;
   title: string;
-  date: string;
-  dDayLabel: string;
   snapshot: WorkspaceSnapshot | undefined;
   isError: boolean;
   onRefetch: () => void;
   onOpen: () => void;
   onOpenMap: () => void;
   onInvite: () => void;
-  onOpenGuide: (key: string) => void;
 }) {
-  // 첫 동선 일정과 항공·숙소 등록 여부를 계산해 컨시어지 요약 문구를 만든다.
   const firstStop = pickFirstStop(snapshot);
   const itineraryCount = snapshot?.itinerary.length ?? 0;
-  const hasFlight = Boolean(
-    snapshot?.itinerary.some((entry) => {
-      // 항공편 정보가 있는 일정이 존재하는지 확인한다.
-      return Boolean(entry.flight);
-    }),
-  );
-  const hasStay = Boolean(
-    snapshot?.itinerary.some((entry) => {
-      // 숙소 유형 일정이 존재하는지 확인한다.
-      return entry.type === 'STAY';
-    }),
-  );
-  const companionCount = snapshot
-    ? snapshot.members.filter((member) => {
-        // 본인 외 동행자 수를 계산한다.
-        return member.userId !== userId;
-      }).length
-    : 0;
-  const statusSummary = snapshot
-    ? itineraryCount > 0
-      ? [
-          t('총 {p0}개 일정', { p0: itineraryCount }),
-          hasFlight ? t('항공편 등록') : hasStay ? t('숙소 일정 등록') : '',
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : t('일정 0개 · 첫 장소를 추가해 보세요')
-    : [item.country, item.city, dDayLabel].filter(Boolean).join(' · ');
-
   return (
     <>
       <View style={s.conciergeTop}>
-        <View style={s.conciergeHeaderRow}>
-          <View style={s.conciergePill}>
-            <Text style={s.conciergePillText}>{t('다음 일정 컨시어지')}</Text>
-          </View>
-          <Text style={s.conciergeMetaText}>{statusSummary}</Text>
+        <View style={s.conciergeDateRow}>
+          <Text style={[s.conciergeTitle, { flexShrink: 1 }]}>{title}</Text>
+          {snapshot?.myRole === 'owner' && (
+            <DesignButton
+              label={t('친구 초대')}
+              variant="quiet"
+              size="chip"
+              onPress={onInvite}
+            />
+          )}
         </View>
-
-        <Text style={s.conciergeTitle}>{title}</Text>
-        <Text style={s.conciergeSubText}>
-          📅 {date}
-          {companionCount > 0
-            ? ` · ${t('동행 {p0}명', { p0: companionCount })}`
-            : item.city
-              ? ` · ${[item.country, item.city].filter(Boolean).join(' ')}`
-              : ''}
-        </Text>
-
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -337,39 +289,27 @@ function HomeHeroCard({
         >
           <View style={s.conciergeStepIcon} accessible={false}>
             <Ionicons
-              name={firstStop ? 'time-outline' : 'add-circle-outline'}
+              name={firstStop ? 'time-outline' : 'add'}
               size={18}
-              color="#FFFFFF"
+              color={colors.textLight}
               accessible={false}
             />
           </View>
           <View style={s.conciergeStepBody}>
-            <View style={s.conciergeStepTopRow}>
-              <Text style={s.conciergeStepTime}>
-                {firstStop
-                  ? `Day ${firstStop.dayNumber}${
-                      firstStop.entry.timeSlot
-                        ? ` · ${firstStop.entry.timeSlot}`
-                        : ''
-                    }`
-                  : t('Day 1 · 첫 일정 비어 있음')}
-              </Text>
-              <View style={s.conciergeStepTag}>
-                <Text style={s.conciergeStepTagText}>
-                  {firstStop ? t('첫 동선') : t('일정 비어 있음')}
-                </Text>
-              </View>
-            </View>
-            <Text style={s.conciergeStepTitle} numberOfLines={2}>
+            <Text style={s.conciergeStepTime}>
               {firstStop
-                ? firstStop.entry.title
-                : t(
-                    '도착 공항이나 첫 방문 장소를 추가해 나만의 동선을 시작해 보세요',
-                  )}
+                ? `Day ${firstStop.dayNumber}${
+                    firstStop.entry.timeSlot
+                      ? ` · ${firstStop.entry.timeSlot}`
+                      : ''
+                  }`
+                : 'Day 1'}
+            </Text>
+            <Text style={s.conciergeStepTitle} numberOfLines={2}>
+              {firstStop ? firstStop.entry.title : t('첫 일정 추가하기')}
             </Text>
           </View>
         </Pressable>
-
         {item.draft && (
           <Text style={s.meta}>{t('계정에 저장한 작성 중인 계획')}</Text>
         )}
@@ -400,14 +340,7 @@ function HomeHeroCard({
                   ? t('첫 일정 채우기')
                   : t('내 일정 전체보기')}
             </Text>
-            <Ionicons
-              name="arrow-forward"
-              size={15}
-              color="#FFFFFF"
-              accessible={false}
-            />
           </Pressable>
-
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('동선 지도 보기')}
@@ -428,167 +361,15 @@ function HomeHeroCard({
             </Text>
           </Pressable>
         </View>
-
-        {snapshot?.myRole === 'owner' && (
-          <View style={s.conciergeSubActionRow}>
-            <Text style={s.meta}>
-              {t('동행자를 초대하면 일정·가계부를 함께 볼 수 있어요')}
-            </Text>
-            <DesignButton
-              label={t('친구 초대')}
-              variant="quiet"
-              onPress={onInvite}
-            />
-          </View>
-        )}
       </View>
-
-      {snapshot && snapshot.itinerary.length > 1 && (
-        <HomeHeroHighlights snapshot={snapshot} onOpen={onOpen} />
-      )}
-      <HomeDestinationWidget
-        city={item.city}
-        title={title}
-        startDate={item.startDate}
-        onOpenGuide={onOpenGuide}
-      />
     </>
-  );
-}
-
-// 다수의 세부 일정이 있을 때 가로 타임라인 칩으로 주요 하이라이트를 보여준다.
-function HomeHeroHighlights({
-  snapshot,
-  onOpen,
-}: {
-  snapshot: WorkspaceSnapshot;
-  onOpen: () => void;
-}) {
-  // DAY 번호와 정렬 순서에 따라 최대 5개의 주요 일정을 추출한다.
-  const dayNumberById = new Map(
-    snapshot.days.map((day) => {
-      // 각 날짜 ID를 DAY 번호에 연결한다.
-      return [day.id, day.dayNumber] as const;
-    }),
-  );
-  const highlights = [...snapshot.itinerary]
-    .sort((a, b) => {
-      // 빠른 날짜와 순서를 먼저 배치한다.
-      return (
-        (dayNumberById.get(a.dayId) || 1) - (dayNumberById.get(b.dayId) || 1) ||
-        a.sortOrder - b.sortOrder
-      );
-    })
-    .slice(0, 5);
-  return (
-    <View style={s.highlightSection}>
-      <View style={s.subHeaderRow}>
-        <Text style={s.subHeaderTitle}>{t('주요 일정 하이라이트')}</Text>
-        <Text style={s.subHeaderLink}>
-          {t('총 {p0}개 일정', { p0: snapshot.itinerary.length })}
-        </Text>
-      </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.timelineHorizontal}
-      >
-        {highlights.map((entry) => {
-          // 각 일정 카드에 DAY 번호와 시간·장소명을 표시한다.
-          const dayNum = dayNumberById.get(entry.dayId) || 1;
-          return (
-            <Pressable
-              key={entry.id}
-              style={s.dayCard}
-              onPress={onOpen}
-              accessible={false}
-            >
-              <Text style={s.dayTag}>
-                DAY {dayNum}
-                {entry.timeSlot ? ` · ${entry.timeSlot}` : ''}
-              </Text>
-              <Text style={s.daySpotName} numberOfLines={1}>
-                {entry.title}
-              </Text>
-              <Text style={s.dayMeta} numberOfLines={1}>
-                {entry.address ||
-                  entry.memo ||
-                  t(scheduleKind(entry.type).label)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
-// 여행 도시와 일치하는 관광청 공식 추천 시기와 명소 요약을 카드 하단에 제공한다.
-function HomeDestinationWidget({
-  city,
-  title,
-  startDate,
-  onOpenGuide,
-}: {
-  city: string;
-  title: string;
-  startDate?: string | null;
-  onOpenGuide: (key: string) => void;
-}) {
-  // 매칭되는 공식 추천 도시가 없으면 위젯을 생략한다.
-  const dest = matchDiscoveryDestination(city, title);
-  if (!dest) return null;
-  const guide = cityGuides[dest.key];
-  if (!guide) return null;
-  // 여행 달에 맞는 시기가 있으면 그것을, 없으면 이 도시의 대표 추천 시기를 보여 준다.
-  const tripSeason = seasonForTrip(guide.seasons, startDate);
-  return (
-    <View style={s.contextWidget}>
-      <View style={s.subHeaderRow}>
-        <Text style={s.subHeaderTitle}>
-          📍 {dest.city} {t('여행 실용 정보')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('{p0} 도시 가이드 보기', { p0: dest.city })}
-          onPress={() => {
-            // 해당 도시의 공식 가이드 상세 화면을 연다.
-            onOpenGuide(dest.key);
-          }}
-          style={{
-            minHeight: 36,
-            justifyContent: 'center',
-            paddingHorizontal: 4,
-          }}
-        >
-          <Text style={s.subHeaderLink}>{t('도시 가이드 →')}</Text>
-        </Pressable>
-      </View>
-      <View style={s.widgetGrid}>
-        <View style={s.widgetBox}>
-          <Text style={s.widgetLabel}>
-            {tripSeason ? t('이번 여행 시기') : t('추천 방문 시기')}
-          </Text>
-          <Text style={s.widgetVal}>
-            {(tripSeason ?? guide.seasons[0])?.months || '-'}
-          </Text>
-        </View>
-        <View style={s.widgetBox}>
-          <Text style={s.widgetLabel}>{t('대표 명소 · 미식')}</Text>
-          <Text style={s.widgetVal} numberOfLines={1}>
-            {[guide.places[0]?.title, guide.foods[0]?.title]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
-        </View>
-      </View>
-    </View>
   );
 }
 
 // 여행 중인 여정을 현지 진행 컨시어지 및 영수증 즉시 기록 카드로 렌더링한다.
 function HomeInTripCard({
   item,
+  embedded,
   title,
   date,
   dDay,
@@ -597,6 +378,7 @@ function HomeInTripCard({
   onOpenExpenses,
 }: {
   item: HomeTravel;
+  embedded: boolean;
   title: string;
   date: string;
   dDay: number;
@@ -609,23 +391,13 @@ function HomeInTripCard({
   const receipts = snapshot?.receipts || [];
   const firstStop = pickFirstStop(snapshot);
   return (
-    <View testID={`home-travel-${item.id}`} style={s.conciergeCard}>
+    <View
+      testID={`home-travel-${item.id}`}
+      style={embedded ? undefined : s.conciergeCard}
+    >
       <View style={s.conciergeTop}>
-        <View style={s.conciergeHeaderRow}>
-          <View style={s.conciergePill}>
-            <Text style={s.conciergePillText}>
-              {t('현지 동행 컨시어지')} · {t('{p0}일차', { p0: dayElapsed })}
-            </Text>
-          </View>
-          <Text style={s.conciergeMetaText}>
-            {snapshot
-              ? t('총 {p0}개 일정', { p0: snapshot.itinerary.length })
-              : t('여행 중')}
-          </Text>
-        </View>
-
         <Text style={s.conciergeTitle}>{title}</Text>
-        <Text style={s.conciergeSubText}>📅 {date}</Text>
+        <Text style={s.conciergeSubText}>{date}</Text>
 
         <View style={s.conciergeStepBox}>
           <View style={s.conciergeStepIcon} accessible={false}>
@@ -678,7 +450,7 @@ function HomeInTripCard({
             <Ionicons
               name="receipt-outline"
               size={15}
-              color="#FFFFFF"
+              color={colors.actionForeground}
               accessible={false}
             />
             <Text style={s.conciergePrimaryBtnText} accessible={false}>
@@ -708,7 +480,7 @@ function HomeInTripCard({
         </View>
 
         {receipts.length > 0 && (
-          <View style={{ gap: 8, paddingTop: 6 }}>
+          <View style={{ gap: 8, paddingTop: 8 }}>
             <View style={s.subHeaderRow}>
               <Text style={s.subHeaderTitle}>
                 {t('저장한 영수증')} ({receipts.length})

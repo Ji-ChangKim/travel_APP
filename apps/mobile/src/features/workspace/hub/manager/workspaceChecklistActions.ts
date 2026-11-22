@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import {
   addFoundationChecklist,
   sendWorkspaceCommand,
@@ -78,7 +79,9 @@ export function useWorkspaceChecklistActions({
       ? undefined
       : !checklistAddSchema.safeParse({ title: checklist }).success
         ? setChecklistError(
-            '준비물 이름은 1~100자로 입력해 주세요. 공백만으로는 저장할 수 없어요.',
+            t(
+              '준비물 이름은 1~100자로 입력해 주세요. 공백만으로는 저장할 수 없어요.',
+            ),
           )
         : (setChecklistError(''), queueChecklist(checklist.trim()));
   };

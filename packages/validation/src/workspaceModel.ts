@@ -1,5 +1,6 @@
 import { suggestedTripTitle } from './tripNames';
 import { tripTitleSchema } from './foundation';
+import { savePlanner } from './workspacePlanner';
 import type {
   CommunityPost,
   PersistedTripInput,
@@ -99,14 +100,19 @@ export function newTrip(
         coverColor: input.coverColor || '#E84025',
       },
       myRole: 'owner',
-      days: tripDays(input.startDate, input.endDate, [], identify).map(
-        (day) => ({
-          ...day,
-          ...(input.destinations
-            ? { destinationId: input.destinations[0]!.id }
-            : {}),
-        }),
-      ),
+      days: (input.dateMode === 'undated'
+        ? Array.from({ length: input.dayCount || 1 }, (_, index) => ({
+            id: identify(),
+            dayNumber: index + 1,
+            tripDate: '',
+          }))
+        : tripDays(input.startDate, input.endDate, [], identify)
+      ).map((day) => ({
+        ...day,
+        ...(input.destinations
+          ? { destinationId: input.destinations[0]!.id }
+          : {}),
+      })),
       itinerary: [],
       expenses: [],
       checklists: [],
@@ -479,7 +485,9 @@ export function transform(
   if (snapshot.trip.status === 'ARCHIVED')
     return rejectRequest('TRIP_ARCHIVED');
   if (
-    /^(invite\.|member\.|community\.|trip\.)/.test(command.operation) &&
+    /^(invite\.|member\.|community\.|trip\.|planner\.)/.test(
+      command.operation,
+    ) &&
     snapshot.myRole !== 'owner'
   ) {
     return rejectRequest('ROLE_FORBIDDEN');
@@ -495,6 +503,8 @@ function applyCommand(
 ): Change {
   // 각 분기는 한 종류의 명령 결과만 반환한다.
   switch (command.operation) {
+    case 'planner.save':
+      return savePlanner(s, command.input);
     case 'trip.destinations':
       return updateTripDestinations(s, command.input);
     case 'schedule.route':

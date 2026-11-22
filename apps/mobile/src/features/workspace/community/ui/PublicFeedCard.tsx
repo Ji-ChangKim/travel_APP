@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -33,7 +33,10 @@ export default function PublicFeedCard(props: CommunityFeedPostProps) {
     setReasonError,
     setBlock,
   } = props;
-  const region = [post.country, post.city].filter(Boolean).join(' · ');
+  const region = [post.country, post.city]
+    .filter(Boolean)
+    .map(placeName)
+    .join(' · ');
   const month = t(
     post.kind === 'plan' ? '{p0}년 {p1}월 계획' : '{p0}년 {p1}월 여행',
     {
@@ -41,7 +44,7 @@ export default function PublicFeedCard(props: CommunityFeedPostProps) {
       p1: Number(post.startDate.slice(5, 7)),
     },
   );
-  const companion = resolveCompanionBadge(post.title, post.kind);
+  const companion = t(resolveCompanionBadge(post.title, post.kind));
 
   return (
     <View style={s.post} testID={`public-feed-card-${post.id}`}>

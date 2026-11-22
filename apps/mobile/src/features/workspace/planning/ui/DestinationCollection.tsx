@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -106,7 +106,9 @@ export default function DestinationCollection({
             />
           ))}
           <Action
-            label={t('{p0} 도시 삭제', { p0: item.city || index + 1 })}
+            label={t('{p0} 도시 삭제', {
+              p0: placeName(item.city) || index + 1,
+            })}
             disabled={disabled || !canRemove(item.id)}
             onPress={() =>
               onItemsChange(items.filter((other) => other.id !== item.id))

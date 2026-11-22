@@ -1,0 +1,32 @@
+{
+  "ko": {
+    "introTitle": "다음 여행은 어디인가요?",
+    "introDescription": "가고 싶은 곳을 모아 나만의 일정을 만들어 보세요.",
+    "heroTitle": "새로운 여행을 시작해요",
+    "heroDescription": "여행지와 날짜를 정하고, 하루씩 일정을 채워 보세요.",
+    "savedTrips": "저장한 여행",
+    "pendingTrips": "저장 확인이 필요한 여행",
+    "dayBadge": "DAYS",
+    "dateUnset": "날짜 미정"
+  },
+  "ja": {
+    "introTitle": "次はどこへ旅しますか？",
+    "introDescription": "行きたい場所を集めて、自分だけの旅程を作りましょう。",
+    "heroTitle": "新しい旅を始めましょう",
+    "heroDescription": "行き先と日程を決めて、1日ずつ予定を立てましょう。",
+    "savedTrips": "保存した旅行",
+    "pendingTrips": "保存の確認が必要な旅行",
+    "dayBadge": "日間",
+    "dateUnset": "日程未定"
+  },
+  "en": {
+    "introTitle": "Where will you go next?",
+    "introDescription": "Bring your favorite places together in a trip of your own.",
+    "heroTitle": "Start a new trip",
+    "heroDescription": "Choose your destination and dates, then plan each day.",
+    "savedTrips": "Saved trips",
+    "pendingTrips": "Trips awaiting save confirmation",
+    "dayBadge": "DAYS",
+    "dateUnset": "Dates undecided"
+  }
+}

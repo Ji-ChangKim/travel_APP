@@ -1,3 +1,4 @@
+import { t, tripTitle } from '@/features/localization/translate';
 import type { CommunityPost, WorkspaceSnapshot } from '@wherego/domain';
 import type {
   TimelineDayGroup,
@@ -81,8 +82,9 @@ export function adaptWorkspaceSnapshotToTimeline(
       dayNumber: day.dayNumber,
       dateText: day.tripDate,
       tabLabel: `DAY ${day.dayNumber} (${dateFormatted})`,
-      planTitle: day.planTitle || `DAY ${day.dayNumber} 여행 일정`,
-      planConcept: day.planConcept || '일정에 장소와 메모를 추가해보세요.',
+      planTitle:
+        day.planTitle || t('DAY {p0} 여행 일정', { p0: day.dayNumber }),
+      planConcept: day.planConcept || t('일정에 장소와 메모를 추가해보세요.'),
       schedules,
       routeSummary: {
         placeCount: schedules.filter((s) => s.type === 'PLACE').length,
@@ -90,7 +92,7 @@ export function adaptWorkspaceSnapshotToTimeline(
           schedules
             .map((s) => s.title)
             .slice(0, 4)
-            .join(' → ') || '등록된 장소 동선',
+            .join(' → ') || t('등록된 장소 동선'),
       },
     };
   });
@@ -99,14 +101,17 @@ export function adaptWorkspaceSnapshotToTimeline(
     id: snapshot.trip.id,
     revision: snapshot.trip.version,
     mode: 'my',
-    title: snapshot.trip.title,
+    title: tripTitle(snapshot.trip.title),
     country: snapshot.trip.country,
     city: snapshot.trip.city,
     periodText: `${snapshot.trip.startDate} - ${snapshot.trip.endDate}`,
-    badgeStepText: '내 여행계획',
-    badgeDurationText: `${nights}박 ${totalDays}일`,
-    guideDescription: `선택한 일정에 따라 ${days.length}개의 DAY가 생성되었습니다. 장소와 메모를 추가해보세요.`,
-    executionCtaLabel: '여행 일정 열기',
+    badgeStepText: t('내 여행계획'),
+    badgeDurationText: t('{p0}박 {p1}일', { p0: nights, p1: totalDays }),
+    guideDescription: t(
+      '선택한 일정에 따라 {p0}개의 DAY가 생성되었습니다. 장소와 메모를 추가해보세요.',
+      { p0: days.length },
+    ),
+    executionCtaLabel: t('여행 일정 열기'),
     days,
   };
 }
@@ -162,7 +167,7 @@ export function adaptCommunityPostToTimeline(
     const tabLabel =
       mode === 'curated'
         ? `DAY ${day.dayNumber}`
-        : `DAY ${day.dayNumber} (${day.dayNumber}일차)`;
+        : t('DAY {p0} ({p0}일차)', { p0: day.dayNumber });
 
     return {
       id: `day-${day.dayNumber}`,
@@ -177,7 +182,7 @@ export function adaptCommunityPostToTimeline(
       dayNumber: day.dayNumber,
       dateText: day.date,
       tabLabel,
-      planTitle: day.planTitle || `DAY ${day.dayNumber} 여행계획`,
+      planTitle: day.planTitle || t('DAY {p0} 여행계획', { p0: day.dayNumber }),
       planConcept: day.planConcept || '',
       schedules,
       routeSummary: {
@@ -186,7 +191,7 @@ export function adaptCommunityPostToTimeline(
           schedules
             .map((s) => s.title)
             .slice(0, 4)
-            .join(' → ') || '추천 동선',
+            .join(' → ') || t('추천 동선'),
       },
     };
   });
@@ -202,13 +207,15 @@ export function adaptCommunityPostToTimeline(
     country: post.snapshot.country,
     city: post.snapshot.city,
     periodText: `${post.snapshot.startDate} - ${post.snapshot.endDate}`,
-    badgeStepText: isCurated ? '에디터 픽 · 테마 코스' : '공개된 여행계획',
-    badgeDurationText: `${nights}박 ${totalDays}일`,
+    badgeStepText: isCurated
+      ? t('에디터 픽 · 테마 코스')
+      : t('공개된 여행계획'),
+    badgeDurationText: t('{p0}박 {p1}일', { p0: nights, p1: totalDays }),
     guideDescription: post.body || '',
     authorName: post.author,
     executionCtaLabel: isCurated
-      ? '이 코스로 내 여행 만들기'
-      : '내 여행으로 일정 담기',
+      ? t('이 코스로 내 여행 만들기')
+      : t('내 여행으로 일정 담기'),
     days,
   };
 }

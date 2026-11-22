@@ -22,7 +22,7 @@ export default function TripPlanningProgress({
           borderWidth: 1,
           borderRadius: 16,
           padding: 16,
-          gap: 10,
+          gap: 12,
         },
       ]}
     >
@@ -33,7 +33,7 @@ export default function TripPlanningProgress({
           alignItems: 'center',
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View
             style={{
               width: 20,

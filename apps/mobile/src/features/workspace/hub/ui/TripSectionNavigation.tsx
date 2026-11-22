@@ -1,6 +1,7 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import DesignButton from '@/components/ui/DesignButton';
@@ -78,7 +79,7 @@ function SectionButton({
   // 일반 버튼과 같은 눌림·초점 토큰을 사용한다.
   const [focused, setFocused] = useState(false);
   return (
-    <Pressable
+    <CompactPressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
@@ -100,7 +101,7 @@ function SectionButton({
       }}
     >
       <Text style={[s.label, selected && s.selectedLabel]}>{t(label)}</Text>
-    </Pressable>
+    </CompactPressable>
   );
 }
 
@@ -224,6 +225,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
     width: '100%',
+    // 칩의 터치 영역 여백만큼 겹쳐 위아래 줄 사이가 벌어지지 않게 한다.
+    marginTop: -8,
   },
   leftGroup: {
     flexDirection: 'row',
@@ -232,9 +235,9 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
   },
   pill: {
-    minHeight: 48,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -244,8 +247,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   selectedPill: {
-    backgroundColor: colors.brandCoral,
-    borderColor: colors.brandCoral,
+    backgroundColor: colors.selectedSurface,
+    borderColor: colors.selected,
   },
   pressed: { opacity: 0.88 },
   focused: { outlineColor: colors.focus, outlineWidth: 2, outlineOffset: 2 },
@@ -257,7 +260,7 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   selectedLabel: {
-    color: '#FFFFFF',
+    color: colors.selected,
     fontWeight: '700',
   },
   groupHeader: {
@@ -266,6 +269,6 @@ const s = StyleSheet.create({
     lineHeight: 18,
     fontWeight: '700',
     marginTop: 8,
-    marginBottom: 2,
+    marginBottom: 4,
   },
 });

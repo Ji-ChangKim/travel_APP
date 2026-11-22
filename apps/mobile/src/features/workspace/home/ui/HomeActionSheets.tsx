@@ -6,7 +6,7 @@ import ActionSheet from '@/components/ui/ActionSheet';
 import Text from '@/components/ui/AppText';
 import DesignButton from '@/components/ui/DesignButton';
 import HaruState from '@/components/feedback/HaruState';
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import { openGuideSource } from '../../community/manager/openGuideSource';
 import LegacyDraftImport from '../../planning/ui/LegacyDraftImport';
 import { OFFICIAL_TRANSPORT_GUIDES } from '../model/homeConciergeCatalog';
@@ -153,7 +153,7 @@ function ReceiptSelectSheet({
           return (
             <DesignButton
               key={trip.id}
-              label={trip.title || t('새 여행 계획')}
+              label={tripTitle(trip.title) || t('새 여행 계획')}
               onPress={() => {
                 // 시트를 닫고 선택한 여행의 비용 탭을 연다.
                 onClose();
@@ -212,7 +212,7 @@ function ChecklistSelectSheet({
           return (
             <DesignButton
               key={trip.id}
-              label={`${trip.title || t('새 여행 계획')} · ${t('체크리스트 열기')}`}
+              label={`${tripTitle(trip.title) || t('새 여행 계획')} · ${t('체크리스트 열기')}`}
               onPress={() => {
                 // 시트를 닫고 해당 여행의 체크리스트 섹션으로 이동한다.
                 onClose();

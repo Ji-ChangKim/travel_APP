@@ -12,15 +12,35 @@ export function isGoogleMapsUrl(url: URL): boolean {
       /^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) ||
       (url.hostname === 'goo.gl' &&
         /^\/maps\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) ||
-      ([
-        'google.com',
-        'www.google.com',
-        'maps.google.com',
-        'www.google.co.kr',
-        'www.google.co.jp',
-      ].includes(url.hostname) &&
-        /^\/maps(?:\/|$)/.test(url.pathname)))
+      (googleHost.test(url.hostname) &&
+        (/^\/maps(?:\/|$)/.test(url.pathname) ||
+          (url.hostname.startsWith('maps.') && url.pathname === '/'))))
   );
+}
+
+// 단축 주소는 여행 중인 나라의 Google 도메인(google.de, google.com.au 등)으로 이동한다.
+const googleHost =
+  /^(?:www\.|maps\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/;
+
+// 서버나 기기가 목적지를 확인해야 하는 단축 주소인지 판별한다.
+export function isShortMapsUrl(url: URL): boolean {
+  return url.hostname === 'maps.app.goo.gl' || url.hostname === 'goo.gl';
+}
+
+// 기기에서 단축 주소를 따라가 검증된 Google 지도 주소만 돌려준다.
+export async function resolveShortMapsUrl(
+  url: URL,
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<URL> {
+  const response = await fetcher(url.href, { signal });
+  const landed = new URL(response.url || url.href);
+  // 동의 화면을 거치면 원래 목적지는 continue 값에 들어 있다.
+  const target =
+    landed.hostname === 'consent.google.com'
+      ? landed.searchParams.get('continue') || ''
+      : landed.href;
+  return new URL(mapsShareUrlSchema.parse(target));
 }
 
 export const mapsShareUrlSchema = z
@@ -52,10 +72,15 @@ export const mapsSharePreviewSchema = z
       .string()
       .regex(/^[A-Za-z0-9_-]{1,200}$/)
       .or(z.literal('')),
+    address: z.string().trim().max(300).optional(),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
   })
   .refine((value) => {
-    // 장소 이름 또는 ID가 없는 목록은 개별 장소로 가장하지 않는다.
-    return Boolean(value.query || value.googlePlaceId);
+    // 이름·ID·좌표가 모두 없는 목록은 개별 장소로 가장하지 않는다.
+    return Boolean(
+      value.query || value.googlePlaceId || value.latitude !== undefined,
+    );
   });
 
 // 공유 문장에서 한 개의 지도 링크만 추출하고 길이·주소를 검증한다.
@@ -82,20 +107,67 @@ function singleSharedUrl(urls: string[]): string {
 export function mapsSharePreview(
   url: URL,
 ): z.infer<typeof mapsSharePreviewSchema> {
-  // 좌표와 임의 데이터 식별자는 Google 장소 ID로 추측하지 않는다.
+  const named =
+    url.searchParams.get('query') ||
+    url.searchParams.get('q') ||
+    decodePlaceName(url.pathname);
+  const label = coordinatePair(named) ? '' : named;
+  const [query = '', ...address] = label.split(',').map((part) => part.trim());
+  // 임의 데이터 식별자는 Google 장소 ID로 추측하지 않는다.
   return mapsSharePreviewSchema.parse({
-    query:
-      url.searchParams.get('query') ||
-      url.searchParams.get('q') ||
-      decodePlaceName(url.pathname),
+    query,
     googlePlaceId: url.searchParams.get('query_place_id') || '',
+    ...(address.length ? { address: address.join(', ') } : {}),
+    ...mapsCoordinates(url, named),
   });
 }
 
-// 지도 장소 경로의 표시 이름을 사람이 확인할 검색어로 변환한다.
+// 공유문에 함께 온 장소 이름·주소를 주소에서 읽은 후보보다 우선한다.
+export function sharedMapsPreview(
+  text: string,
+  url: URL,
+): z.infer<typeof mapsSharePreviewSchema> {
+  const preview = mapsSharePreview(url);
+  const [name, address] = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !/https?:\/\//.test(line));
+  return mapsSharePreviewSchema.parse({
+    ...preview,
+    query: name?.slice(0, 200) || preview.query,
+    address: address?.slice(0, 300) || preview.address,
+  });
+}
+
+// 정확한 장소 좌표(!3d!4d)를 지도 화면 중심(@)보다 먼저 사용한다.
+function mapsCoordinates(url: URL, named: string) {
+  const exact = [
+    ...url.href.matchAll(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/g),
+  ].at(-1);
+  const pair =
+    (exact && [exact[1]!, exact[2]!]) ||
+    coordinatePair(named) ||
+    coordinatePair(url.searchParams.get('ll') || '') ||
+    url.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)?.slice(1, 3);
+  if (!pair) return {};
+  const [latitude, longitude] = pair.map(Number);
+  return Math.abs(latitude!) <= 90 && Math.abs(longitude!) <= 180
+    ? { latitude, longitude }
+    : {};
+}
+
+// ‘위도,경도’ 형식의 값만 좌표로 읽는다.
+function coordinatePair(value: string): string[] | undefined {
+  return value
+    .trim()
+    .match(/^(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)$/)
+    ?.slice(1, 3);
+}
+
+// 지도 장소·검색 경로의 표시 이름을 사람이 확인할 검색어로 변환한다.
 function decodePlaceName(path: string): string {
   // 인코딩이 깨진 경로는 입력 오류로 처리한다.
   return decodeURIComponent(
-    path.match(/^\/maps\/place\/([^/]+)/)?.[1] || '',
+    path.match(/^\/maps\/(?:place|search)\/([^/@]+)/)?.[1] || '',
   ).replace(/\+/g, ' ');
 }

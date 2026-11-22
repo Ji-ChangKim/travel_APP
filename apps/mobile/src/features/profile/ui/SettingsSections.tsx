@@ -89,7 +89,7 @@ export function SettingsPreferencesSection({
       <Text style={styles.sectionTitle}>{t('앱 환경설정')}</Text>
       <LanguagePicker />
       {(trips.length > 0 || visits.length > 0) && (
-        <View style={[styles.listCard, { marginTop: 10 }]}>
+        <View style={[styles.listCard, { marginTop: 12 }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('이 기기에 저장한 이전 기록 보기')}

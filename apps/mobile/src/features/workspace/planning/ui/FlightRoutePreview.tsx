@@ -81,7 +81,7 @@ const s = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
   },
-  airport: { flex: 1, minWidth: 0, gap: 5 },
+  airport: { flex: 1, minWidth: 0, gap: 4 },
   right: { alignItems: 'flex-end' },
   label: { fontSize: 14, lineHeight: 22, color: colors.muted },
   time: {
@@ -100,6 +100,6 @@ const s = StyleSheet.create({
   },
   code: { fontSize: 16, fontWeight: '700', color: colors.text },
   name: { fontSize: 14, lineHeight: 22, color: colors.muted },
-  connector: { flexDirection: 'row', gap: 5, alignItems: 'center', width: 54 },
+  connector: { flexDirection: 'row', gap: 4, alignItems: 'center', width: 54 },
   line: { flex: 1, height: 1, backgroundColor: colors.border },
 });

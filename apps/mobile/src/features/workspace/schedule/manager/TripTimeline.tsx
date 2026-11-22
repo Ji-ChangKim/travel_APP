@@ -1,5 +1,6 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import DesignButton from '@/components/ui/DesignButton';
@@ -69,6 +70,7 @@ export function TripDayStrip({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={s.dayStrip}
       contentContainerStyle={s.days}
       accessibilityLabel={t('여행 날짜 선택')}
     >
@@ -89,9 +91,9 @@ export function TripDayStrip({
         const countLabel = counts
           ? t('장소 {p0}개', { p0: counts[day.id] ?? 0 })
           : '';
-        // 선택한 일차를 코랄 채움형 카드로 강조해 표시한다.
+        // 선택한 일차를 규격의 네이비 채움형 카드로 강조해 표시한다.
         return (
-          <Pressable
+          <CompactPressable
             key={day.id}
             testID={`trip-day-card-${day.dayNumber}`}
             accessibilityRole="button"
@@ -126,7 +128,7 @@ export function TripDayStrip({
             >
               {`DAY ${day.dayNumber}`}
             </Text>
-          </Pressable>
+          </CompactPressable>
         );
       })}
     </ScrollView>

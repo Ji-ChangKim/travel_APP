@@ -29,6 +29,7 @@ function fetcher(calls: Request[]): typeof fetch {
                 id: 'test-place',
                 displayName: { text: '도쿄 식당' },
                 formattedAddress: '도쿄',
+                location: { latitude: 35.6586, longitude: 139.7454 },
               },
             ],
           },
@@ -79,7 +80,13 @@ test('지도 검색은 고정 endpoint·서버 키를 사용하고 키를 앱에
   assert.equal((await calls[0]!.json()).textQuery, '도쿄 식당');
   const body = (await response.json()) as { data: unknown };
   assert.deepEqual(body.data, [
-    { id: 'test-place', title: '도쿄 식당', address: '도쿄', attributions: [] },
+    {
+      id: 'test-place',
+      title: '도쿄 식당',
+      address: '도쿄',
+      location: { latitude: 35.6586, longitude: 139.7454 },
+      attributions: [],
+    },
   ]);
   assert.equal(JSON.stringify(body).includes('fixture-key'), false);
 });
@@ -98,6 +105,7 @@ test('구글 장소 상세는 고정 경로와 필드 마스크로 조회한다'
             id: 'test-place',
             displayName: { text: '도쿄 식당' },
             formattedAddress: '도쿄',
+            location: { latitude: 35.6586, longitude: 139.7454 },
           },
     );
   };
@@ -113,13 +121,18 @@ test('구글 장소 상세는 고정 경로와 필드 마스크로 조회한다'
   );
   assert.equal(
     calls[0]!.headers.get('X-Goog-FieldMask'),
-    'id,displayName,formattedAddress,attributions',
+    'id,displayName,formattedAddress,location,attributions',
   );
   assert.equal(calls[0]!.headers.get('X-Goog-Api-Key'), 'fixture-key');
-  assert.equal(
-    JSON.stringify(await response.json()).includes('fixture-key'),
-    false,
-  );
+  const body = (await response.json()) as { data: unknown };
+  assert.deepEqual(body.data, {
+    id: 'test-place',
+    title: '도쿄 식당',
+    address: '도쿄',
+    location: { latitude: 35.6586, longitude: 139.7454 },
+    attributions: [],
+  });
+  assert.equal(JSON.stringify(body).includes('fixture-key'), false);
 });
 // 지도 공급자의 리다이렉트도 다른 호스트로 따라가지 않는다.
 test('장소 검색·상세는 Workers 호환 모드로 리다이렉트를 거부한다', async () => {

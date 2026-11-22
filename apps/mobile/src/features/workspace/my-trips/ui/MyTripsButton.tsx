@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import CompactPressable from '@/components/ui/CompactPressable';
 import { myTripsColors } from '../styles/myTripsStyles';
 
-// 시안의 보이는 크기를 유지하면서 작은 칩의 상하 터치 영역을 넓힌다.
+// 칩은 공통 규격대로 작게 보여 주고 터치 영역은 48dp를 유지한다.
 export default function MyTripsButton({
   label,
   children,
@@ -22,15 +23,15 @@ export default function MyTripsButton({
 }) {
   // 키보드 초점만 로컬 상태로 보관하고 데이터 변경은 전달받은 행동에 맡긴다.
   const [focused, setFocused] = useState(false);
+  const Button = compact ? CompactPressable : Pressable;
   return (
-    <Pressable
+    <Button
       accessibilityRole="button"
       accessibilityLabel={label}
       aria-selected={selected}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={compact ? { top: 10, bottom: 10 } : undefined}
       onFocus={() => {
         /* 초점을 표시한다. */ return setFocused(true);
       }}
@@ -48,6 +49,6 @@ export default function MyTripsButton({
       ]}
     >
       {children}
-    </Pressable>
+    </Button>
   );
 }

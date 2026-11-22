@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' },
   button: {
     minHeight: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: radii.button,
     backgroundColor: colors.surface,

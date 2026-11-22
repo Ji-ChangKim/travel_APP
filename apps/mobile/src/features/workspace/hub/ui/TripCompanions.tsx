@@ -38,7 +38,7 @@ export default function TripCompanions({
         {t('명')}
       </Text>
       <DesignButton
-        label={t('동행 보기 →')}
+        label={t('동행 보기')}
         size="chip"
         variant="quiet"
         accessibilityLabel={t('동행 보기')}

@@ -156,9 +156,9 @@ function addFieldError(
                   label: translatedFieldLabel(label),
                 })
               : /시간|시각/.test(label) && issue.code === 'invalid_string'
-                ? '시간은 00:00~23:59의 HH:mm 형식으로 입력해 주세요.'
+                ? t('시간은 00:00~23:59의 HH:mm 형식으로 입력해 주세요.')
                 : /[가-힣]/.test(issue.message)
-                  ? issue.message
+                  ? t(issue.message)
                   : t('{label} 항목을 확인해 주세요.', {
                       label: translatedFieldLabel(label),
                     }),

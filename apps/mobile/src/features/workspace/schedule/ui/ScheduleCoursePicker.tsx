@@ -43,8 +43,8 @@ export default function ScheduleCoursePicker({
       </Text>
       {guide?.places.map((place) => (
         <View key={place.title} style={s.place}>
-          <Text style={s.title}>{place.title}</Text>
-          <Text style={s.meta}>{place.description}</Text>
+          <Text style={s.title}>{t(place.title)}</Text>
+          <Text style={s.meta}>{t(place.description)}</Text>
           <DesignButton
             label={t('이 장소로 일정 작성')}
             accessibilityLabel={t('{p0} 일정 작성', { p0: place.title })}

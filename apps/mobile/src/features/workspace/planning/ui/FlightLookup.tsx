@@ -271,12 +271,12 @@ function LookupResults(
         </>
       )}
       {result?.notice ? (
-        <Text style={styles.subtitle}>{result.notice}</Text>
+        <Text style={styles.subtitle}>{t(result.notice)}</Text>
       ) : null}
       {result && (
         <Action
           label={t('항공편 정보: {p0} · {p1} 조회', {
-            p0: result.source,
+            p0: t(result.source),
             p1: result.checkedAt.slice(0, 10),
           })}
           variant="quiet"

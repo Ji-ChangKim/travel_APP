@@ -2,6 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -10,7 +12,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppModal from './AppModal';
 import Text from './AppText';
-import { colors, radii, typography } from '@/constants/theme';
+import {
+  numberToken,
+  transitRadius,
+  transitType,
+  useTransitTheme,
+} from '@/constants/transitTheme';
 
 type Props = {
   visible: boolean;
@@ -31,6 +38,7 @@ export default function CenteredNoticeModal({
   priority = 100,
 }: Props) {
   const { height } = useWindowDimensions();
+  const { color } = useTransitTheme();
   const insets = useSafeAreaInsets();
   // 비대칭 안전 영역에도 카드 중심을 옮기지 않고 양쪽에 같은 최소 여유를 확보한다.
   const vertical = Math.max(20, insets.top, insets.bottom);
@@ -52,7 +60,8 @@ export default function CenteredNoticeModal({
       accessibilityLabel={title}
       onRequestClose={onClose}
     >
-      <View
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={[
           styles.center,
           { paddingVertical: vertical, paddingHorizontal: horizontal },
@@ -64,6 +73,7 @@ export default function CenteredNoticeModal({
           accessibilityLiveRegion="assertive"
           style={[
             styles.card,
+            { backgroundColor: color.raised, borderColor: color.border },
             { maxHeight: Math.max(0, height - vertical * 2) },
           ]}
           testID="entry-notice-card"
@@ -92,7 +102,7 @@ export default function CenteredNoticeModal({
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </AppModal>
   );
 }
@@ -101,26 +111,24 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   card: {
     width: '100%',
-    maxWidth: 384,
-    backgroundColor: colors.surface,
-    borderRadius: radii.smallCard,
+    maxWidth: numberToken('component.dialog.maxWidth'),
+    borderRadius: transitRadius.sheet,
+    borderWidth: 1,
     overflow: 'hidden',
-    boxShadow: '0px 8px 24px #20324726',
   },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { padding: 24, gap: 16 },
   logo: { width: 80, height: (80 * 216) / 337, alignSelf: 'center' },
   title: {
-    fontSize: typography.headlineSmall.size,
-    lineHeight: typography.headlineSmall.lineHeight,
+    fontSize: transitType.section.fontSize,
+    lineHeight: transitType.section.lineHeight,
     fontWeight: '700',
     textAlign: 'center',
   },
   paragraphs: { gap: 4 },
   description: {
-    fontSize: typography.bodySmall.size,
-    lineHeight: typography.bodySmall.lineHeight,
-    color: colors.textSecondary,
+    fontSize: transitType.body.fontSize,
+    lineHeight: transitType.body.lineHeight,
     textAlign: 'center',
   },
 });

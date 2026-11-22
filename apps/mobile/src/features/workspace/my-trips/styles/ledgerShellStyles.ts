@@ -8,7 +8,7 @@ export const ledgerShellStyles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: ledgerControl.radius,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',

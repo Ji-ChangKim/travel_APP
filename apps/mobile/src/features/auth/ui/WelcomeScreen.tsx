@@ -1,4 +1,5 @@
-import { Animated, Image, Pressable, ScrollView, View } from 'react-native';
+import CompactPressable from '@/components/ui/CompactPressable';
+import { Animated, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -58,7 +59,7 @@ export default function WelcomeScreen() {
             {languages.map((code) => {
               const active = language === code;
               return (
-                <Pressable
+                <CompactPressable
                   key={code}
                   testID={`welcome-lang-${code}`}
                   accessibilityRole="button"
@@ -77,7 +78,7 @@ export default function WelcomeScreen() {
                   >
                     {languageNames[code]}
                   </Text>
-                </Pressable>
+                </CompactPressable>
               );
             })}
           </View>

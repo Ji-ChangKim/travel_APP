@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 export const scheduleStarters = [
   {
     key: 'stay',
@@ -31,6 +32,10 @@ export function starterValues(key?: ScheduleStarter): Record<string, string> {
     return item.key === key;
   });
   return starter
-    ? { title: starter.title, type: starter.type, timeSlot: starter.timeSlot }
+    ? {
+        title: t(starter.title),
+        type: starter.type,
+        timeSlot: starter.timeSlot,
+      }
     : {};
 }

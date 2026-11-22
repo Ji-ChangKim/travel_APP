@@ -1,18 +1,21 @@
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
 import { useLocale } from '@/features/localization/localeState';
-import { createContext, useContext } from 'react';
+import { Children, createContext, useContext, type ReactNode } from 'react';
 import {
   Platform,
   StyleSheet,
   Text as NativeText,
   type TextProps,
+  type TextStyle,
 } from 'react-native';
 import { colors, typography } from '@/constants/theme';
 import { AppFontsReady } from './AppFontProvider';
 import { appFontFamily } from './appFontFamily';
+import { keepKoreanWords } from './koreanLineBreak';
+import { useTransitTheme } from '@/constants/transitTheme';
 
 const TextAncestor = createContext(false);
-type Props = TextProps & { variant?: 'body' | 'navigation' };
+type Props = TextProps & { variant?: 'body' | 'navigation' | 'caption' };
 
 // 스타일이 없는 본문에도 공통 글자색과 행간을 적용한다.
 export default function AppText(props: Props) {
@@ -34,17 +37,26 @@ function TextView({
   fontsReady,
   style,
   variant = 'body',
+  children,
   ...props
 }: Props & { nested: boolean; fontsReady: boolean }) {
   const language = useLocale();
   const { fontScale } = useAppAccessibility();
+  const { color } = useTransitTheme();
   // 큰 글자는 보존하고 작은 안내와 중첩 날짜에도 최소 크기를 적용한다.
   return (
     <TextAncestor.Provider value>
       <NativeText
+        lineBreakStrategyIOS="hangul-word"
+        {...androidReadableText(children, props.accessibilityLabel)}
         {...props}
         style={[
           !nested && s.body,
+          !nested && { color: color.text },
+          !nested &&
+            Platform.OS === 'web' &&
+            language === 'ko' &&
+            webKoreanWords,
           style,
           nested &&
             StyleSheet.flatten(style)?.fontSize !== undefined && {
@@ -69,9 +81,35 @@ function TextView({
               lineHeight: textLineHeight(style, variant) * fontScale,
             },
         ]}
-      />
+      >
+        {Platform.OS === 'android' ? androidChildren(children) : children}
+      </NativeText>
     </TextAncestor.Provider>
   );
+}
+
+// 웹은 표준 속성으로 한글 단어를 유지하고, 너무 긴 단어만 칸 안에서 나눈다.
+const webKoreanWords = {
+  wordBreak: 'keep-all',
+  overflowWrap: 'anywhere',
+} as unknown as TextStyle;
+
+// Android 글자에만 줄바꿈 방지 문자를 넣는다. 중첩 글자는 각자 처리한다.
+function androidChildren(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    return typeof child === 'string' ? keepKoreanWords(child) : child;
+  });
+}
+
+// 화면 낭독기는 줄바꿈 방지 문자가 없는 원문을 읽게 한다.
+function androidReadableText(children: ReactNode, label?: string) {
+  if (Platform.OS !== 'android' || label !== undefined) return {};
+  const parts = Children.toArray(children);
+  return parts.every(
+    (part) => typeof part === 'string' || typeof part === 'number',
+  )
+    ? { accessibilityLabel: parts.join('') }
+    : {};
 }
 
 // 별도 행간이 없는 큰 글자도 위아래가 잘리지 않게 한다.
@@ -79,20 +117,22 @@ function textLineHeight(
   style: TextProps['style'],
   variant: Props['variant'],
 ): number {
-  // 작은 안내를 키울 때 행간도 함께 확보하고 메뉴만 20px을 허용한다.
+  // 작은 글자도 행간을 확보해 줄이 겹치지 않게 한다.
   return Math.max(
     StyleSheet.flatten(style)?.lineHeight ??
       Math.max(
         textSize(style, variant) >= 16 ? typography.bodyMedium.lineHeight : 20,
         Math.ceil(textSize(style, variant) * 1.4),
       ),
-    variant === 'navigation'
-      ? typography.navigation.lineHeight
-      : typography.bodySmall.lineHeight,
+    variant === 'caption'
+      ? 18
+      : variant === 'navigation'
+        ? typography.navigation.lineHeight
+        : typography.meta.lineHeight,
   );
 }
 
-// 보조 정보는 14px 이상이며 짧은 하단 메뉴만 13px을 허용한다.
+// 날짜·장소 같은 보조 정보는 13px까지 작게 쓰고 그보다 작게는 쓰지 않는다.
 function textSize(
   style: TextProps['style'],
   variant: Props['variant'],
@@ -100,9 +140,11 @@ function textSize(
   // 화면별 큰 글자 크기를 유지하고 작게 지정한 글자만 올린다.
   return Math.max(
     StyleSheet.flatten(style)?.fontSize ?? typography.bodyMedium.size,
-    variant === 'navigation'
-      ? typography.navigation.size
-      : typography.bodySmall.size,
+    variant === 'caption'
+      ? 12
+      : variant === 'navigation'
+        ? typography.navigation.size
+        : typography.meta.size,
   );
 }
 

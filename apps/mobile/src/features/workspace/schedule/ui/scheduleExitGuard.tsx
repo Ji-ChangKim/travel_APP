@@ -8,9 +8,10 @@ import { Platform } from 'react-native';
 import { useIsFocused, useNavigation } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { create } from 'zustand';
-import { ScheduleButton } from './ScheduleControls';
-import { scheduleStyles as s } from '../styles/scheduleTheme';
+import { transitType, useTransitTheme } from '@/constants/transitTheme';
 import { connectBrowserHistoryGuard } from '../../shared/manager/browserHistoryEvents';
+import DesignButton from '@/components/ui/DesignButton';
+import { tp } from '@/features/localization/plannerCopy';
 
 // 모든 작성 폼은 화면 전용 값만 비교하며 서버 계약을 변경하지 않는다.
 type EditableForm = {
@@ -26,6 +27,10 @@ type Guard = {
   pending: (() => void) | null;
   commit: boolean;
   discard: (() => void) | null;
+  save?: (() => Promise<boolean>) | null;
+  saveFailed?: boolean;
+  unresolved?: boolean;
+  permitted?: boolean;
 };
 const guard = create<Guard>(() => {
   // 작성 내용이나 계정 자료는 전역에 저장하지 않고 이탈 상태만 공유한다.
@@ -45,8 +50,8 @@ export function requestScheduleExit(action: () => void): void {
   // 이미 확인 중인 이동 대상을 연속 탭으로 교체하지 않는다.
   return guard.getState().busy || guard.getState().pending
     ? undefined
-    : guard.getState().blocked
-      ? guard.setState({ pending: action, commit: false })
+    : guard.getState().blocked && !guard.getState().permitted
+      ? guard.setState({ pending: action, commit: false, saveFailed: false })
       : action();
 }
 
@@ -59,6 +64,7 @@ export function completeFormExit(action: () => void): void {
     discard: null,
     pending: action,
     commit: true,
+    permitted: true,
   });
 }
 
@@ -84,6 +90,10 @@ function releaseGuard(owner: string): void {
         pending: null,
         commit: false,
         discard: null,
+        save: null,
+        saveFailed: false,
+        unresolved: false,
+        permitted: false,
       })
     : undefined;
 }
@@ -93,6 +103,7 @@ export function useScheduleExitGuard(
   form: EditableForm | null,
   busy: boolean,
   close: (form: null) => void,
+  save?: () => Promise<boolean>,
 ): void {
   // 계정별로 다시 마운트된 화면은 이전 화면의 기준값을 재사용하지 않는다.
   const owner = useId();
@@ -109,6 +120,11 @@ export function useScheduleExitGuard(
     return state.owner === owner && state.blocked;
   });
   usePreventRemove(focused && (blocked || busy), ({ data }) => {
+    // 이미 확인한 이동이 렌더 사이에 도착해도 같은 확인창으로 다시 가두지 않는다.
+    if (guard.getState().owner === owner && guard.getState().permitted) {
+      navigation.dispatch(data.action);
+      return;
+    }
     // 시스템 뒤로가기도 같은 확인 절차를 사용한다.
     return requestScheduleExit(() => {
       // 사용자가 확인한 원래 이동 요청만 재실행한다.
@@ -125,18 +141,25 @@ export function useScheduleExitGuard(
         guard.setState((state) => {
           // 같은 화면의 확인된 이동은 유지하고 다른 화면의 대기 이동은 폐기한다.
           return {
-            ...(state.owner === owner ? {} : { pending: null, commit: false }),
+            ...(state.owner === owner
+              ? {}
+              : { pending: null, commit: false, saveFailed: false }),
             owner,
+            permitted: state.owner === owner && state.permitted,
             title:
               kind === 'schedule'
                 ? '작성 중인 일정을 버릴까요?'
                 : '작성 중인 내용을 버릴까요?',
             blocked: Boolean(
               id &&
-              (baseline.current.values !== values ||
-                form?.values._authUnsaved === 'true'),
+              !(state.owner === owner && state.permitted) &&
+              (typeof form?.values._authUnsaved === 'string'
+                ? form.values._authUnsaved === 'true'
+                : baseline.current.values !== values),
             ),
             busy,
+            save,
+            unresolved: form?.values._saveUnknown === 'true',
             discard: id
               ? () => {
                   // 명시적으로 버린 폼만 닫고 원본·저장 요청은 삭제하지 않는다.
@@ -146,7 +169,7 @@ export function useScheduleExitGuard(
               : null,
           };
         }));
-  }, [owner, focused, id, kind, busy, values, close, form, revision]);
+  }, [owner, focused, id, kind, busy, values, close, form, revision, save]);
   useEffect(() => {
     // 같은 계정으로 돌아와도 해제된 화면의 대기 이동은 실행하지 않는다.
     return () => releaseGuard(owner);
@@ -263,6 +286,7 @@ function connectUnload(): () => void {
 
 // 전역 메뉴보다 위에서 계속 작성과 버리기를 선택하게 한다.
 export default function ScheduleExitDialog() {
+  const { color } = useTransitTheme();
   useLocale();
   useLayoutEffect(() => {
     // 화면 전환 중에도 같은 감시를 유지하며 진입점의 선행 구독에 검사기를 연결한다.
@@ -283,34 +307,86 @@ export default function ScheduleExitDialog() {
   return (
     <ActionSheet
       variant="confirm"
-      title={state.title}
+      title={t(state.title)}
       priority={100}
       visible={Boolean(state.pending && !state.commit)}
+      dismissDisabled={state.busy}
       onClose={() => {
         // 확인창만 닫고 원래 작성 내용은 유지한다.
         guard.setState({ pending: null });
       }}
     >
-      <Text style={s.body}>
-        {t(
-          '아직 저장하지 않은 내용이 있어요. 계속 작성하거나 내용을 버리고 이동할 수 있어요.',
-        )}
+      <Text
+        style={{
+          fontSize: transitType.body.fontSize,
+          lineHeight: transitType.body.lineHeight,
+          color: color.text,
+        }}
+      >
+        {state.unresolved
+          ? tp('savePendingCopy')
+          : t(
+              '아직 저장하지 않은 내용이 있어요. 계속 작성하거나 내용을 버리고 이동할 수 있어요.',
+            )}
       </Text>
-      <ScheduleButton
+      <DesignButton
         label={t('계속 작성')}
-        primary
+        disabled={state.busy}
+        variant="primary"
         onPress={() => {
           // 기존 입력과 선택한 삽입 순서를 그대로 유지한다.
           return guard.setState({ pending: null });
         }}
       />
-      <ScheduleButton
-        label={t('내용 버리고 이동')}
+      {state.save ? (
+        <DesignButton
+          label={tp('saveAndLeave')}
+          variant="primary"
+          disabled={state.busy}
+          onPress={() => {
+            const action = guard.getState().pending;
+            const save = guard.getState().save;
+            const owner = guard.getState().owner;
+            if (!save || !action || guard.getState().busy) return;
+            guard.setState({ busy: true, saveFailed: false });
+            void save()
+              .then((saved) => {
+                if (saved && guard.getState().pending === action)
+                  completeFormExit(action);
+                else if (
+                  guard.getState().owner === owner &&
+                  guard.getState().pending === action
+                )
+                  guard.setState({ saveFailed: true });
+              })
+              .catch(() => {
+                if (
+                  guard.getState().owner === owner &&
+                  guard.getState().pending === action
+                )
+                  guard.setState({ saveFailed: true });
+              })
+              .finally(() => {
+                if (
+                  guard.getState().owner === owner &&
+                  guard.getState().pending === action
+                )
+                  guard.setState({ busy: false });
+              });
+          }}
+        />
+      ) : null}
+      {state.saveFailed ? (
+        <Text accessibilityLiveRegion="polite">{tp('failedSave')}</Text>
+      ) : null}
+      <DesignButton
+        label={state.unresolved ? tp('checkLater') : t('내용 버리고 이동')}
+        disabled={state.busy}
         onPress={() => {
           // 명시적으로 버린 경우에만 요청한 화면으로 이동한다.
           return (
-            state.discard?.(),
-            guard.setState({ blocked: false, commit: true })
+            state.unresolved ? undefined : state.discard?.(),
+            guard.setState({ blocked: false, commit: true, permitted: true })
           );
         }}
       />

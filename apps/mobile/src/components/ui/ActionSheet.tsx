@@ -1,12 +1,19 @@
 import { t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Modal from './AppModal';
 import ScreenTitle from '../navigation/ScreenTitle';
 import HeaderAction from '../navigation/HeaderAction';
-import { colors } from '@/constants/theme';
+import { numberToken, useTransitTheme } from '@/constants/transitTheme';
 
 // 선택 목록은 하단 시트로, 한 번의 결정은 중앙 확인으로 표시한다.
 export default function ActionSheet({
@@ -29,6 +36,7 @@ export default function ActionSheet({
   useLocale();
   // 하단 시스템 영역과 키보드 탐색을 공통 모달 계층에서 보호한다.
   const insets = useSafeAreaInsets();
+  const { color } = useTransitTheme();
   function closeSheet(): void {
     // 확정 요청 처리 중에는 닫기·배경·시스템 뒤로로 중복 행동을 시작하지 않는다.
     return dismissDisabled ? undefined : onClose();
@@ -43,7 +51,10 @@ export default function ActionSheet({
       animationType={variant === 'confirm' ? 'fade' : 'slide'}
       onRequestClose={closeSheet}
     >
-      <View style={[s.layer, variant === 'confirm' && s.centerLayer]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[s.layer, variant === 'confirm' && s.centerLayer]}
+      >
         <Pressable
           testID="action-sheet-dismiss"
           accessible={false}
@@ -56,6 +67,11 @@ export default function ActionSheet({
           accessibilityViewIsModal
           style={[
             s.sheet,
+            {
+              backgroundColor: color.raised,
+              borderColor: color.border,
+              shadowColor: color.shadow,
+            },
             variant === 'confirm' && s.confirm,
             {
               paddingBottom: Math.max(16, insets.bottom),
@@ -63,11 +79,19 @@ export default function ActionSheet({
             },
           ]}
         >
-          {variant === 'sheet' && <View accessible={false} style={s.handle} />}
+          {variant === 'sheet' && (
+            <View
+              accessible={false}
+              style={[s.handle, { backgroundColor: color.control }]}
+            />
+          )}
           <ScrollView
             bounces={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={s.content}
+            contentContainerStyle={[
+              s.content,
+              variant === 'confirm' && s.confirmContent,
+            ]}
           >
             <View style={s.titleRow}>
               <ScreenTitle grow>{title}</ScreenTitle>
@@ -81,7 +105,7 @@ export default function ActionSheet({
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -91,10 +115,17 @@ const s = StyleSheet.create({
   centerLayer: { justifyContent: 'center', paddingHorizontal: 20 },
   confirm: {
     width: '100%',
-    maxWidth: 350,
+    maxWidth: numberToken('component.dialog.maxWidth'),
     alignSelf: 'center',
     borderRadius: 24,
-    paddingTop: 20,
+    paddingTop: numberToken('component.dialog.padding'),
+    elevation: numberToken('primitive.elevation.modal.nativeElevation'),
+    shadowOpacity: numberToken('primitive.elevation.modal.opacity'),
+    shadowRadius: numberToken('primitive.elevation.modal.blur'),
+    shadowOffset: {
+      width: 0,
+      height: numberToken('primitive.elevation.modal.y'),
+    },
   },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   sheet: {
@@ -102,23 +133,22 @@ const s = StyleSheet.create({
     maxWidth: 640,
     alignSelf: 'center',
     maxHeight: '90%',
-    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: '#000000',
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 24,
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    elevation: 4,
   },
   handle: {
-    width: 40,
+    width: numberToken('component.bottomSheet.handleWidth'),
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.mutedLight,
     alignSelf: 'center',
     marginVertical: 12,
   },
   content: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
+  confirmContent: {
+    paddingHorizontal: numberToken('component.dialog.padding'),
+  },
 });

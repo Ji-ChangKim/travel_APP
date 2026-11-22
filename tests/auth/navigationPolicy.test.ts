@@ -6,7 +6,14 @@ import {
 } from '../../apps/mobile/src/components/navigation/navigationPolicy';
 
 test('GNB는 최상위 탐색 경로에만 표시한다', () => {
-  for (const route of ['/', '/plans', '/my', '/community', '/footprints'])
+  for (const route of [
+    '/',
+    '/places',
+    '/plans',
+    '/my',
+    '/community',
+    '/footprints',
+  ])
     assert.equal(hasGlobalNavigation(route), true);
   for (const route of [
     '/new-trip',
@@ -22,7 +29,7 @@ test('GNB는 최상위 탐색 경로에만 표시한다', () => {
 });
 
 test('복구 오류는 MY·작성·개인 상세의 기존 헤더 역할을 유지한다', () => {
-  assert.equal(recoveryHeaderPolicy('/my').title, 'MY');
+  assert.equal(recoveryHeaderPolicy('/my').title, '계정');
   assert.equal(recoveryHeaderPolicy('/my').header, 'root');
   assert.equal(recoveryHeaderPolicy('/new-trip').header, 'task');
   assert.equal(recoveryHeaderPolicy('/trips/private-id').header, 'personal');

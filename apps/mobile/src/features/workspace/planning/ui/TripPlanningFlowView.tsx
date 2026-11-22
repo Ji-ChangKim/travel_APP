@@ -51,7 +51,7 @@ export function renderTripPlanning({
           ref={scroll}
           contentContainerStyle={[
             styles.content,
-            { maxWidth: 640, paddingBottom: 32 },
+            { maxWidth: 640, paddingBottom: 32, flexGrow: 1 },
           ]}
           keyboardShouldPersistTaps="handled"
         >

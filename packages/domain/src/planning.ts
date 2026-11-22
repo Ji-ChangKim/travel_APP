@@ -10,10 +10,70 @@ export interface TripDestination {
 
 export type TravelMode = 'WALK' | 'DRIVE' | 'TRANSIT';
 export interface TravelLeg {
+  review?: TransitReview;
   dayId: string;
   fromScheduleId: string;
   toScheduleId: string;
   mode: TravelMode;
+}
+export interface TransitReview {
+  status: 'unchecked' | 'sourceChecked' | 'needsRecheck';
+  sourceUrl: string;
+  sourceLabel: string;
+  travelMinutes: number | null;
+  walkingMinutes: number | null;
+  waitingMinutes: number | null;
+  transferMinutes: number | null;
+  departureTime: string;
+  arrivalTime: string;
+  arrivalDayOffset: number | null;
+  checkedAt: string | null;
+  forDate: string;
+  basis: string;
+  memo: string;
+}
+
+// 사용자 확인이 어떤 이용일·장소·시각·하루 조건을 대상으로 했는지 비교한다. 인증 증거가 아니다.
+export function travelReviewBasis(
+  snapshot: WorkspaceSnapshot,
+  leg: TravelLeg,
+): string {
+  const fields = (id: string) => {
+    const item = snapshot.itinerary.find((visit) => visit.id === id);
+    return item
+      ? [
+          item.id,
+          item.title,
+          item.address,
+          item.location,
+          item.timeSlot,
+          item.durationMinutes,
+        ]
+      : null;
+  };
+  const day = snapshot.days.find((item) => item.id === leg.dayId);
+  return JSON.stringify([
+    snapshot.trip.timezone,
+    day?.tripDate,
+    day?.conditions,
+    fields(leg.fromScheduleId),
+    fields(leg.toScheduleId),
+    leg.mode,
+  ]);
+}
+
+export function reviewedTravelLegs(snapshot: WorkspaceSnapshot): TravelLeg[] {
+  return (snapshot.travelLegs || [])
+    .filter((leg) => validTravelLeg(snapshot, leg))
+    .map((leg) => {
+      if (!leg.review || leg.review.status !== 'sourceChecked') return leg;
+      const day = snapshot.days.find((item) => item.id === leg.dayId);
+      return !day?.tripDate ||
+        leg.review.forDate !== day.tripDate ||
+        leg.review.basis !== travelReviewBasis(snapshot, leg)
+        ? { ...leg, review: { ...leg.review, status: 'needsRecheck' } }
+        : leg;
+    });
 }
 
 // 이전 여행도 임의 UUID를 만들지 않고 같은 대표 여행지로 읽는다.

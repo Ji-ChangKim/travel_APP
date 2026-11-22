@@ -72,7 +72,7 @@ export default function LoadingIndicator() {
 const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 8,
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',

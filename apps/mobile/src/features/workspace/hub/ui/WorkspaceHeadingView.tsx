@@ -1,10 +1,10 @@
-import { t } from '@/features/localization/translate';
+import CompactPressable from '@/components/ui/CompactPressable';
+import { t, tripTitle } from '@/features/localization/translate';
 import { returnToScreen } from '@/components/navigation/navigationModel';
 import Text from '@/components/ui/AppText';
 import { colors } from '@/constants/theme';
 
 import ScreenHeader from '@/components/navigation/ScreenHeader';
-import ScreenTitle from '@/components/navigation/ScreenTitle';
 import TripIcon from '@/components/icons/TripIcon';
 
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -65,19 +65,17 @@ function formatTripSchedulePillLabel(snapshot: WorkspaceSnapshot): string {
         ? fmt(startDate)
         : `${fmt(startDate)} ~ ${fmt(endDate)}`;
     const nightsDays = formatTripNightsDays(startDate, endDate);
-    return nightsDays
-      ? `${t('일정')} ${dateRange} (${nightsDays})`
-      : `${t('일정')} ${dateRange}`;
+    return nightsDays ? `${dateRange} · ${nightsDays}` : dateRange;
   }
   const dayCount = Math.max(1, snapshot.days.length);
   const duration =
     dayCount > 1
       ? t('{p0}박 {p1}일', { p0: dayCount - 1, p1: dayCount })
       : t('당일치기');
-  return `${t('일정')} (${duration})`;
+  return duration;
 }
 
-// 04_1 히어로 요약(1행: 여행 제목 + 우측 지도 버튼 / 2행: 좌측 동행 아바타 그룹 + [+] | 우측 일정 기간)을 표시한다.
+// 여행 기간과 동행·지도 진입을 카드 없이 한 줄로 표시한다. 여행 정보 수정은 더보기 메뉴에 있다.
 export function renderWorkspaceSummary({
   snapshot,
   router,
@@ -92,28 +90,66 @@ export function renderWorkspaceSummary({
   const scheduleLabel = formatTripSchedulePillLabel(snapshot);
   const locked = Boolean(busy || scanning || hasPending);
   const visibleMembers = snapshot.members.slice(0, 3);
+  const schedulePill =
+    owner && openDraft ? (
+      <Pressable
+        testID="trip-schedule-pill"
+        accessibilityRole="button"
+        accessibilityLabel={t('여행 기간 수정: {p0}', {
+          p0: scheduleLabel,
+        })}
+        disabled={locked}
+        onPress={() => {
+          // 일정 기간 문구를 눌러 여행 기간을 수정한다.
+          return openDraft('period');
+        }}
+        style={hub.summarySchedulePill}
+      >
+        <Text style={hub.summarySchedulePillText}>{scheduleLabel}</Text>
+      </Pressable>
+    ) : (
+      <View style={hub.summarySchedulePill} testID="trip-schedule-pill">
+        <Text style={hub.summarySchedulePillText}>{scheduleLabel}</Text>
+      </View>
+    );
 
   return (
     <View style={hub.tripHeader} testID="trip-overview-card">
-      <View style={hub.summaryTitleRow}>
-        <ScreenTitle grow>{snapshot.trip.title}</ScreenTitle>
+      <View style={hub.summaryRow}>
+        {schedulePill}
         <View style={hub.summaryTitleRight}>
-          {owner && openDraft ? (
-            <Pressable
-              testID="trip-overview-edit"
-              accessibilityRole="button"
-              accessibilityLabel={t('여행 기본 정보 수정')}
-              disabled={locked}
-              onPress={() => {
-                // 여행 타이틀 우측의 수정 버튼으로 기본 정보 편집 시트를 연다.
-                return openDraft('metadata');
-              }}
-              style={hub.editButton}
-            >
-              <TripIcon name="journal-outline" size={14} color={colors.muted} />
-              <Text style={hub.editButtonText}>{t('수정')}</Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            testID="trip-companion-badge"
+            accessibilityRole="button"
+            accessibilityLabel={t('동행 관리 ({p0})', {
+              p0: t('동행 {p0}명', {
+                p0: Math.max(1, snapshot.members.length),
+              }),
+            })}
+            disabled={locked || !setActiveSection}
+            onPress={() => {
+              // 동행 아바타를 눌러 동행 초대·관리 화면을 연다.
+              setActiveSection?.('companions');
+            }}
+            style={hub.avatarStackRow}
+          >
+            {(visibleMembers.length
+              ? visibleMembers
+              : [{ memberId: 'me', nickname: t('나') }]
+            ).map((member, index) => (
+              <View
+                key={member.memberId}
+                style={[hub.avatarCircle, index > 0 && hub.avatarOverlap]}
+              >
+                <Text style={hub.avatarInitialText}>
+                  {(member.nickname || '여행').slice(0, 1)}
+                </Text>
+              </View>
+            ))}
+            <View style={hub.avatarPlusCircle} aria-hidden>
+              <TripIcon name="plus-outline" size={13} color={colors.text} />
+            </View>
+          </Pressable>
           {setActiveSection ? (
             <Pressable
               testID="trip-hero-map-btn"
@@ -121,74 +157,15 @@ export function renderWorkspaceSummary({
               accessibilityLabel={t('동선 지도 보기')}
               disabled={locked}
               onPress={() => {
-                // 우측 상단 지도 아이콘 버튼으로 동선 지도 영역을 즉시 연다.
+                // 지도 진입은 이 버튼 하나로 모은다.
                 setActiveSection('map');
               }}
               style={hub.heroMapIconBtn}
             >
-              <TripIcon
-                name="map-outline"
-                size={18}
-                color={colors.brandCoral}
-              />
+              <TripIcon name="map-outline" size={20} color={colors.text} />
             </Pressable>
           ) : null}
         </View>
-      </View>
-      <View style={hub.summaryBottomRow}>
-        <Pressable
-          testID="trip-companion-badge"
-          accessibilityRole="button"
-          accessibilityLabel={t('동행 관리 ({p0})', {
-            p0: t('동행 {p0}명', {
-              p0: Math.max(1, snapshot.members.length),
-            }),
-          })}
-          disabled={locked || !setActiveSection}
-          onPress={() => {
-            // 좌측 동행 아바타 스택 및 [+] 버튼을 눌러 동행 초대/관리 화면을 연다.
-            setActiveSection?.('companions');
-          }}
-          style={hub.avatarStackRow}
-        >
-          {(visibleMembers.length
-            ? visibleMembers
-            : [{ memberId: 'me', nickname: t('나') }]
-          ).map((member, index) => (
-            <View
-              key={member.memberId}
-              style={[hub.avatarCircle, index > 0 && hub.avatarOverlap]}
-            >
-              <Text style={hub.avatarInitialText}>
-                {(member.nickname || '여행').slice(0, 1)}
-              </Text>
-            </View>
-          ))}
-          <View style={hub.avatarPlusCircle} aria-hidden>
-            <TripIcon name="plus-outline" size={13} color={colors.text} />
-          </View>
-        </Pressable>
-        {owner && openDraft ? (
-          <Pressable
-            testID="trip-schedule-pill"
-            accessibilityRole="button"
-            accessibilityLabel={t('여행 기간 수정: {p0}', {
-              p0: scheduleLabel,
-            })}
-            disabled={locked}
-            onPress={() => {
-              // 우측 일정 기간 문구를 눌러 여행 기간을 수정한다.
-              return openDraft('period');
-            }}
-            style={hub.summarySchedulePill}
-          >
-            <Text style={hub.summarySchedulePillText}>{scheduleLabel}</Text>
-          </Pressable>
-        ) : (
-          <View style={hub.summarySchedulePill} testID="trip-schedule-pill">
-            <Text style={hub.summarySchedulePillText}>{scheduleLabel}</Text>
-          </View>
-        )}
       </View>
       {presentation.phase === 'COMPLETED' && (
         <View style={hub.summaryBottomRow}>
@@ -276,7 +253,7 @@ export function renderWorkspaceFlightPrompt({
         </View>
       </View>
       {writable && (
-        <Pressable
+        <CompactPressable
           testID="trip-flight-add"
           accessibilityRole="button"
           accessibilityLabel={t('항공권 추가')}
@@ -289,7 +266,7 @@ export function renderWorkspaceFlightPrompt({
         >
           <TripIcon name="plus-outline" size={14} color={colors.brandCoral} />
           <Text style={hub.flightAddText}>{t('항공권 추가')}</Text>
-        </Pressable>
+        </CompactPressable>
       )}
     </View>
   );
@@ -327,7 +304,7 @@ export function renderWorkspaceHeader({
   return (
     id && (
       <ScreenHeader
-        title={snapshot?.trip.title || t('여행 일정')}
+        title={tripTitle(snapshot?.trip.title || '') || t('여행 일정')}
         backLabel={t('내 여행 목록')}
         disabled={
           busy || scanning || hasPending || Boolean(confirmation) || draftSaving

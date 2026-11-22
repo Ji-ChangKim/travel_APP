@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import type { WorkspaceSnapshot } from '@wherego/domain';
@@ -19,7 +19,7 @@ export default function PublishSummary({
   return (
     <View style={[l.card, { width: 300 }]}>
       <Text style={l.section}>{t('공개 범위 요약')}</Text>
-      <Text style={l.place}>{snapshot.trip.title}</Text>
+      <Text style={l.place}>{tripTitle(snapshot.trip.title)}</Text>
       <Text style={l.meta}>
         {t('선택 일정')} {chosen?.snapshot.itinerary.length || 0}
         {t('개 · 사진')} {chosen?.photoPaths.length || 0}

@@ -62,6 +62,6 @@ test('DEV01 명시한 작성 복귀는 오래된 초대보다 우선하며 저�
     authReturn('new-trip', undefined, '../private').tripId,
     undefined,
   );
-  assert.equal(isPublicBrowsePath('/new-trip'), true);
+  assert.equal(isPublicBrowsePath('/new-trip'), false);
   assert.equal(isPublicBrowsePath(`/trips/${id}`), false);
 });

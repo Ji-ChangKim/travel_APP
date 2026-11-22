@@ -12,7 +12,7 @@ export const schedulePageStyles = StyleSheet.create({
     alignSelf: 'center',
     paddingBottom: 32,
   },
-  section: { gap: 10 },
+  section: { gap: 8 },
   headingRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -24,7 +24,7 @@ export const schedulePageStyles = StyleSheet.create({
   headingLeft: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 140,
   },
@@ -49,8 +49,8 @@ export const schedulePageStyles = StyleSheet.create({
   },
   placeCountText: {
     color: colors.muted,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
@@ -78,8 +78,8 @@ export const schedulePageStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     minHeight: 54,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   dayPlanTitleText: {
     flex: 1,
@@ -110,7 +110,7 @@ export const schedulePageStyles = StyleSheet.create({
   body: { color: colors.text, fontSize: 16, lineHeight: 26 },
   meta: { color: colors.muted, fontSize: 14, lineHeight: 22, flexShrink: 1 },
   countBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.surfaceMuted,
@@ -124,14 +124,9 @@ export const schedulePageStyles = StyleSheet.create({
     fontWeight: '600',
   },
   empty: {
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    minHeight: 260,
+    paddingVertical: 32,
+    paddingHorizontal: 16,
     gap: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -145,8 +140,8 @@ export const schedulePageStyles = StyleSheet.create({
   keywordSection: {
     width: '100%',
     alignItems: 'center',
-    gap: 10,
-    marginTop: 6,
+    gap: 12,
+    marginTop: 8,
   },
   keywordHeader: {
     color: colors.muted,
@@ -164,10 +159,10 @@ export const schedulePageStyles = StyleSheet.create({
   keywordChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    gap: 8,
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -187,7 +182,7 @@ export const schedulePageStyles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     gap: 4,
-    marginTop: 6,
+    marginTop: 8,
   },
   templateLink: {
     flexDirection: 'row',
@@ -196,7 +191,7 @@ export const schedulePageStyles = StyleSheet.create({
     gap: 4,
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 9999,
   },
   templateLinkText: {
@@ -218,7 +213,7 @@ export const schedulePageStyles = StyleSheet.create({
     gap: 4,
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 9999,
   },
   secondaryGuideText: {
@@ -246,14 +241,14 @@ export const schedulePageStyles = StyleSheet.create({
   stop: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 8,
     minHeight: 64,
-    paddingVertical: 6,
+    paddingVertical: 4,
   },
   rail: {
     alignItems: 'center',
     width: 34,
-    paddingTop: 6,
+    paddingTop: 8,
   },
   topLine: {
     width: 2,
@@ -266,7 +261,7 @@ export const schedulePageStyles = StyleSheet.create({
   dottedRail: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 4,
     paddingVertical: 8,
   },
   railDot: {
@@ -302,18 +297,18 @@ export const schedulePageStyles = StyleSheet.create({
     fontWeight: '700',
   },
   featuredNumber: {
-    color: '#FFFFFF',
+    color: colors.actionForeground,
   },
   tagRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
     flex: 1,
   },
   categoryTagPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: colors.selectedSurface,
   },
@@ -324,8 +319,8 @@ export const schedulePageStyles = StyleSheet.create({
     fontWeight: '700',
   },
   reserveTagPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -339,7 +334,7 @@ export const schedulePageStyles = StyleSheet.create({
   },
   subTagPill: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 6,
     backgroundColor: colors.surfaceMuted,
   },
@@ -358,8 +353,8 @@ export const schedulePageStyles = StyleSheet.create({
   photoPreviewBox: {
     marginTop: 8,
     borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
     borderColor: colors.border,
@@ -376,7 +371,7 @@ export const schedulePageStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   compactEmptyDayText: {
     color: colors.muted,
@@ -390,7 +385,7 @@ export const schedulePageStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: 16,
-    gap: 10,
+    gap: 12,
   },
   detailSectionTitle: {
     color: colors.text,
@@ -401,7 +396,7 @@ export const schedulePageStyles = StyleSheet.create({
   starRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   starBtn: {
     minWidth: 48,
@@ -423,7 +418,7 @@ export const schedulePageStyles = StyleSheet.create({
     minHeight: 18,
   },
   distancePill: {
-    paddingVertical: 3,
+    paddingVertical: 4,
     paddingHorizontal: 4,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -438,7 +433,7 @@ export const schedulePageStyles = StyleSheet.create({
   },
   editHeaderBtn: {
     minHeight: 48,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -457,9 +452,8 @@ export const schedulePageStyles = StyleSheet.create({
   card: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 8,
+    paddingVertical: 4,
     paddingLeft: 4,
-    gap: 4,
   },
   selected: {
     backgroundColor: colors.selectedSurface,
@@ -483,10 +477,17 @@ export const schedulePageStyles = StyleSheet.create({
     lineHeight: 24,
     fontWeight: '700',
   },
+  timelineTitleFlex: { flex: 1, minWidth: 0 },
+  timelineMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   timelineRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
   },
   chevronButton: {
     minWidth: 48,
@@ -497,7 +498,7 @@ export const schedulePageStyles = StyleSheet.create({
   },
   timelineDetailBlock: {
     gap: 4,
-    paddingBottom: 6,
+    paddingBottom: 8,
   },
   timelineDetailText: {
     color: colors.muted,
@@ -509,15 +510,15 @@ export const schedulePageStyles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
-    marginTop: 2,
+    marginTop: 4,
   },
   timelineDirectionsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     minHeight: 48,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 8,
   },
   timelineDirectionsText: {
@@ -530,14 +531,14 @@ export const schedulePageStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
     flex: 1,
   },
   timePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
+    gap: 4,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
     backgroundColor: colors.selectedSurface,
@@ -552,7 +553,7 @@ export const schedulePageStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
     backgroundColor: colors.surfaceMuted,
@@ -568,14 +569,14 @@ export const schedulePageStyles = StyleSheet.create({
   recordBadgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 2,
+    gap: 8,
+    marginTop: 4,
   },
   recordBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
+    gap: 4,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
     backgroundColor: colors.surfaceMuted,
@@ -592,12 +593,12 @@ export const schedulePageStyles = StyleSheet.create({
     gap: 8,
     minHeight: 48,
     borderRadius: 10,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
   addressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   memoBox: {
     backgroundColor: colors.surfaceMuted,
@@ -608,7 +609,7 @@ export const schedulePageStyles = StyleSheet.create({
   cardFooter: {
     borderTopWidth: 1,
     borderTopColor: colors.surfaceMuted,
-    paddingTop: 6,
+    paddingTop: 8,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',

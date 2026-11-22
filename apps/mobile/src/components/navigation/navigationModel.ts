@@ -4,38 +4,29 @@ import type { Href, useRouter } from 'expo-router';
 export const navigationItems = [
   {
     key: 'home',
-    label: '홈',
+    label: '내 여행',
     path: '/(tabs)',
     match: '/',
-    icon: 'home-outline',
-    activeIcon: 'home',
+    icon: 'albums-outline',
+    activeIcon: 'albums-outline',
     isAction: false,
   },
   {
-    key: 'plans',
-    label: '내 여행',
-    path: '/(tabs)/plans',
-    match: '/plans',
-    icon: 'briefcase-outline',
-    activeIcon: 'briefcase',
-    isAction: false,
-  },
-  {
-    key: 'footprints',
-    label: '커뮤니티',
-    path: '/(tabs)/footprints',
-    match: '/footprints',
-    icon: 'chatbubbles-outline',
-    activeIcon: 'chatbubbles',
+    key: 'places',
+    label: '장소 찾기',
+    path: '/(tabs)/places',
+    match: '/places',
+    icon: 'map-outline',
+    activeIcon: 'map-outline',
     isAction: false,
   },
   {
     key: 'my',
-    label: 'MY',
+    label: '계정',
     path: '/(tabs)/my',
     match: '/my',
     icon: 'person-outline',
-    activeIcon: 'person',
+    activeIcon: 'person-outline',
     isAction: false,
   },
 ] as const;
@@ -45,7 +36,7 @@ export type NavigationItem = (typeof navigationItems)[number];
 // 기존 공개 목록 주소도 발자국 탭 하나에 대응시킨다.
 export function isNavigationSelected(path: string, match: string): boolean {
   // 상세에서는 별도 표시 정책이 GNB를 숨기므로 선택 계산만 공유한다.
-  return path === match || (match === '/footprints' && path === '/community');
+  return path === match;
 }
 
 // 직접 링크에는 고정 복귀를, 앱 안에서 들어온 상세에는 실제 이전 화면을 사용한다.

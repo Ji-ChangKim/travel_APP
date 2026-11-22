@@ -4,7 +4,6 @@ import { fetchUserProfile } from '@/services/profileService';
 import { pendingAuthDestination } from '@/features/workspace/hub/model/mapsShare';
 import { authReturn, authReturnPath, type AuthReturn } from './authReturn';
 import {
-  localGuestTrips,
   linkedGuestTrip,
   linkedGuestTarget,
 } from '@/services/guestImportService';
@@ -69,11 +68,6 @@ export function completedDestination(
   context: AuthReturn = {},
 ): Promise<Href> {
   const account = useTripStore.getState().currentUser;
-  if (needsProfileSetup(account))
-    return Promise.resolve({
-      pathname: '/profile-setup',
-      params: authReturn(next, destination, tripId, context),
-    });
   if (
     !linkChecked &&
     account &&
@@ -81,25 +75,7 @@ export function completedDestination(
     next !== 'community' &&
     next !== 'account'
   ) {
-    return localGuestTrips().then(async (local) => {
-      const needsLink =
-        local &&
-        (
-          await Promise.all(
-            local.document.trips.map(
-              async (item) =>
-                !(await linkedGuestTrip(account.id, item.trip.id)),
-            ),
-          )
-        ).some(Boolean);
-      if (needsLink)
-        return {
-          pathname: '/login',
-          params: {
-            ...authReturn(next, destination, tripId, context),
-            link: '1',
-          },
-        };
+    return Promise.resolve().then(async () => {
       const serverTrip = tripId && (await linkedGuestTrip(account.id, tripId));
       const targetRef = tripId
         ? await linkedGuestTarget(account.id, tripId, context.targetRef)

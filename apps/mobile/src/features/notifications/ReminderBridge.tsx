@@ -1,3 +1,4 @@
+import { placeName, t, tripTitle } from '@/features/localization/translate';
 import { tripListQueryOptions } from '../workspace/shared/manager/tripQueries';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -152,8 +153,11 @@ function replaceReminders(id: string, trips: Trips): Promise<unknown> {
                 return Notifications.scheduleNotificationAsync({
                   identifier: `tripprint:${id}:${trip.id}`,
                   content: {
-                    title: '오늘 여행을 떠나요',
-                    body: `${trip.title} · ${trip.city} 일정을 확인해 보세요.`,
+                    title: t('오늘 여행을 떠나요'),
+                    body: t('{p0} · {p1} 일정을 확인해 보세요.', {
+                      p0: tripTitle(trip.title),
+                      p1: placeName(trip.city),
+                    }),
                     data: { tripId: trip.id },
                   },
                   trigger: {

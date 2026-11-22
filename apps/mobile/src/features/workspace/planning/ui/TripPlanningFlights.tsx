@@ -1,4 +1,4 @@
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import Text from '@/components/ui/AppText';
 
 import { View } from 'react-native';
@@ -26,6 +26,7 @@ export default function TripPlanningFlights({
         <Text>
           {[props.form.values.country, props.form.values.city]
             .filter(Boolean)
+            .map(placeName)
             .join(' · ')}
         </Text>
         <Text style={styles.subtitle}>

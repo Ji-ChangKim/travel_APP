@@ -34,7 +34,7 @@ export const tripDetailStyles = StyleSheet.create({
     gap: 8,
   },
   badge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     backgroundColor: colors.selectedSurface,
     borderRadius: 999,

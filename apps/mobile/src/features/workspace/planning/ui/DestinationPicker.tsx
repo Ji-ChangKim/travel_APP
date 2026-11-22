@@ -1,5 +1,5 @@
-import { t } from '@/features/localization/translate';
-import { useLocale } from '@/features/localization/localeState';
+import { getLocale, useLocale } from '@/features/localization/localeState';
+import { placeName, t } from '@/features/localization/translate';
 import { countryCities } from '../model/destinationCatalog';
 import TextInput from '@/components/ui/DesignInput';
 import Text from '@/components/ui/AppText';
@@ -58,19 +58,27 @@ export default function DestinationPicker({
         }),
     ),
   ];
-  const visible = countries.filter((item) => {
-    // 직접 입력 중에는 대륙 필터를 넘어 모든 나라를 찾는다.
-    return (
-      Boolean(query.trim()) ||
-      (countryRegion(item.code).continent === continent &&
-        (!region || countryRegion(item.code).region === region))
-    );
-  });
+  const visible = countries
+    .filter((item) => {
+      // 직접 입력 중에는 대륙 필터를 넘어 모든 나라를 찾는다.
+      return (
+        Boolean(query.trim()) ||
+        (countryRegion(item.code).continent === continent &&
+          (!region || countryRegion(item.code).region === region))
+      );
+    })
+    .sort((left, right) => {
+      // 화면에 보이는 언어의 이름 순서로 나라를 찾기 쉽게 한다.
+      return placeName(left.country).localeCompare(
+        placeName(right.country),
+        getLocale(),
+      );
+    });
   const cities = (countryCities[country] || []).filter((city) => {
     // 도시에도 같은 초성 검색을 적용한다.
-    return matchesDestination(city, query);
+    return matchesDestination(`${city} ${placeName(city)}`, query);
   });
-  const error = kind === 'country' ? countryInputError(query) : '';
+  const error = kind === 'country' ? t(countryInputError(query)) : '';
   return (
     <>
       <SafeAreaView style={s.screen}>
@@ -170,7 +178,7 @@ export default function DestinationPicker({
             ? visible.map((item) => (
                 <View key={item.code} style={styles.card}>
                   <DesignButton
-                    label={item.country}
+                    label={placeName(item.country)}
                     disabled={locked}
                     onPress={() => {
                       /* 정식 국가 이름 하나만 입력에 적용한다. */ return onSelect(
@@ -179,15 +187,15 @@ export default function DestinationPicker({
                     }}
                   />
                   <Text style={styles.subtitle}>
-                    {countryRegion(item.code).continent} ·{' '}
-                    {countryRegion(item.code).region}
+                    {t(countryRegion(item.code).continent)} ·{' '}
+                    {t(countryRegion(item.code).region)}
                   </Text>
                 </View>
               ))
             : cities.map((city) => (
                 <Action
                   key={city}
-                  label={city}
+                  label={placeName(city)}
                   onPress={() => {
                     // 선택한 도시만 적용한다.
                     return onSelect(city);

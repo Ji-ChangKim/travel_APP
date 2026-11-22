@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isDecimalCurrency } from '@wherego/domain';
 import { flightDetailsSchema } from './flight';
+import { dayConditionsSchema, plannerSaveSchema } from './planner';
 import {
   destinationsInputSchema,
   travelLegSchema,
@@ -187,6 +188,9 @@ export const receiptInputSchema = z
 // 명령별 허용 필드와 기본값을 서버와 화면에서 함께 사용한다.
 export const workspaceCommandSchema = z.discriminatedUnion('operation', [
   z
+    .object({ operation: z.literal('planner.save'), input: plannerSaveSchema })
+    .strict(),
+  z
     .object({
       operation: z.literal('day.plan'),
       input: z
@@ -349,14 +353,16 @@ export const reportSchema = z
 
 // 불완전한 서버 결과를 화면 데이터로 사용하지 않는다.
 export const workspaceTripSchema = z.object({
+  dateMode: z.enum(['fixed', 'undated']).optional(),
+  dayCount: z.number().int().min(1).max(30).optional(),
   destinations: tripDestinationsSchema.optional(),
   id: foundationUuidSchema,
   ownerId: foundationUuidSchema,
   title: z.string(),
   country: z.string(),
   city: z.string(),
-  startDate: calendarDateSchema,
-  endDate: calendarDateSchema,
+  startDate: z.union([calendarDateSchema, z.literal('')]),
+  endDate: z.union([calendarDateSchema, z.literal('')]),
   timezone: z.string(),
   defaultCurrency: supportedCurrencySchema,
   coverColor: z.string(),
@@ -371,7 +377,8 @@ export const workspaceSnapshotSchema = z.object({
     z.object({
       id: foundationUuidSchema,
       dayNumber: z.number(),
-      tripDate: calendarDateSchema,
+      tripDate: z.union([calendarDateSchema, z.literal('')]),
+      conditions: dayConditionsSchema.optional(),
       destinationId: foundationUuidSchema.optional(),
       planTitle: z.string().max(200).optional(),
       planConcept: z.string().max(2000).optional(),
@@ -397,7 +404,7 @@ export const workspaceSnapshotSchema = z.object({
       location: scheduleLocationSchema.nullable().optional(),
       flight: flightDetailsSchema.nullable().optional(),
       planContent: schedulePlanContentSchema.nullable().optional(),
-      durationMinutes: z.number().int().min(1).max(1440).nullable().optional(),
+      durationMinutes: z.number().int().min(0).max(1440).nullable().optional(),
       category: z.string().trim().max(40).nullable().optional(),
       googlePlaceId: z
         .string()

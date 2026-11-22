@@ -1,5 +1,5 @@
 import { useLocale } from '@/features/localization/localeState';
-import { t } from '@/features/localization/translate';
+import { t, tripTitle } from '@/features/localization/translate';
 import Text from '@/components/ui/AppText';
 import { View } from 'react-native';
 import type { useRouter } from 'expo-router';
@@ -36,7 +36,7 @@ export default function HomeTripList({
       <Text accessibilityRole="header" style={s.sectionTitle}>
         {info.phase === 'IN_PROGRESS' ? t('오늘의 여행') : t('다음 여행 준비')}
       </Text>
-      <Text style={s.linkText}>{trip.title}</Text>
+      <Text style={s.linkText}>{tripTitle(trip.title)}</Text>
       <Text style={s.supporting}>
         {info.dates} · {info.label}
       </Text>

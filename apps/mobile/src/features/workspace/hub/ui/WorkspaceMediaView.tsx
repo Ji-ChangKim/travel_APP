@@ -57,7 +57,7 @@ export function renderWorkspacePhotos({
         ))}
         {mediaSelection.mediaEntries.map(
           ({ media, receipts, needsReceiptReview }) => (
-            <View key={media.id} style={{ gap: 10 }}>
+            <View key={media.id} style={{ gap: 12 }}>
               <ServerPhoto
                 userId={userId}
                 tripId={snapshot.trip.id}
@@ -148,20 +148,12 @@ export function renderWorkspaceCapture({
             }}
           />
         )}
+        {/* 영수증 등록 시트에서 촬영·앨범·직접 입력을 한 번에 고른다. */}
         <Action
-          label={t('영수증 촬영')}
+          label={t('영수증 등록')}
           disabled={!writable || busy || scanning || hasPending}
           onPress={() => {
-            // 촬영 안내를 확인한 뒤 실제 기기 카메라로 진행한다.
             return setShowReceiptCapture(true);
-          }}
-        />
-        <Action
-          label={t('영수증 사진 선택')}
-          disabled={!writable || busy || scanning || hasPending}
-          onPress={() => {
-            // 기존 촬영 영수증도 같은 확인 절차를 사용한다.
-            photo('receipt');
           }}
         />
       </View>

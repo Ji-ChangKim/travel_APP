@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import {
   FoundationClientError,
   foundationErrorCode,
@@ -19,7 +20,7 @@ export function workspaceError(
   operation: 'read' | 'write' = 'write',
 ): string {
   // 출처 불명의 한국어 예외도 그대로 보여주지 않아 파일·SQL·인증 원문을 숨긴다.
-  if (error instanceof UserFacingError) return error.message;
+  if (error instanceof UserFacingError) return t(error.message);
   if (error instanceof FoundationClientError)
     return httpFailure(error, operation);
   if (error instanceof Error && error.name === 'ZodError')

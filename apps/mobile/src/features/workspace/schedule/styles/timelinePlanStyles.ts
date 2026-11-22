@@ -48,8 +48,8 @@ export const timelinePlanStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: c.fixedDim,
   },
@@ -80,7 +80,7 @@ export const timelinePlanStyles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexWrap: 'wrap',
   },
   metaText: {
@@ -101,13 +101,13 @@ export const timelinePlanStyles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: c.muted,
-    marginTop: 2,
+    marginTop: 4,
   },
   // 2. 가로 DAY 탭 바
   dayTabContainer: {
     backgroundColor: c.background,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: c.borderDivider,
   },
@@ -117,9 +117,9 @@ export const timelinePlanStyles = StyleSheet.create({
     alignItems: 'center',
   },
   dayTab: {
-    minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: c.high,
     alignItems: 'center',
@@ -146,7 +146,7 @@ export const timelinePlanStyles = StyleSheet.create({
   // 3. DAY 서브 바
   subBar: {
     paddingHorizontal: 20,
-    marginTop: 14,
+    marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -154,7 +154,7 @@ export const timelinePlanStyles = StyleSheet.create({
   subBarLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
   },
   subBarNumberBadge: {
@@ -199,7 +199,7 @@ export const timelinePlanStyles = StyleSheet.create({
   // 4. 수직 타임라인 피드
   timelineContainer: {
     paddingHorizontal: 20,
-    marginTop: 14,
+    marginTop: 16,
     position: 'relative',
   },
   verticalRail: {
@@ -226,7 +226,7 @@ export const timelinePlanStyles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
     boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.08)',
-    marginTop: 2,
+    marginTop: 4,
   },
   nodeMarkerHighlight: {
     backgroundColor: c.fixedDim,
@@ -238,7 +238,7 @@ export const timelinePlanStyles = StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: c.borderLight,
-    gap: 6,
+    gap: 8,
     boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.04)',
   },
   cardTopRow: {
@@ -248,7 +248,7 @@ export const timelinePlanStyles = StyleSheet.create({
   },
   itemTypeBadge: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: c.high,
   },
@@ -280,7 +280,7 @@ export const timelinePlanStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: c.low,
     gap: 4,
-    marginTop: 2,
+    marginTop: 4,
   },
   memoHeader: {
     flexDirection: 'row',
@@ -302,7 +302,7 @@ export const timelinePlanStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 2,
+    marginTop: 4,
   },
   transitText: {
     fontSize: 11,
@@ -316,7 +316,7 @@ export const timelinePlanStyles = StyleSheet.create({
   },
   quickActionsGrid: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
   },
   quickActionButton: {
     flex: 1,
@@ -328,7 +328,7 @@ export const timelinePlanStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.04)',
   },
   quickActionText: {
@@ -340,13 +340,13 @@ export const timelinePlanStyles = StyleSheet.create({
   // 6. 동선 요약 & 미니 맵
   routeSummaryCard: {
     marginHorizontal: 20,
-    marginTop: 18,
+    marginTop: 20,
     backgroundColor: c.surface,
     borderRadius: 16,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     borderColor: c.borderLight,
-    gap: 10,
+    gap: 12,
     boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.04)',
   },
   routeHeaderRow: {
@@ -387,7 +387,7 @@ export const timelinePlanStyles = StyleSheet.create({
     lineHeight: 18,
     fontWeight: '700',
     color: c.ink,
-    marginTop: 2,
+    marginTop: 4,
   },
   mapPreviewContainer: {
     height: 120,
@@ -396,7 +396,7 @@ export const timelinePlanStyles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     justifyContent: 'flex-end',
-    padding: 10,
+    padding: 12,
   },
   mapOverlay: {
     ...StyleSheet.absoluteFill,
@@ -418,17 +418,17 @@ export const timelinePlanStyles = StyleSheet.create({
   // 7. 팁 박스
   tipsBox: {
     marginHorizontal: 20,
-    marginTop: 14,
+    marginTop: 16,
     padding: 12,
     borderRadius: 12,
     backgroundColor: c.low,
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
     alignItems: 'flex-start',
   },
   tipsContent: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   tipsTitle: {
     fontSize: 13,
@@ -447,7 +447,7 @@ export const timelinePlanStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: c.borderDivider,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 12,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -463,7 +463,7 @@ export const timelinePlanStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: c.borderDivider,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -485,7 +485,7 @@ export const timelinePlanStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     boxShadow: '0px 2px 6px rgba(179, 38, 30, 0.25)',
   },
   ctaButtonText: {

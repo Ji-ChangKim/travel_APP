@@ -13,10 +13,10 @@ import AppFontProvider from '@/components/ui/AppFontProvider';
 import ScheduleExitDialog from '@/features/workspace/schedule/ui/scheduleExitGuard';
 import AuthGate from '@/features/auth/manager/AuthGate';
 import AuthRecoveryBoundary from '@/features/auth/ui/AuthRecoveryBoundary';
-import NotificationPermission from '@/features/notifications/NotificationPermission';
 import { useWorkspaceConnectivity } from '@/features/workspace/shared/manager/workspaceConnectivity';
 
-import { colors } from '@/constants/theme';
+import { useTransitTheme } from '@/constants/transitTheme';
+import PlannerSessionBridge from '@/features/travel-planner/manager/PlannerSessionBridge';
 import LanguageProvider from '@/features/localization/LanguageProvider';
 import AuthBridge from '@/features/auth/manager/AuthBridge';
 import StartupPolicyGate from '@/features/startup/ui/StartupPolicyGate';
@@ -72,6 +72,7 @@ function AndroidBackGuard() {
       'hardwareBackPress',
       () => {
         if (
+          route === '(tabs)/places' ||
           route === '(tabs)/plans' ||
           route === '(tabs)/footprints' ||
           route === '(tabs)/community' ||
@@ -104,17 +105,6 @@ function AndroidBackGuard() {
 }
 
 // 시작 연출을 마친 첫 화면에서 선택 권한 안내를 시작한다.
-function JourneyNotifications() {
-  // 시작 연출 도중 기기 권한 카드가 화면을 덮지 않게 한다.
-  const route = useSegments().join('/');
-  // 프로필 입력·인증 콜백에서도 권한 안내를 뒤로 미룬다.
-  return route !== '' &&
-    route !== 'welcome' &&
-    route !== 'auth/callback' &&
-    route !== 'profile-setup' ? (
-    <NotificationPermission />
-  ) : null;
-}
 
 // 앱 전역에서 사용할 TanStack QueryClient 인스턴스를 생성한다.
 const queryClient = new QueryClient({
@@ -128,6 +118,7 @@ const queryClient = new QueryClient({
 
 // 모든 화면에 TanStack Query, 안전 영역, 공통 화면 전환 설정을 적용한다.
 export default function RootLayout() {
+  const theme = useTransitTheme();
   // 공통 글꼴 준비 뒤 기존 인증과 화면 이동을 그대로 연결한다.
   const direct = useSegments().join('/') !== '';
   const accessibility = useAppAccessibility();
@@ -138,6 +129,7 @@ export default function RootLayout() {
       <AppFontProvider>
         <QueryClientProvider client={queryClient}>
           <LaunchBridge />
+          <PlannerSessionBridge />
           <SafeAreaProvider>
             <StartupPolicyGate>
               <AuthRecoveryBoundary>
@@ -155,7 +147,7 @@ export default function RootLayout() {
                         ? 'none'
                         : 'slide_from_right',
                       headerShown: false,
-                      contentStyle: { backgroundColor: colors.background },
+                      contentStyle: { backgroundColor: theme.color.canvas },
                     }}
                   >
                     <Stack.Screen
@@ -175,12 +167,11 @@ export default function RootLayout() {
                       options={{ animation: 'none' }}
                     />
                   </Stack>
-                  <JourneyNotifications />
                 </View>
                 <GlobalNavigation />
                 <ScheduleExitDialog />
               </AuthRecoveryBoundary>
-              <StatusBar style="dark" />
+              <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
               <NavigationBar hidden />
             </StartupPolicyGate>
           </SafeAreaProvider>

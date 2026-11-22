@@ -44,9 +44,19 @@ export function isAllowedTripPeriod(
   value: {
     startDate: string;
     endDate: string;
+    dateMode?: 'fixed' | 'undated';
+    dayCount?: number;
   },
   maximumDays = 90,
 ): boolean {
+  if (value.dateMode === 'undated')
+    return (
+      value.startDate === '' &&
+      value.endDate === '' &&
+      Number.isInteger(value.dayCount) &&
+      value.dayCount! >= 1 &&
+      value.dayCount! <= Math.min(maximumDays, 30)
+    );
   // 기존 여행의 기간 수정은 90일, 신규 생성은 별도 상한을 적용한다.
   return (
     value.startDate <= value.endDate &&
@@ -92,13 +102,15 @@ export const tripDestinationsSchema = z
 
 const persistedTripInputSchema = z
   .object({
+    dateMode: z.enum(['fixed', 'undated']).optional(),
+    dayCount: z.number().int().min(1).max(30).optional(),
     draftRevision: z.number().int().positive().optional(),
     destinations: tripDestinationsSchema.optional(),
     title: z.string().trim().max(50).optional(),
     country: z.string().trim().min(1).max(50),
     city: z.string().trim().max(50).default(''),
-    startDate: calendarDateSchema,
-    endDate: calendarDateSchema,
+    startDate: z.union([calendarDateSchema, z.literal('')]),
+    endDate: z.union([calendarDateSchema, z.literal('')]),
     flight: tripFlightSchema.optional(),
     flights: z.array(tripFlightEntrySchema).max(30).optional(),
     timezone: z

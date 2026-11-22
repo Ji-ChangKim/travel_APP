@@ -1,3 +1,4 @@
+import { t } from '@/features/localization/translate';
 import type { WorkspaceSchedule } from '@wherego/domain';
 
 // 순서와 시각은 별개로 유지하면서 사용자가 확인할 충돌만 찾는다.
@@ -24,13 +25,21 @@ function conflict(
   // 이동 시간은 포함하지 않고 사용자가 입력한 체류 시간만 사용한다.
   return minutes(next.timeSlot!) < minutes(previous.timeSlot!)
     ? [
-        `방문 순서상 ‘${next.title}’의 ${next.timeSlot}이 앞 일정 ‘${previous.title}’의 ${previous.timeSlot}보다 빨라요.`,
+        t('방문 순서상 ‘{p0}’의 {p1}이 앞 일정 ‘{p2}’의 {p3}보다 빨라요.', {
+          p0: next.title,
+          p1: next.timeSlot!,
+          p2: previous.title,
+          p3: previous.timeSlot!,
+        }),
       ]
     : previous.durationMinutes &&
         minutes(next.timeSlot!) <
           minutes(previous.timeSlot!) + previous.durationMinutes
       ? [
-          `‘${previous.title}’의 체류 시간과 ‘${next.title}’의 방문 시간이 겹쳐요.`,
+          t('‘{p0}’의 체류 시간과 ‘{p1}’의 방문 시간이 겹쳐요.', {
+            p0: previous.title,
+            p1: next.title,
+          }),
         ]
       : [];
 }

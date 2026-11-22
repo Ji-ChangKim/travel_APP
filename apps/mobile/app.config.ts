@@ -15,8 +15,8 @@ const config: ExpoConfig = {
   version: appVersion.versionName,
   scheme: 'travelapp',
   orientation: 'portrait',
-  userInterfaceStyle: 'light',
-  backgroundColor: '#F8F9FF',
+  userInterfaceStyle: 'automatic',
+  backgroundColor: designTokens.primitive.color.neutral['50'],
   icon: './assets/brand/tripprint-v1/tripprint-launcher-icon.png',
   ios: {
     supportsTablet: true,
@@ -44,6 +44,7 @@ const config: ExpoConfig = {
   },
   // 파일 기반 화면 전환과 앱 시작 시 표시할 기본 이미지를 등록한다.
   plugins: [
+    'expo-sqlite',
     './plugins/withAppVersion.cjs',
     './plugins/withAndroidBuildExport.cjs',
     './plugins/withAndroidStudioSync.cjs',
@@ -93,10 +94,11 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        // 무음 BI 영상의 흰 배경과 OS 스플래시를 같은 색으로 잇는다.
-        backgroundColor: designTokens.startup.bi.backgroundTop,
+        // 첫 화면과 같은 중립 표면을 사용하고 기존 브랜드 자산을 유지한다.
+        backgroundColor: designTokens.primitive.color.neutral['50'],
         image: './assets/brand/tripprint-v1/tripprint-app-icon-source.png',
         imageWidth: 160,
+        dark: { backgroundColor: designTokens.primitive.color.neutral['950'] },
       },
     ],
   ],

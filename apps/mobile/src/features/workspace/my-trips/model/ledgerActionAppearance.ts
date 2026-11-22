@@ -1,5 +1,5 @@
 import type { ViewStyle } from 'react-native';
-import tokens from '../../../../../../../docs/02. 디자인/00. 공통규격/design-tokens.json';
+import tokens from '../../../../../../../docs/03. 개발/00. 구조설계/실행호환_디자인값.json';
 
 export interface LedgerActionAppearance {
   emphasized: boolean;

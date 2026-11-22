@@ -1,4 +1,5 @@
-import { t } from '@/features/localization/translate';
+import CompactPressable from '@/components/ui/CompactPressable';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import React, { useState } from 'react';
 import { ScrollView, View, Pressable } from 'react-native';
@@ -134,7 +135,10 @@ function TripHeaderBanner({
 }) {
   useLocale();
   // 국가 및 도시 정보를 연결 문자열로 포맷팅한다.
-  const destinationText = [data.country, data.city].filter(Boolean).join(' & ');
+  const destinationText = [data.country, data.city]
+    .filter(Boolean)
+    .map(placeName)
+    .join(' & ');
 
   return (
     <View style={s.banner}>
@@ -182,7 +186,7 @@ function DayTabSelector({
           {days.map((day) => {
             const isSelected = selectedTab === day.dayNumber;
             return (
-              <Pressable
+              <CompactPressable
                 key={day.id}
                 onPress={() => onSelectTab(day.dayNumber)}
                 style={[s.dayTab, isSelected && s.dayTabActive]}
@@ -194,10 +198,10 @@ function DayTabSelector({
                 <Text style={[s.dayTabText, isSelected && s.dayTabTextActive]}>
                   {day.tabLabel}
                 </Text>
-              </Pressable>
+              </CompactPressable>
             );
           })}
-          <Pressable
+          <CompactPressable
             onPress={() => onSelectTab('summary')}
             style={[
               s.dayTab,
@@ -217,7 +221,7 @@ function DayTabSelector({
             >
               {t('전체 요약')}
             </Text>
-          </Pressable>
+          </CompactPressable>
         </View>
       </ScrollView>
     </View>
@@ -236,7 +240,7 @@ function DaySectionBar({ dayGroup }: { dayGroup: TimelineDayGroup }) {
         <View style={s.subBarTitleContainer}>
           <Text style={s.subBarTitle}>{dayGroup.planTitle}</Text>
           {dayGroup.city ? (
-            <Text style={s.subBarSubtitle}>{dayGroup.city}</Text>
+            <Text style={s.subBarSubtitle}>{placeName(dayGroup.city)}</Text>
           ) : null}
           <Text style={s.subBarSubtitle}>{dayGroup.planConcept}</Text>
         </View>
@@ -362,7 +366,7 @@ function TimelineCardItem({
               {item.badgeLabel || t('방문 장소')}
             </Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {item.hasReceipt ? (
               <View style={s.itemTypeBadge}>
                 <Text style={s.itemTypeBadgeText}>{t('영수증 기록 있음')}</Text>
@@ -402,7 +406,7 @@ function TimelineCardItem({
               <Text style={s.memoHeaderText}>{t('영수증 기록 있음')}</Text>
             </View>
             {item.receiptPreview.map((receipt, rIndex) => (
-              <View key={rIndex} style={{ gap: 2 }}>
+              <View key={rIndex} style={{ gap: 4 }}>
                 {receipt.totalAmount ? (
                   <Text style={s.memoBodyText}>
                     {`${t('영수증 합계')}: ${receipt.currency} ${receipt.totalAmount}`}
@@ -575,7 +579,7 @@ function PlannerTipsBox({
 function PlanSummaryOverview({ days }: { days: TimelineDayGroup[] }) {
   useLocale();
   return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 14 }}>
+    <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 16 }}>
       <Text style={s.routeTitle}>{t('전체 여정 한눈에 보기')}</Text>
       {days.map((day) => (
         <View key={day.id} style={s.routeSummaryCard}>
@@ -583,7 +587,7 @@ function PlanSummaryOverview({ days }: { days: TimelineDayGroup[] }) {
             DAY {day.dayNumber} · {day.planTitle}
           </Text>
           <Text style={s.itemSubtitle}>{day.planConcept}</Text>
-          <View style={{ gap: 6, marginTop: 4 }}>
+          <View style={{ gap: 8, marginTop: 4 }}>
             {day.schedules.slice(0, 3).map((item) => (
               <Text key={item.id} style={s.memoBodyText}>
                 • {item.title} {item.timeSlot ? `(${item.timeSlot})` : ''}

@@ -1,1 +1,1 @@
-export { default } from '@/features/auth/ui/WelcomeScreen';
+export { WelcomeScreen as default } from '@/features/travel-planner/ui/EntryScreens';

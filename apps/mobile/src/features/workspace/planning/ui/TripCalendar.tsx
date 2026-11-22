@@ -5,7 +5,7 @@ import Text from '@/components/ui/AppText';
 import AppModal from '@/components/ui/AppModal';
 import TripIcon from '@/components/icons/TripIcon';
 import { colors } from '@/constants/theme';
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { getLocale, useLocale } from '@/features/localization/localeState';
 import { FormAnchor, useFormScope } from '../../shared/ui/InputFeedback';
 import {
@@ -45,7 +45,10 @@ export default function TripCalendar({
         ? t('당일치기')
         : t('{p0}박 {p1}일', { p0: days - 1, p1: days })
       : '';
-  const destinationLabel = [values.country?.trim(), values.city?.trim()]
+  const destinationLabel = [
+    placeName(values.country?.trim()),
+    placeName(values.city?.trim()),
+  ]
     .filter(Boolean)
     .join(' · ');
   const activeEndpoint: PeriodEndpoint | null =
@@ -120,9 +123,7 @@ export default function TripCalendar({
                     </Text>
                     {!hasPeriod ? (
                       <Text style={s.periodSelectorSubText}>
-                        {t(
-                          '터치해서 날짜를 고르거나 여행 일수만 먼저 정해보세요',
-                        )}
+                        {t('날짜를 고르거나 여행 일수만 먼저 정해 주세요')}
                       </Text>
                     ) : null}
                   </View>

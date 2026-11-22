@@ -1,9 +1,10 @@
+import CompactPressable from '@/components/ui/CompactPressable';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { DiscoveryDestination } from '@wherego/domain';
-import { t } from '@/features/localization/translate';
+import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Text from '@/components/ui/AppText';
 import AppModal from '@/components/ui/AppModal';
@@ -292,7 +293,10 @@ export default function TripFields({
   const selectedCountry = values.country?.trim() || '';
   const selectedCity = values.city?.trim() || '';
   const hasDestination = Boolean(selectedCountry);
-  const destinationDisplay = [selectedCountry, selectedCity]
+  const destinationDisplay = [
+    placeName(selectedCountry),
+    placeName(selectedCity),
+  ]
     .filter(Boolean)
     .join(' · ');
   const hasValidPeriod = Boolean(
@@ -338,6 +342,8 @@ export default function TripFields({
     const matchesSearch =
       !trimmed ||
       item.city.includes(trimmed) ||
+      t(item.city).toLowerCase().includes(trimmed.toLowerCase()) ||
+      t(item.country).toLowerCase().includes(trimmed.toLowerCase()) ||
       item.group.includes(trimmed) ||
       item.en.toLowerCase().includes(trimmed.toLowerCase()) ||
       item.country.includes(trimmed) ||
@@ -396,8 +402,8 @@ export default function TripFields({
               </Text>
               <Text style={s.selectorSubText}>
                 {hasDestination
-                  ? t('터치해서 다른 나라나 도시로 바꿀 수 있어요')
-                  : t('터치해서 여행할 나라나 도시를 골라보세요')}
+                  ? t('다른 나라나 도시로 바꿀 수 있어요')
+                  : t('여행할 나라나 도시를 골라 주세요')}
               </Text>
             </View>
           </View>
@@ -427,9 +433,6 @@ export default function TripFields({
       >
         <View style={s.recommendedHeaderRow}>
           <Text style={s.sectionLabel}>{t('추천 여행지')}</Text>
-          <Text style={s.recommendedHintText}>
-            {t('옆으로 넘겨 인기 여행지를 둘러보세요')}
-          </Text>
         </View>
         <ScrollView
           horizontal
@@ -447,7 +450,7 @@ export default function TripFields({
                 testID={`recommended-chip-${card.city}`}
                 accessibilityRole="button"
                 accessibilityLabel={t('{p0} 추천 여행지 선택', {
-                  p0: card.city,
+                  p0: placeName(card.city),
                 })}
                 accessibilityState={{ selected }}
                 disabled={locked}
@@ -470,7 +473,10 @@ export default function TripFields({
               >
                 <Image
                   source={guide.photo}
-                  style={StyleSheet.absoluteFill}
+                  style={[
+                    StyleSheet.absoluteFill,
+                    { width: '100%', height: '100%' },
+                  ]}
                   resizeMode="cover"
                   accessible={false}
                 />
@@ -479,7 +485,7 @@ export default function TripFields({
                   {seasonLabel ? (
                     <View style={s.recommendedSeasonPill}>
                       <Text style={s.recommendedSeasonText}>
-                        {t('추천 시기')} {seasonLabel}
+                        {t('추천 시기')} {t(seasonLabel)}
                       </Text>
                     </View>
                   ) : (
@@ -617,11 +623,13 @@ export default function TripFields({
               {COUNTRY_FILTERS.map((filterName) => {
                 const active = activeCountryFilter === filterName;
                 return (
-                  <Pressable
+                  <CompactPressable
                     key={filterName}
                     testID={`country-filter-${filterName}`}
                     accessibilityRole="button"
-                    accessibilityLabel={t('{p0} 지역 보기', { p0: filterName })}
+                    accessibilityLabel={t('{p0} 지역 보기', {
+                      p0: t(filterName),
+                    })}
                     accessibilityState={{ selected: active }}
                     onPress={() => {
                       setActiveCountryFilter(filterName);
@@ -644,7 +652,7 @@ export default function TripFields({
                     >
                       {t(filterName)}
                     </Text>
-                  </Pressable>
+                  </CompactPressable>
                 );
               })}
             </ScrollView>
@@ -670,7 +678,7 @@ export default function TripFields({
                       key={`${dest.country}:${dest.city}`}
                       testID={`city-result-${dest.city}`}
                       accessibilityRole="button"
-                      accessibilityLabel={`${dest.city} ${dest.country}`}
+                      accessibilityLabel={`${placeName(dest.city)} ${placeName(dest.country)}`}
                       accessibilityState={{ selected }}
                       onPress={() => pickDestination(dest)}
                       style={[s.cityCard, selected && s.cityCardSelected]}
@@ -791,6 +799,7 @@ export default function TripFields({
 
 const s = StyleSheet.create({
   hubContainer: {
+    flexGrow: 1,
     gap: 20,
   },
   sectionBlock: {
@@ -808,7 +817,7 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: 72,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
@@ -840,7 +849,7 @@ const s = StyleSheet.create({
   selectorTextCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   selectorValueText: {
     color: colors.text,
@@ -860,7 +869,7 @@ const s = StyleSheet.create({
     lineHeight: 18,
   },
   changeBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.surface,
@@ -874,7 +883,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   recommendedSection: {
-    gap: 10,
+    gap: 12,
   },
   recommendedHeaderRow: {
     flexDirection: 'row',
@@ -897,7 +906,7 @@ const s = StyleSheet.create({
     height: 156,
     borderRadius: 16,
     overflow: 'hidden',
-    padding: 14,
+    padding: 16,
     justifyContent: 'space-between',
     borderWidth: 2,
     borderColor: colors.border,
@@ -921,7 +930,7 @@ const s = StyleSheet.create({
     zIndex: 1,
   },
   recommendedSeasonPill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: 'rgba(15, 23, 42, 0.72)',
@@ -941,7 +950,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   recommendedCardBottom: {
-    gap: 2,
+    gap: 4,
     zIndex: 1,
   },
   recommendedCardTitle: {
@@ -957,7 +966,8 @@ const s = StyleSheet.create({
     fontWeight: '500',
   },
   ctaSection: {
-    gap: 10,
+    marginTop: 'auto',
+    gap: 12,
     paddingTop: 4,
   },
   modalScreen: {
@@ -970,7 +980,7 @@ const s = StyleSheet.create({
     alignSelf: 'center',
     padding: designTokens.layout.screenPaddingMobile,
     gap: 16,
-    paddingBottom: 28,
+    paddingBottom: 32,
   },
   modalFooter: {
     width: '100%',
@@ -1015,12 +1025,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
   filterChip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     borderRadius: 9999,
     borderWidth: 1,
     borderColor: colors.border,
@@ -1043,12 +1053,12 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   resultsSection: {
-    gap: 10,
+    gap: 12,
   },
   resultsHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   resultsHeaderLabel: {
     color: colors.muted,
@@ -1058,7 +1068,7 @@ const s = StyleSheet.create({
   },
   resultsCountPill: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 4,
     borderRadius: 9999,
     backgroundColor: colors.selectedSurface,
   },
@@ -1080,7 +1090,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    gap: 10,
+    gap: 12,
   },
   cityCardSelected: {
     borderWidth: 2,
@@ -1108,7 +1118,7 @@ const s = StyleSheet.create({
   cityTextCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   cityNameRow: {
     flexDirection: 'row',
