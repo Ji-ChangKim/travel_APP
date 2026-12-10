@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kpiEventItemSchema, toKpiDayCountBucket } from '@wherego/validation';
+import { LEGAL_POLICY_VERSION, getLegalDocument } from '@wherego/domain';
 import {
   ADMOB_TEST_BANNER_IDS,
   isValidAdMobPublisherId,
@@ -120,4 +121,24 @@ test('Zero-PII KPI 스키마와 기기 SQLite 활성화 상태가 출시 기준�
     occurredAt: '2026-12-10T12:00:00.000Z',
   });
   assert.equal(leakedEmail.success, false);
+});
+
+test('이용약관·개인정보 처리방침·계정 삭제 안내가 한·영·일 3개 언어 모두 내장되어 스토어 기준을 충족한다', () => {
+  assert.equal(LEGAL_POLICY_VERSION, '2026-12-11');
+  for (const locale of ['ko', 'en', 'ja'] as const) {
+    for (const kind of ['terms', 'privacy', 'account-deletion'] as const) {
+      const doc = getLegalDocument(kind, locale);
+      assert.ok(doc.title.length > 0);
+      assert.ok(doc.summaryBullets.length >= 2);
+      assert.ok(doc.articles.length >= 1);
+    }
+  }
+  const koPrivacy = getLegalDocument('privacy', 'ko');
+  assert.equal(koPrivacy.articles.length, 10);
+  assert.ok(
+    koPrivacy.articles.some((item) => item.body.includes('account-delete-v1')),
+  );
+  assert.ok(
+    koPrivacy.articles.some((item) => item.body.includes('Google AdMob')),
+  );
 });

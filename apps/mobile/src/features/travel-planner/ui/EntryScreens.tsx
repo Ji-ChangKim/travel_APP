@@ -2,20 +2,16 @@ import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
-import { discoveryDestinations } from '@wherego/domain';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import useLoginController from '@/features/auth/manager/useLoginController';
 import { socialAvailability } from '@/features/auth/manager/oauth';
-import EmailAuth from '@/features/auth/ui/EmailAuth';
 import GoogleBrandButton from '@/features/auth/ui/GoogleBrandButton';
 import AppText from '@/components/ui/AppText';
 import ScreenHeader from '@/components/navigation/ScreenHeader';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import ActionSheet from '@/components/ui/ActionSheet';
 import { tp } from '@/features/localization/plannerCopy';
 import { changeLanguage, useLocale } from '@/features/localization/localeState';
-import { placeName, t } from '@/features/localization/translate';
+import { t } from '@/features/localization/translate';
 import { numberToken, useTransitTheme } from '@/constants/transitTheme';
 import {
   PlannerButton,
@@ -24,8 +20,8 @@ import {
   plannerUi,
 } from './PlannerUi';
 import labels from './accountEntryCopy.json';
-import copy from './entryLayoutCopy.json';
 import AccountProviderRow from './AccountProviderRow';
+
 export function LanguageChoice({
   onSelected,
   disabled = false,
@@ -67,11 +63,12 @@ export function LanguageChoice({
   );
 }
 
-type EntrySheet =
-  'browse' | 'more' | 'language' | 'guest' | 'login' | 'signup' | null;
+type EntrySheet = 'guest' | null;
+
 export function WelcomeScreen() {
   return <AccountEntry welcome />;
 }
+
 export function LoginScreen() {
   return <AccountEntry />;
 }
@@ -105,8 +102,7 @@ function TextAction({
 
 function AccountEntry({ welcome = false }: { welcome?: boolean }) {
   const locale = useLocale();
-  const c = labels[locale],
-    layout = copy[locale];
+  const c = labels[locale];
   const { color } = useTransitTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -127,28 +123,21 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
     staleTime: 60000,
   });
   const available = providers.data;
-  const hasSocial =
+  const hasSocial = Boolean(
     available &&
     (available.kakao ||
       available.naver ||
       available.facebook ||
-      available.apple);
+      available.apple),
+  );
   const close = () => setSheet(null);
+
   return (
     <SafeAreaView
       style={[s.page, { backgroundColor: color.surface }]}
       testID={welcome ? 'planner-welcome' : 'planner-login'}
     >
-      <ScreenHeader
-        variant="account-entry"
-        actions={[
-          {
-            label: c.browse,
-            onPress: () => setSheet('browse'),
-            disabled: login.busy,
-          },
-        ]}
-      />
+      <ScreenHeader variant="account-entry" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.content}
@@ -173,20 +162,6 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
           </View>
         </View>
         <View style={s.actions} testID="entry-account-actions">
-          <View
-            style={[
-              s.bubble,
-              {
-                backgroundColor: color.surface,
-                borderColor: color.border,
-                shadowColor: color.shadow,
-              },
-            ]}
-          >
-            <PlannerText role="labelSmall" align="center">
-              {c.quick}
-            </PlannerText>
-          </View>
           {available?.google ? (
             <GoogleBrandButton
               busy={login.operation === 'google'}
@@ -194,20 +169,19 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
               onPress={login.startGoogle}
             />
           ) : null}
-          {!available || hasSocial ? (
+          {hasSocial ? (
             <AccountProviderRow
               available={available}
               busy={login.busy}
               operation={login.operation}
               onSelect={login.startSocial}
             />
-          ) : (
-            <PlannerButton
-              copy="guest"
-              disabled={login.busy}
-              onPress={() => setSheet('guest')}
-            />
-          )}
+          ) : null}
+          <PlannerButton
+            copy="guest"
+            disabled={login.busy}
+            onPress={() => setSheet('guest')}
+          />
           {providers.isError ? (
             <TextAction
               label={c.retry}
@@ -230,105 +204,31 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
                 disabled={login.busy}
               />
             )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={c.email}
-            disabled={login.busy}
-            onPress={() => setSheet('login')}
-            style={({ pressed }) => [
-              s.email,
-              {
-                backgroundColor: pressed ? color.muted : color.surface,
-                borderColor: color.border,
-              },
-            ]}
-          >
-            <Ionicons name="mail" size={19} color={color.secondary} />
-            <PlannerText role="labelSmall">{c.email}</PlannerText>
-          </Pressable>
           <View style={s.links}>
             <TextAction
-              label={c.signup}
+              label={tp('terms')}
               disabled={login.busy}
-              onPress={() => setSheet('signup')}
+              onPress={() =>
+                router.push({
+                  pathname: '/planner/policy',
+                  params: { document: 'terms' },
+                })
+              }
             />
             <View style={[s.divider, { backgroundColor: color.border }]} />
             <TextAction
-              label={tp('help')}
+              label={tp('privacy')}
               disabled={login.busy}
-              onPress={() => router.push('/planner/help')}
-            />
-            <View style={[s.divider, { backgroundColor: color.border }]} />
-            <TextAction
-              label={c.more}
-              disabled={login.busy}
-              onPress={() => setSheet('more')}
+              onPress={() =>
+                router.push({
+                  pathname: '/planner/policy',
+                  params: { document: 'privacy' },
+                })
+              }
             />
           </View>
         </View>
       </ScrollView>
-      <ActionSheet
-        visible={sheet === 'browse'}
-        title={c.browseTitle}
-        onClose={close}
-      >
-        {discoveryDestinations.map((city) => (
-          <PlannerButton
-            key={city.key}
-            label={placeName(city.city)}
-            onPress={() => {
-              close();
-              router.push({
-                pathname: '/destinations/[key]',
-                params: { key: city.key },
-              });
-            }}
-          />
-        ))}
-        <PlannerButton copy="guest" onPress={() => setSheet('guest')} />
-      </ActionSheet>
-      <ActionSheet
-        visible={sheet === 'more'}
-        title={c.moreTitle}
-        onClose={close}
-      >
-        {available?.google && (
-          <GoogleBrandButton
-            busy={login.operation === 'google'}
-            disabled={login.busy}
-            onPress={() => {
-              close();
-              login.startGoogle();
-            }}
-          />
-        )}
-        <PlannerButton copy="guest" onPress={() => setSheet('guest')} />
-        <PlannerButton
-          label={layout.languageAction}
-          onPress={() => setSheet('language')}
-        />
-        {(['terms', 'privacy'] as const).map((document) => (
-          <PlannerButton
-            key={document}
-            copy={document}
-            quiet
-            onPress={() => {
-              close();
-              router.push({
-                pathname: '/planner/policy',
-                params: { document },
-              });
-            }}
-          />
-        ))}
-      </ActionSheet>
-      <ActionSheet
-        visible={sheet === 'language'}
-        title={layout.languageTitle}
-        onClose={close}
-      >
-        <LanguageChoice onSelected={close} />
-      </ActionSheet>
       <ConfirmDialog
         visible={sheet === 'guest'}
         title={tp('guestStorage')}
@@ -346,19 +246,10 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
           },
         ]}
       />
-      {(sheet === 'login' || sheet === 'signup') && (
-        <EmailAuth
-          initialMode={sheet}
-          onClose={close}
-          onAuthenticated={() => {
-            close();
-            login.continueSession();
-          }}
-        />
-      )}
     </SafeAreaView>
   );
 }
+
 const s = StyleSheet.create({
   page: { flex: 1 },
   content: {
@@ -389,30 +280,6 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   actions: { width: '100%', maxWidth: 316, alignSelf: 'center', gap: 12 },
-  bubble: {
-    alignSelf: 'center',
-    borderRadius: 24,
-    borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 24,
-    marginBottom: 8,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  email: {
-    minHeight: 48,
-    alignSelf: 'stretch',
-    borderWidth: 1,
-    borderRadius: 5,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
-    padding: 8,
-    marginTop: 8,
-  },
   links: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -126,6 +126,34 @@ export function inspectLaunchReadiness() {
     `Cloudflare D1 마이그레이션 ${migrations.length}개 및 production 필수 시크릿·탈퇴 정리 크론 정합성`,
   );
 
+  // 4. 이용약관·개인정보 처리방침·계정 삭제 스토어 공개 페이지 및 오프라인 내장 점검
+  const legalDomainPath = repositoryPath(
+    'packages/domain/src/legalPolicies.ts',
+  );
+  const supportScreensPath = repositoryPath(
+    'apps/mobile/src/features/travel-planner/ui/SupportScreens.tsx',
+  );
+  const workerLegalPath = repositoryPath(
+    'apps/api/src/features/legal/legalRoutes.ts',
+  );
+  const webPrivacyPath = repositoryPath('apps/web/src/app/privacy/page.tsx');
+  const webTermsPath = repositoryPath('apps/web/src/app/terms/page.tsx');
+  const webDeletionPath = repositoryPath(
+    'apps/web/src/app/account-deletion/page.tsx',
+  );
+
+  verify(
+    'LEGAL-01',
+    '약관·개인정보',
+    existsSync(legalDomainPath) &&
+      existsSync(workerLegalPath) &&
+      existsSync(webPrivacyPath) &&
+      existsSync(webTermsPath) &&
+      existsSync(webDeletionPath) &&
+      readFileSync(supportScreensPath, 'utf8').includes('getLegalDocument'),
+    '이용약관·개인정보 처리방침·계정 삭제 안내 3개 언어 인앱 내장 및 웹(/privacy, /terms)·Worker(/public/legal/*) 공개 라우트 완비',
+  );
+
   operatorPending.push(
     '운영 배포 직전 Cloudflare production 환경에 D1(0001~0018 적용)·R2 바인딩 및 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET 등록 확인 필요',
   );

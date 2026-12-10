@@ -31,6 +31,7 @@ import {
 import { registerPlanningRoutes } from './features/planning/planning';
 import { registerGuestImportRoutes } from './features/auth/guestImport';
 import { registerKpiRoutes } from './features/kpi/kpi';
+import { registerLegalRoutes } from './features/legal/legalRoutes';
 import { ownedPlaces } from './features/places/ownedPlaces';
 
 type ApiContext = Context<ApiEnvironment>;
@@ -303,120 +304,125 @@ function notReady(): never {
 // 인증·입력 제한·오류 처리·M1 라우트를 결합한다.
 export function createApp(fetcher: typeof fetch = fetch): Hono<ApiEnvironment> {
   // 요청별 상태는 문맥에만 저장하고 모듈 전역 세션을 두지 않는다.
-  return registerKpiRoutes(
-    registerGuestImportRoutes(
-      registerHomeDataRoutes(
-        registerPlanningRoutes(
-          registerDiscoveryRoutes(
-            registerSocialRoutes(
-              registerAccountRoutes(
-                registerMediaRoutes(
-                  registerWorkspaceRoutes(
-                    new Hono<ApiEnvironment>()
-                      .use('*', initializeRequest)
-                      .use(
-                        '*',
-                        cors({
-                          origin: allowedOrigin,
-                          allowHeaders: [
-                            'Authorization',
-                            'Content-Type',
-                            'Idempotency-Key',
-                            'If-Match',
-                          ],
-                          allowMethods: [
-                            'GET',
-                            'POST',
-                            'PUT',
-                            'PATCH',
-                            'DELETE',
-                            'OPTIONS',
-                          ],
-                          exposeHeaders: ['set-auth-token'],
-                        }),
-                      )
-                      .use('*', applySecurityHeaders)
-                      .use('/api/*', (c, next) =>
-                        bodyLimit({
-                          maxSize:
-                            /^\/api\/v1\/profile\/photo(?:\/[0-9a-f-]{36})?$/.test(
-                              c.req.path,
-                            )
-                              ? 10485760
-                              : /^\/api\/v1\/guest-import\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}$/.test(
-                                    c.req.path,
-                                  )
-                                ? 4194304
-                                : /^\/api\/v1\/guest-import\/[0-9a-f-]{36}$/.test(
+  return registerLegalRoutes(
+    registerKpiRoutes(
+      registerGuestImportRoutes(
+        registerHomeDataRoutes(
+          registerPlanningRoutes(
+            registerDiscoveryRoutes(
+              registerSocialRoutes(
+                registerAccountRoutes(
+                  registerMediaRoutes(
+                    registerWorkspaceRoutes(
+                      new Hono<ApiEnvironment>()
+                        .use('*', initializeRequest)
+                        .use(
+                          '*',
+                          cors({
+                            origin: allowedOrigin,
+                            allowHeaders: [
+                              'Authorization',
+                              'Content-Type',
+                              'Idempotency-Key',
+                              'If-Match',
+                            ],
+                            allowMethods: [
+                              'GET',
+                              'POST',
+                              'PUT',
+                              'PATCH',
+                              'DELETE',
+                              'OPTIONS',
+                            ],
+                            exposeHeaders: ['set-auth-token'],
+                          }),
+                        )
+                        .use('*', applySecurityHeaders)
+                        .use('/api/*', (c, next) =>
+                          bodyLimit({
+                            maxSize:
+                              /^\/api\/v1\/profile\/photo(?:\/[0-9a-f-]{36})?$/.test(
+                                c.req.path,
+                              )
+                                ? 10485760
+                                : /^\/api\/v1\/guest-import\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}$/.test(
                                       c.req.path,
                                     )
-                                  ? 1048576
-                                  : 16384,
-                          onError: () => {
-                            // 과도한 요청은 JSON 파싱 전에 거부한다.
-                            return rejectRequest('PAYLOAD_TOO_LARGE');
-                          },
-                        })(c, next),
-                      )
-                      .use('/api/v1/*', sessionMiddleware(fetcher))
-                      .on(['GET', 'POST'], '/api/auth/*', (c) => {
-                        // 인증 공급자가 D1 세션과 비밀번호 해시를 직접 관리한다.
-                        return cloudAuth(c.env, c.req.query('state')).handler(
-                          c.req.raw,
-                        );
-                      })
-                      .get('/health', health)
-                      .get('/public/startup', startupManifest)
-                      .get('/public/app-config', appConfig)
-                      .get(
-                        '/public/community/:postId/places/:scheduleId/photo',
-                        publicPlanPhoto.bind(null, fetcher),
-                      )
-                      .get('/api/v1/me', getMe.bind(null, fetcher))
-                      .get('/api/v1/planner/places', ownedPlaces)
-                      .get(
-                        '/api/v1/flights/lookup',
-                        lookupFlights.bind(null, fetcher),
-                      )
-                      .get(
-                        '/api/v1/places/search',
-                        searchPlaces.bind(null, fetcher),
-                      )
-                      .get(
-                        '/api/v1/places/import',
-                        importMapsShare.bind(null, fetcher),
-                      )
-                      .get(
-                        '/api/v1/places/:placeId',
-                        getGooglePlace.bind(null, fetcher),
-                      )
-                      .get('/api/v1/trips', listTrips.bind(null, fetcher))
-                      .get(
-                        '/api/v1/trips/:tripId/places/:scheduleId/photo',
-                        previewPlanPhoto.bind(null, fetcher),
-                      )
-                      .post('/api/v1/trips', createTrip.bind(null, fetcher))
-                      .get('/api/v1/trips/:tripId', getTrip.bind(null, fetcher))
-                      .post(
-                        '/api/v1/trips/:tripId/checklists',
-                        addChecklist.bind(null, fetcher),
-                      )
-                      .patch(
-                        '/api/v1/checklists/:itemId',
-                        setChecklist.bind(null, fetcher),
-                      )
-                      .all('/api/places/search', notReady)
-                      .all('/api/share/link', notReady)
-                      .all('/api/receipt/ocr', notReady)
-                      .onError(renderError),
-                    fetcher,
+                                  ? 4194304
+                                  : /^\/api\/v1\/guest-import\/[0-9a-f-]{36}$/.test(
+                                        c.req.path,
+                                      )
+                                    ? 1048576
+                                    : 16384,
+                            onError: () => {
+                              // 과도한 요청은 JSON 파싱 전에 거부한다.
+                              return rejectRequest('PAYLOAD_TOO_LARGE');
+                            },
+                          })(c, next),
+                        )
+                        .use('/api/v1/*', sessionMiddleware(fetcher))
+                        .on(['GET', 'POST'], '/api/auth/*', (c) => {
+                          // 인증 공급자가 D1 세션과 비밀번호 해시를 직접 관리한다.
+                          return cloudAuth(c.env, c.req.query('state')).handler(
+                            c.req.raw,
+                          );
+                        })
+                        .get('/health', health)
+                        .get('/public/startup', startupManifest)
+                        .get('/public/app-config', appConfig)
+                        .get(
+                          '/public/community/:postId/places/:scheduleId/photo',
+                          publicPlanPhoto.bind(null, fetcher),
+                        )
+                        .get('/api/v1/me', getMe.bind(null, fetcher))
+                        .get('/api/v1/planner/places', ownedPlaces)
+                        .get(
+                          '/api/v1/flights/lookup',
+                          lookupFlights.bind(null, fetcher),
+                        )
+                        .get(
+                          '/api/v1/places/search',
+                          searchPlaces.bind(null, fetcher),
+                        )
+                        .get(
+                          '/api/v1/places/import',
+                          importMapsShare.bind(null, fetcher),
+                        )
+                        .get(
+                          '/api/v1/places/:placeId',
+                          getGooglePlace.bind(null, fetcher),
+                        )
+                        .get('/api/v1/trips', listTrips.bind(null, fetcher))
+                        .get(
+                          '/api/v1/trips/:tripId/places/:scheduleId/photo',
+                          previewPlanPhoto.bind(null, fetcher),
+                        )
+                        .post('/api/v1/trips', createTrip.bind(null, fetcher))
+                        .get(
+                          '/api/v1/trips/:tripId',
+                          getTrip.bind(null, fetcher),
+                        )
+                        .post(
+                          '/api/v1/trips/:tripId/checklists',
+                          addChecklist.bind(null, fetcher),
+                        )
+                        .patch(
+                          '/api/v1/checklists/:itemId',
+                          setChecklist.bind(null, fetcher),
+                        )
+                        .all('/api/places/search', notReady)
+                        .all('/api/share/link', notReady)
+                        .all('/api/receipt/ocr', notReady)
+                        .onError(renderError),
+                      fetcher,
+                    ),
                   ),
                 ),
               ),
+              fetcher,
             ),
             fetcher,
           ),
-          fetcher,
         ),
       ),
     ),

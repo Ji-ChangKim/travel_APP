@@ -965,7 +965,7 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('planner-place-details')).toBeVisible();
   });
-  test(`2022 계정 진입 원형 버튼·둘러보기·이메일 폼 ${locale}`, async ({
+  test(`계정 진입 간소화 및 약관·개인정보 내장 열람 ${locale}`, async ({
     page,
   }, info) => {
     await fixture(page, locale, 'signed-out-fixture');
@@ -1007,25 +1007,19 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
         ),
       });
     }
-    await page.getByRole('button', { name: c.email, exact: true }).click();
-    await expect(currentModal(page).getByRole('textbox').first()).toBeVisible();
-    await currentModal(page)
-      .getByTestId('screen-header')
-      .getByRole('button')
-      .first()
+    await page
+      .getByRole('button', { name: messages[locale].privacy, exact: true })
       .click();
-    await page.getByRole('button', { name: c.signup, exact: true }).click();
-    await expect(currentModal(page).getByTestId('screen-title')).toBeVisible();
-    await currentModal(page)
-      .getByTestId('screen-header')
-      .getByRole('button')
-      .first()
-      .click();
-    await page.getByRole('button', { name: c.browse, exact: true }).click();
-    await currentModal(page)
-      .getByRole('button', { name: /도쿄|東京|Tokyo/ })
-      .click();
-    await expect(page).toHaveURL(/destinations\/tokyo$/);
+    await expect(page.getByTestId('planner-policy')).toBeVisible();
+    await expect(page.getByTestId('policy-tab-privacy')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await page.getByTestId('policy-tab-terms').click();
+    await expect(page.getByTestId('policy-tab-terms')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await page.goto('/login');
     await page.setViewportSize({ width: 320, height: 680 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -1035,7 +1029,7 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     });
     await expect(page.getByRole('button', { name: c.apple })).toBeVisible();
     await page
-      .getByRole('button', { name: c.signup, exact: true })
+      .getByRole('button', { name: messages[locale].privacy, exact: true })
       .scrollIntoViewIfNeeded();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

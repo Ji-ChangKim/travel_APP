@@ -256,3 +256,14 @@ export {
   type TripTiming,
 } from './tripLifecycle';
 export * from './planning';
+export {
+  LEGAL_EFFECTIVE_DATE,
+  LEGAL_POLICY_VERSION,
+  getLegalDocument,
+  normalizeLegalDocumentKind,
+  normalizeLegalLocale,
+  type LegalArticle,
+  type LegalDocumentContent,
+  type LegalDocumentKind,
+  type LegalLocale,
+} from './legalPolicies';
