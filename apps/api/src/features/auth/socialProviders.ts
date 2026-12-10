@@ -1,6 +1,25 @@
 import { genericOAuth } from 'better-auth/plugins';
 import { z } from 'zod';
 
+// 이메일 제공에 동의하지 않은 여행자도 검증된 공급자 식별값으로 다시 로그인할 수 있다.
+// 내부 주소를 이메일 인증이나 연락처로 사용하지 않는다.
+function socialProfile(
+  provider: string,
+  subject: string | number,
+  email?: string,
+) {
+  return {
+    name: '여행자',
+    image: undefined,
+    ...(!email
+      ? {
+          email: `${encodeURIComponent(subject)}@${provider}.oauth.invalid`,
+          emailVerified: false,
+        }
+      : {}),
+  };
+}
+
 // 서버에 양쪽 자격 증명이 설정된 제공자만 로그인 선택지로 공개한다.
 export function availableSocialProviders(env: Env) {
   // 비밀 키의 값은 클라이언트에 응답하지 않는다.
@@ -8,10 +27,12 @@ export function availableSocialProviders(env: Env) {
     google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     kakao: Boolean(env.KAKAO_CLIENT_ID && env.KAKAO_CLIENT_SECRET),
     naver: Boolean(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET),
+    facebook: Boolean(env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET),
+    apple: Boolean(env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET),
   };
 }
 
-// 구글과 카카오의 공식 인증 공급자를 구성한다.
+// 공식 인증에서 받은 이름과 사진은 앱 프로필에 복사하지 않는다.
 export function socialProviders(env: Env) {
   // 미등록 공급자에는 임시 키를 넣지 않는다.
   return {
@@ -31,7 +52,39 @@ export function socialProviders(env: Env) {
           kakao: {
             clientId: env.KAKAO_CLIENT_ID,
             clientSecret: env.KAKAO_CLIENT_SECRET!,
-            disableSignUp: true,
+            mapProfileToUser: (profile: {
+              id: number;
+              kakao_account?: { email?: string };
+            }) =>
+              socialProfile('kakao', profile.id, profile.kakao_account?.email),
+          },
+        }
+      : {}),
+    ...(availableSocialProviders(env).facebook
+      ? {
+          facebook: {
+            clientId: env.FACEBOOK_CLIENT_ID!,
+            clientSecret: env.FACEBOOK_CLIENT_SECRET!,
+            mapProfileToUser: (
+              profile: ({ id: string } | { sub: string }) & { email?: string },
+            ) =>
+              socialProfile(
+                'facebook',
+                'id' in profile ? profile.id : profile.sub,
+                profile.email,
+              ),
+          },
+        }
+      : {}),
+    ...(availableSocialProviders(env).apple
+      ? {
+          apple: {
+            clientId: env.APPLE_CLIENT_ID!,
+            clientSecret: env.APPLE_CLIENT_SECRET!,
+            disableDefaultScope: true,
+            scope: ['email'],
+            mapProfileToUser: (profile: { sub: string; email?: string }) =>
+              socialProfile('apple', profile.sub, profile.email),
           },
         }
       : {}),
@@ -96,7 +149,6 @@ export function naverOAuth(env: Env, state?: string) {
       ? [
           {
             providerId: 'naver',
-            disableSignUp: true,
             clientId: env.NAVER_CLIENT_ID,
             clientSecret: env.NAVER_CLIENT_SECRET,
             authorizationUrl: 'https://nid.naver.com/oauth2.0/authorize',

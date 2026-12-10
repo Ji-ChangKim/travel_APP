@@ -1,0 +1,83 @@
+{
+  "ko": {
+    "addCity": "도시 추가",
+    "dayCity": "머무를 도시",
+    "guide": "가이드",
+    "flight": "공항",
+    "returnWithLink": "찾은 장소의 공유 링크를 복사한 뒤 여기에서 이 날 일정에 담으세요.",
+    "searchMaps": "Google 지도에서 검색",
+    "importHere": "장소 링크로 이 날 일정에 추가",
+    "stay": "숙소",
+    "sights": "관광",
+    "food": "맛집",
+    "tours": "투어·티켓",
+    "lounge": "라운지",
+    "queries": {
+      "flight": "공항",
+      "stay": "호텔 숙소",
+      "sights": "관광 명소",
+      "food": "음식점",
+      "tours": "투어 티켓",
+      "lounge": "공항 라운지"
+    },
+    "edit": "편집",
+    "guideLink": "도시 가이드 보기",
+    "guideSearch": "관광 안내소 찾기",
+    "guideQuery": "관광 안내소",
+    "openFailed": "지도를 열지 못했어요. 다시 눌러 주세요."
+  },
+  "ja": {
+    "addCity": "都市を追加",
+    "dayCity": "滞在する都市",
+    "guide": "ガイド",
+    "flight": "空港",
+    "returnWithLink": "見つけたスポットの共有リンクをコピーして、この日の日程に追加できます。",
+    "searchMaps": "Google マップで検索",
+    "importHere": "リンクからこの日の日程に追加",
+    "stay": "宿泊",
+    "sights": "観光",
+    "food": "グルメ",
+    "tours": "ツアー・チケット",
+    "lounge": "ラウンジ",
+    "queries": {
+      "flight": "空港",
+      "stay": "ホテル 宿泊",
+      "sights": "観光スポット",
+      "food": "レストラン",
+      "tours": "ツアー チケット",
+      "lounge": "空港ラウンジ"
+    },
+    "edit": "編集",
+    "guideLink": "都市ガイドを見る",
+    "guideSearch": "観光案内所を探す",
+    "guideQuery": "観光案内所",
+    "openFailed": "地図を開けませんでした。もう一度お試しください。"
+  },
+  "en": {
+    "addCity": "Add city",
+    "dayCity": "City for this day",
+    "guide": "Guide",
+    "flight": "Airports",
+    "returnWithLink": "Copy the place’s share link and come back here to add it to this day.",
+    "searchMaps": "Search in Google Maps",
+    "importHere": "Add a place link to this day",
+    "stay": "Stays",
+    "sights": "Sights",
+    "food": "Food",
+    "tours": "Tours & tickets",
+    "lounge": "Lounges",
+    "queries": {
+      "flight": "airports",
+      "stay": "hotels",
+      "sights": "sights",
+      "food": "restaurants",
+      "tours": "tours and tickets",
+      "lounge": "airport lounges"
+    },
+    "edit": "Edit",
+    "guideLink": "Open city guide",
+    "guideSearch": "Find visitor centers",
+    "guideQuery": "visitor centers",
+    "openFailed": "The map couldn't open. Please try again."
+  }
+}

@@ -2,6 +2,17 @@
 AUTH_SECRET=""
 AUTH_BASE_URL="http://localhost:8787"
 ALLOWED_ORIGINS="http://localhost:8081,http://localhost:19006"
+# 각 소셜 앱의 서버용 키. Apple은 Services ID와 아직 만료되지 않은 서명 JWT를 사용한다.
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+KAKAO_CLIENT_ID=""
+KAKAO_CLIENT_SECRET=""
+NAVER_CLIENT_ID=""
+NAVER_CLIENT_SECRET=""
+FACEBOOK_CLIENT_ID=""
+FACEBOOK_CLIENT_SECRET=""
+APPLE_CLIENT_ID=""
+APPLE_CLIENT_SECRET=""
 # 미설정 시 실제 지도 검색·자동 OCR은 사용할 수 없고 수동 입력은 가능하다.
 GOOGLE_VISION_API_KEY=""
 GOOGLE_PLACES_API_KEY=""

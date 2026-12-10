@@ -1,5 +1,12 @@
 import { useContext, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   numberToken,
@@ -11,7 +18,11 @@ import {
 import { useAppAccessibility } from '@/features/accessibility/appAccessibility';
 import { useLocale, getLocale } from '@/features/localization/localeState';
 import { interpolate } from '@/features/localization/localeModel';
-import { tp } from '@/features/localization/plannerCopy';
+import { tp, type PlannerCopyKey } from '@/features/localization/plannerCopy';
+import {
+  placeSearchCategories,
+  type PlaceSearchCategory,
+} from '../manager/googlePlaceDisplay';
 import { AppFontsReady } from '@/components/ui/AppFontProvider';
 import { appFontFamily } from '@/components/ui/appFontFamily';
 import DesignButton from '@/components/ui/DesignButton';
@@ -19,20 +30,26 @@ import { PlannerText } from './PlannerUi';
 import copy from './placeSearchLayoutCopy.json';
 
 export function PlaceSearchControls({
-  input,
+  defaultInput,
+  inputKey,
+  hasInput,
   onInput,
   onSearch,
   onClear,
   searchDisabled,
+  itinerary,
   member,
   source,
   onSource,
 }: {
-  input: string;
+  defaultInput: string;
+  inputKey: number;
+  hasInput: boolean;
   onInput: (value: string) => void;
-  onSearch: () => void;
+  onSearch: (submitted?: string) => void;
   onClear: () => void;
   searchDisabled: boolean;
+  itinerary?: string;
   member: boolean;
   source: 'google' | 'own';
   onSource: (source: 'google' | 'own') => void;
@@ -45,33 +62,37 @@ export function PlaceSearchControls({
   const textScale = Platform.OS === 'web' ? fontScale : 1;
   return (
     <View style={s.controls}>
+      {itinerary ? (
+        <View style={s.itinerary}>
+          <View style={s.routeRail} accessible={false}>
+            <View style={[s.routeDot, { borderColor: color.link }]} />
+            <View style={[s.routeLine, { backgroundColor: color.border }]} />
+          </View>
+          <View style={s.itineraryLabel}>
+            <PlannerText role="label">{itinerary}</PlannerText>
+          </View>
+        </View>
+      ) : null}
       <View
         style={[
           s.searchField,
           {
-            backgroundColor: color.muted,
-            borderColor: focused ? color.focus : color.muted,
+            backgroundColor: color.surface,
+            borderColor: focused ? color.focus : color.control,
           },
         ]}
       >
-        <DesignButton
-          label=""
-          accessibilityLabel={tp('search')}
-          size="icon"
-          variant="quiet"
-          disabled={searchDisabled}
-          onPress={onSearch}
-          icon={(foreground) => (
-            <Ionicons
-              name="search-outline"
-              size={numberToken('primitive.dimension.iconLarge')}
-              color={foreground}
-            />
-          )}
-        />
+        <View accessible={false} style={s.fieldAction}>
+          <Ionicons
+            name="search-outline"
+            size={numberToken('primitive.dimension.iconLarge')}
+            color={color.link}
+          />
+        </View>
         <TextInput
+          key={inputKey}
           accessibilityLabel={tp('places')}
-          value={input}
+          defaultValue={defaultInput}
           onChangeText={onInput}
           placeholder={tp('searchHint')}
           placeholderTextColor={color.secondary}
@@ -79,7 +100,17 @@ export function PlaceSearchControls({
           autoCapitalize="none"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          onSubmitEditing={() => {
+          onSubmitEditing={(event) => {
+            const submitted = event?.nativeEvent?.text;
+            if (typeof submitted === 'string') {
+              const trimmedLength = submitted.trim().length;
+              if (
+                source !== 'google' ||
+                (trimmedLength >= 2 && trimmedLength <= 100)
+              )
+                onSearch(submitted);
+              return;
+            }
             if (!searchDisabled) onSearch();
           }}
           style={[
@@ -98,24 +129,30 @@ export function PlaceSearchControls({
             },
           ]}
         />
-        <DesignButton
-          label=""
-          accessibilityLabel={copy[language].clearSearch}
-          size="icon"
-          variant="quiet"
-          disabled={!input}
-          onPress={onClear}
-          icon={(foreground) => (
+        {hasInput ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={copy[language].clearSearch}
+            style={s.fieldAction}
+            onPress={onClear}
+          >
             <Ionicons
-              name="close-outline"
-              size={numberToken('primitive.dimension.iconLarge')}
-              color={foreground}
+              name="close-circle"
+              size={numberToken('primitive.dimension.icon')}
+              color={color.secondary}
             />
-          )}
+          </Pressable>
+        ) : null}
+        <DesignButton
+          label={tp('search')}
+          size="compact"
+          variant="quiet"
+          disabled={searchDisabled}
+          onPress={() => onSearch()}
         />
       </View>
-      <View style={s.sourceChoices}>
-        {member ? (
+      {member ? (
+        <View style={[s.sourceChoices, { borderColor: color.border }]}>
           <DesignButton
             label={copy[language].googleSource}
             size="chip"
@@ -123,34 +160,77 @@ export function PlaceSearchControls({
             selectionStyle="fill"
             onPress={() => onSource('google')}
           />
-        ) : null}
-        <DesignButton
-          label={tp('ownPlaces')}
-          size="chip"
-          selected={source === 'own'}
-          selectionStyle="fill"
-          onPress={() => onSource('own')}
-        />
-      </View>
+          <DesignButton
+            label={tp('ownPlaces')}
+            size="chip"
+            selected={source === 'own'}
+            selectionStyle="fill"
+            onPress={() => onSource('own')}
+          />
+        </View>
+      ) : null}
     </View>
+  );
+}
+
+const categoryCopy = {
+  '': 'categoryAll',
+  cafe: 'categoryCafe',
+  restaurant: 'categoryRestaurant',
+  tourist_attraction: 'categoryAttraction',
+} as const satisfies Record<PlaceSearchCategory | '', PlannerCopyKey>;
+
+// Figma 08의 전체·카페·맛집·볼거리 칩. 고르면 같은 검색어로 해당 종류만 다시 찾는다.
+export function PlaceCategoryChips({
+  value,
+  onChange,
+}: {
+  value: PlaceSearchCategory | '';
+  onChange: (value: PlaceSearchCategory | '') => void;
+}) {
+  useLocale();
+  return (
+    <ScrollView
+      horizontal
+      style={s.categoryRow}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={s.categories}
+      testID="place-category-chips"
+    >
+      {(['', ...placeSearchCategories] as const).map((item) => (
+        <DesignButton
+          key={item || 'all'}
+          size="chip"
+          selectionStyle="fill"
+          label={tp(categoryCopy[item])}
+          selected={item === value}
+          onPress={() => onChange(item)}
+        />
+      ))}
+    </ScrollView>
   );
 }
 
 export function PlaceSearchResults({
   count,
   children,
+  saved = false,
 }: {
   count: number;
   children: ReactNode;
+  saved?: boolean;
 }) {
   const language = useLocale();
   return (
     <View style={s.results}>
       <View accessibilityLiveRegion="polite">
-        <PlannerText role="section">
-          {interpolate(copy[language].resultCount, {
-            count: new Intl.NumberFormat(getLocale()).format(count),
-          })}
+        <PlannerText role="labelSmall" muted>
+          {interpolate(
+            saved ? copy[language].savedCount : copy[language].resultCount,
+            {
+              count: new Intl.NumberFormat(getLocale()).format(count),
+            },
+          )}
         </PlannerText>
       </View>
       <View>{children}</View>
@@ -161,18 +241,21 @@ export function PlaceSearchResults({
 export function PlaceSearchResult({
   title,
   address,
-  context,
   onOpen,
   onAdd,
+  added = false,
+  busy = false,
   attribution,
 }: {
   title: string;
   address: string;
-  context?: string;
   onOpen: () => void;
   onAdd: () => void;
+  added?: boolean;
+  busy?: boolean;
   attribution?: ReactNode;
 }) {
+  const locale = useLocale();
   const { color } = useTransitTheme();
   const { largeText } = useAppAccessibility();
   const [focused, setFocused] = useState(false);
@@ -188,19 +271,19 @@ export function PlaceSearchResult({
           onBlur={() => setFocused(false)}
           style={({ pressed }) => [
             s.detailAction,
-            largeText && s.stackedDetail,
+            largeText ? s.stackedDetail : s.fillDetail,
             {
-              backgroundColor: pressed ? color.selected : color.canvas,
-              borderColor: focused ? color.focus : color.canvas,
+              backgroundColor: pressed ? color.selected : color.surface,
+              borderColor: focused ? color.focus : color.surface,
             },
           ]}
         >
-          <View style={[s.placeIcon, { backgroundColor: color.selected }]}>
+          <View style={s.placeIcon}>
             <Ionicons
               accessible={false}
-              name="location-outline"
-              size={numberToken('primitive.dimension.iconLarge')}
-              color={color.primary}
+              name="location"
+              size={numberToken('primitive.dimension.icon')}
+              color={color.link}
             />
           </View>
           <View style={s.placeCopy}>
@@ -208,22 +291,19 @@ export function PlaceSearchResult({
             <PlannerText role="support" muted>
               {address || tp('noAddress')}
             </PlannerText>
-            {context ? (
-              <PlannerText role="support" muted>
-                {context}
-              </PlannerText>
-            ) : null}
           </View>
         </Pressable>
         <View style={[s.addAction, largeText && s.stackedAdd]}>
           <DesignButton
             label=""
-            accessibilityLabel={tp('addPlace')}
+            accessibilityLabel={added ? copy[locale].added : tp('addPlace')}
+            disabled={busy || added}
             size="icon"
+            variant="quiet"
             onPress={onAdd}
             icon={(foreground) => (
               <Ionicons
-                name="add-outline"
+                name={added ? 'checkmark-outline' : 'add-outline'}
                 size={numberToken('primitive.dimension.iconLarge')}
                 color={foreground}
               />
@@ -237,11 +317,42 @@ export function PlaceSearchResult({
 }
 
 const s = StyleSheet.create({
-  controls: { gap: transitSpace[2] },
+  controls: { gap: transitSpace[1] },
+  itinerary: {
+    flexDirection: 'row',
+    gap: transitSpace[2],
+    alignItems: 'stretch',
+  },
+  itineraryLabel: { flex: 1, minWidth: 0, paddingBottom: transitSpace[3] },
+  routeRail: {
+    width: numberToken('component.button.minTarget'),
+    alignItems: 'center',
+  },
+  routeDot: {
+    width: transitSpace[3],
+    height: transitSpace[3],
+    borderWidth: numberToken('primitive.border.selected'),
+    borderRadius: transitRadius.pill,
+    marginTop: transitSpace[1],
+  },
+  routeLine: {
+    flex: 1,
+    width: numberToken('primitive.border.selected'),
+    marginTop: transitSpace[1],
+  },
+  fieldAction: {
+    minWidth: numberToken('component.button.minTarget'),
+    minHeight: numberToken('component.button.minTarget'),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: transitRadius.control,
+  },
+  // 가로 스크롤이 웹에서 세로로 늘어나지 않게 내용 높이로 고정한다.
+  categoryRow: { flexGrow: 0 },
+  categories: { gap: transitSpace[2] },
   searchField: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: transitSpace[1],
     borderWidth: numberToken('primitive.border.selected'),
     borderRadius: transitRadius.control,
   },
@@ -250,18 +361,21 @@ const s = StyleSheet.create({
     minWidth: 0,
     minHeight: numberToken('component.input.minHeight'),
     paddingVertical: transitSpace[3],
-    paddingHorizontal: transitSpace[2],
+    paddingRight: transitSpace[2],
   },
   sourceChoices: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: transitSpace[2],
+    paddingTop: transitSpace[2],
+    paddingBottom: transitSpace[1],
+    borderBottomWidth: numberToken('primitive.border.hairline'),
   },
   results: { gap: transitSpace[2] },
   result: {
-    paddingVertical: transitSpace[4],
-    gap: transitSpace[3],
+    paddingVertical: transitSpace[2],
+    gap: transitSpace[1],
     borderBottomWidth: numberToken('primitive.border.hairline'),
   },
   resultActions: {
@@ -271,20 +385,19 @@ const s = StyleSheet.create({
   },
   stackedActions: { flexDirection: 'column' },
   detailAction: {
-    flex: 1,
     minWidth: 0,
     minHeight: numberToken('component.button.minTarget'),
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: transitSpace[3],
+    gap: transitSpace[2],
     borderWidth: numberToken('primitive.border.selected'),
     borderRadius: transitRadius.control,
   },
-  stackedDetail: { flex: 0, alignSelf: 'stretch' },
+  fillDetail: { flex: 1 },
+  stackedDetail: { alignSelf: 'stretch' },
   placeIcon: {
-    width: numberToken('component.button.minTarget'),
-    minHeight: numberToken('component.button.minTarget'),
-    borderRadius: transitRadius.control,
+    width: numberToken('primitive.dimension.iconLarge'),
+    paddingTop: transitSpace[1],
     alignItems: 'center',
     justifyContent: 'center',
   },

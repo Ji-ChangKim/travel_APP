@@ -7,7 +7,6 @@ import {
   transform,
   workspaceCommandSchema,
 } from '@wherego/validation';
-import { countryChangeValues } from '../../apps/mobile/src/features/workspace/planning/model/tripMetadata';
 import {
   tripPeriodImpact,
   periodBlockedMessage,
@@ -101,24 +100,6 @@ function recordedTrip(index = 1): WorkspaceSnapshot {
     ],
   };
 }
-
-test('R07 정보 수정은 국가 변경 시 도시만 비우고 통화·시간대는 전송하지 않는다', () => {
-  // 같은 국가 재선택과 다른 폼의 국가 필드에는 추가 변경을 만들지 않는다.
-  return assert.deepEqual(
-    [
-      countryChangeValues('metadata', '일본', '미국'),
-      countryChangeValues('metadata', '일본', '일본'),
-      countryChangeValues('schedule', '일본', '미국'),
-      countryChangeValues('trip', '일본', '미국'),
-    ],
-    [
-      { city: '' },
-      {},
-      {},
-      { city: '', timezone: 'America/New_York', defaultCurrency: 'USD' },
-    ],
-  );
-});
 
 test('R07 유지 날짜의 DAY ID와 연결 기록은 보존하고 순서만 다시 매긴다', () => {
   // 앞의 빈 날짜를 빼고 뒤에 날짜를 더해도 기록 날짜를 옮기지 않는다.

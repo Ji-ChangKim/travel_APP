@@ -17,7 +17,7 @@
     "file": "(tabs)/index.tsx",
     "path": "/",
     "header": "root",
-    "title": "내 여행",
+    "title": "홈",
     "gnb": true
   },
   {
@@ -25,6 +25,13 @@
     "path": "/plans",
     "header": "root",
     "title": "내 여행",
+    "gnb": true
+  },
+  {
+    "file": "(tabs)/map.tsx",
+    "path": "/map",
+    "header": "root",
+    "title": "지도",
     "gnb": true
   },
   {
@@ -45,7 +52,7 @@
     "file": "(tabs)/my.tsx",
     "path": "/my",
     "header": "root",
-    "title": "계정",
+    "title": "마이",
     "gnb": true
   },
   {
@@ -81,13 +88,6 @@
     "path": "/record/:id",
     "header": "inline",
     "title": "여행기록 추가",
-    "gnb": false
-  },
-  {
-    "file": "my-footprints.tsx",
-    "path": "/my-footprints",
-    "header": "inline",
-    "title": "나의 발자국",
     "gnb": false
   },
   {
@@ -140,10 +140,24 @@
     "gnb": false
   },
   {
+    "file": "consent.tsx",
+    "path": "/consent",
+    "header": "task",
+    "title": "약관 동의",
+    "gnb": false
+  },
+  {
     "file": "profile-setup.tsx",
     "path": "/profile-setup",
     "header": "task",
-    "title": "계정 확인",
+    "title": "프로필 생성",
+    "gnb": false
+  },
+  {
+    "file": "profile-edit.tsx",
+    "path": "/profile-edit",
+    "header": "task",
+    "title": "프로필 편집",
     "gnb": false
   },
   {
@@ -161,11 +175,11 @@
     "gnb": false
   },
   {
-    "file": "(tabs)/places.tsx",
+    "file": "places.tsx",
     "path": "/places",
-    "header": "root",
+    "header": "task",
     "title": "장소 찾기",
-    "gnb": true
+    "gnb": false
   },
   {
     "file": "planner/help.tsx",

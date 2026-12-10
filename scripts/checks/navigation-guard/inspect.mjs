@@ -150,6 +150,23 @@ export function inspectNavigationSource(file, text, resolveComponent) {
         if (!ts.isJsxAttribute(attr)) continue;
         const value = attr.initializer;
         if (
+          attr.name.text === 'tripOverviewRow' &&
+          ((name === 'ScreenHeader' &&
+            file !== 'features/travel-planner/ui/PlannerUi.tsx') ||
+            (name === 'PlannerScreen' &&
+              file !== 'features/travel-planner/ui/ItineraryScreen.tsx'))
+        )
+          add(attr, '여행 요약 헤더는 일정 편집 화면에서만 사용');
+        if (
+          name === 'ScreenHeader' &&
+          attr.name.text === 'variant' &&
+          (file !== 'features/travel-planner/ui/EntryScreens.tsx' ||
+            !value ||
+            !ts.isStringLiteral(value) ||
+            value.text !== 'account-entry')
+        )
+          add(attr, '브랜드 헤더는 첫 실행·로그인 화면에서만 사용');
+        if (
           name === 'ScreenHeader' &&
           attr.name.text === 'inset' &&
           value &&

@@ -1,6 +1,7 @@
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -10,7 +11,8 @@ import {
 } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { androidBuildOutput } from '../shared/repository-paths.cjs';
+import { androidBuildOutput, repositoryPath } from '../shared/repository-paths.cjs';
+import { buildDate, outputDirectory, recordBuildEvidence, updateLatestBuild } from './android-build-evidence.mjs';
 
 export function buildDay(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -26,7 +28,7 @@ export function buildDay(now = new Date()) {
 // 같은 Gradle 실행은 같은 번호를 쓰고 기존 파일명은 다시 사용하지 않는다.
 export function buildName(app, day, id, index, filenames) {
   return (
-    index[id] ||
+    (Object.hasOwn(index, id) ? index[id] : undefined) ||
     nextName(app, day, [
       ...filenames,
       ...Object.values(index).map((name) => name + '.reserved'),
@@ -102,48 +104,115 @@ export function finalizeBuildFile(
   }
 }
 
-// 산출물을 준비한 뒤 이름 예약과 복사를 같은 잠금 안에서 실행한다.
+// 산출물을 준비한 뒤 이름 예약·복사·보관을 같은 잠금 안에서 실행한다.
 export function exportBuild(
   source,
   id,
   output = androidBuildOutput(),
   app = 'TripPrint',
+  options = {},
 ) {
-  if (!existsSync(source) || !['.apk', '.aab'].includes(extname(source)))
+  const extension = extname(source);
+  if (!existsSync(source) || !extensions.includes(extension))
     throw new Error('완성된 APK 또는 AAB 파일이 필요합니다.');
+  if (!id || !/^[a-zA-Z0-9-]+$/.test(app))
+    throw new Error('빌드 이름과 실행 ID를 확인해 주세요.');
   mkdirSync(output, { recursive: true });
-  acquireLock(join(output, '.tripprint-export-lock'));
+  const lock = join(output, '.tripprint-export-lock');
+  acquireLock(lock);
   try {
-    return exportLocked(source, id, output, app);
+    return exportLocked(source, id, output, app, options);
   } finally {
-    rmdirSync(join(output, '.tripprint-export-lock'));
+    rmdirSync(lock);
   }
 }
 
-// 같은 빌드의 APK와 AAB는 같은 파일명으로 내보낸다.
-function exportLocked(source, id, output, app) {
+const extensions = ['.apk', '.aab'];
+const archiveName = '이전-빌드';
+
+function hasEntry(path) {
+  return lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+}
+
+function archiveDay(output, name) {
+  const date = buildDate(name);
+  // 이전에 수동으로 보관한 월별 파일에 나중에 생성된 짝을 붙일 수 있다.
+  const month = date.slice(0, 7);
+  return extensions.some((ext) =>
+    hasEntry(join(output, archiveName, month, name + ext)),
+  )
+    ? month
+    : date;
+}
+
+function archivePath(output, name, filename) {
+  const archive = outputDirectory(output, archiveName);
+  return join(outputDirectory(archive, archiveDay(output, name)), filename);
+}
+
+function assertNewFile(path) {
+  if (hasEntry(path))
+    throw new Error(`기존 빌드 파일을 덮어쓸 수 없습니다: ${basename(path)}`);
+}
+
+function exportLocked(source, id, output, app, options) {
   const indexPath = join(output, '.tripprint-build-index.json');
   const index = existsSync(indexPath)
     ? JSON.parse(readFileSync(indexPath, 'utf8'))
     : {};
-  const name = buildName(app, buildDay(), id, index, readdirSync(output));
-  const target = join(output, name + extname(source));
-  if (existsSync(target))
-    throw new Error(`기존 빌드 파일을 덮어쓸 수 없습니다: ${basename(target)}`);
-  index[id] = name;
-  writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
-  copyFileSync(source, target + '.partial');
-  return finalizeBuildFile(target + '.partial', target);
+  const entries = readdirSync(output, { withFileTypes: true });
+  const name = buildName(app, buildDay(options.now), id, index, entries.map((entry) => entry.name));
+  const pattern = new RegExp(`^${app}_\\d{6}_Ver\\d{2}$`);
+  if (!pattern.test(name)) throw new Error('빌드 번호 인덱스의 이름이 올바르지 않습니다.');
+
+  const known = new Set(Object.values(index));
+  const builds = entries
+    .filter((entry) => entry.isFile() && extensions.includes(extname(entry.name)))
+    .map((entry) => ({ filename: entry.name, name: basename(entry.name, extname(entry.name)) }))
+    .filter((entry) => known.has(entry.name) && pattern.test(entry.name));
+  const existingArchive = join(output, archiveName, archiveDay(output, name));
+  const archived = extensions.some((ext) => hasEntry(join(existingArchive, name + ext)));
+  const candidates = builds.filter((build) => !archived || build.name !== name).map((build) => build.name);
+  if (!archived) candidates.push(name);
+  const latest = candidates.sort().at(-1);
+  const filename = name + extname(source);
+  assertNewFile(join(output, filename));
+  assertNewFile(join(existingArchive, filename));
+  const target = latest === name ? join(output, filename) : archivePath(output, name, filename);
+  const moves = builds.filter((build) => build.name !== latest).map((build) => {
+    const destination = archivePath(output, build.name, build.filename);
+    assertNewFile(destination);
+    return { source: join(output, build.filename), destination };
+  });
+
+  // 번호를 먼저 예약해 중단된 실행의 번호도 다시 사용하지 않는다.
+  const indexPartial = indexPath + '.partial';
+  writeFileSync(indexPartial, JSON.stringify({ ...index, [id]: name }, null, 2) + '\n');
+  renameSync(indexPartial, indexPath);
+  const partial = target + '.partial';
+  copyFileSync(source, partial);
+  recordBuildEvidence(output, name, partial, filename, options);
+  finalizeBuildFile(partial, target);
+  if (latest) {
+    const filenames = builds.filter((build) => build.name === latest).map((build) => build.filename);
+    if (latest === name) filenames.push(filename);
+    updateLatestBuild(output, latest, filenames.sort());
+  }
+  for (const move of moves) finalizeBuildFile(move.source, move.destination);
+  return target;
 }
 
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  console.log(
-    exportBuild(
-      resolve(process.argv[2]),
-      process.argv[3],
-    ),
-  );
+  const [, , source, id, variant, versionName, versionCode, mapping] = process.argv;
+  const qaDirectory = process.env.TRIPPRINT_BUILD_QA_DIR;
+  console.log(exportBuild(resolve(source), id, undefined, undefined, {
+    variant,
+    versionName,
+    versionCode,
+    mapping: mapping || undefined,
+    qaDirectory: qaDirectory ? repositoryPath(qaDirectory) : undefined,
+  }));
 }

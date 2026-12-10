@@ -1,9 +1,55 @@
-import type {
-  WorkspaceSnapshot,
-  WorkspaceSchedule,
-  PersistedTripInput,
+import {
+  destinationForDay,
+  tripDestinations,
+  type TripDestination,
+  type WorkspaceDay,
+  type WorkspaceSnapshot,
+  type WorkspaceSchedule,
+  type PersistedTripInput,
 } from '@wherego/domain';
-import { plannerSaveSchema, type PlannerSaveInput } from '@wherego/validation';
+import {
+  plannerSaveSchema,
+  tripDestinationsSchema,
+  type PlannerSaveInput,
+} from '@wherego/validation';
+import { selectPlannerInitialDay } from './plannerToday';
+
+// 기존 단일 도시 여행도 사용자가 도시를 추가하는 순간에만 명시적인 도시 ID를 부여한다.
+export function assignPlannerCity(
+  snapshot: WorkspaceSnapshot,
+  dayId: string,
+  region: Omit<TripDestination, 'id'>,
+  identify: () => string,
+): WorkspaceSnapshot {
+  if (!snapshot.days.some((day) => day.id === dayId))
+    throw new Error('DAY_NOT_FOUND');
+  const cities =
+    snapshot.trip.destinations ??
+    tripDestinations(snapshot.trip).map((city) => ({
+      ...city,
+      id: identify(),
+    }));
+  const same = cities.find(
+    (item) =>
+      item.country.toLowerCase() === region.country.toLowerCase() &&
+      item.city.toLowerCase() === region.city.toLowerCase(),
+  );
+  const selected = same || { ...region, id: identify() };
+  const destinations = tripDestinationsSchema.parse(
+    same ? cities : [...cities, selected],
+  );
+  return {
+    ...snapshot,
+    trip: { ...snapshot.trip, destinations },
+    days: snapshot.days.map((day) => ({
+      ...day,
+      destinationId:
+        day.id === dayId
+          ? selected.id
+          : day.destinationId || destinations[0]!.id,
+    })),
+  };
+}
 
 export function plannerInput(snapshot: WorkspaceSnapshot): PlannerSaveInput {
   const { title, country, city, timezone, startDate, endDate } = snapshot.trip;
@@ -13,12 +59,19 @@ export function plannerInput(snapshot: WorkspaceSnapshot): PlannerSaveInput {
       country,
       city,
       timezone,
+      ...(snapshot.trip.destinations
+        ? { destinations: snapshot.trip.destinations }
+        : {}),
       startDate,
       endDate,
       dateMode: snapshot.trip.dateMode || 'fixed',
       dayCount: snapshot.days.length,
     },
-    days: snapshot.days,
+    days: snapshot.days.map((day) =>
+      snapshot.trip.destinations && !day.destinationId
+        ? { ...day, destinationId: snapshot.trip.destinations[0]!.id }
+        : day,
+    ),
     itinerary: snapshot.itinerary,
     travelLegs: snapshot.travelLegs || [],
   });
@@ -142,4 +195,69 @@ export function tripPeriodText(
       timeZone: 'UTC',
     }).format(new Date(`${date}T12:00:00Z`));
   return `${format(trip.startDate)} — ${format(trip.endDate)}`;
+}
+
+// Figma 06 날짜 선택 요약: 확정 날짜 여행에서 출발 요일과 박·일 수를 한 줄로 보여 준다.
+export function formatPeriodSummary(
+  period: {
+    dateMode?: 'fixed' | 'undated';
+    startDate: string;
+    dayCount: number;
+  },
+  locale: 'ko' | 'ja' | 'en',
+): string {
+  if (
+    period.dateMode === 'undated' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(period.startDate)
+  )
+    return '';
+  const timestamp = Date.parse(`${period.startDate}T12:00:00Z`);
+  if (
+    !Number.isFinite(timestamp) ||
+    new Date(timestamp).toISOString().slice(0, 10) !== period.startDate
+  )
+    return '';
+  const weekday = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(timestamp));
+  const days = Math.max(1, Math.trunc(period.dayCount));
+  const nights = Math.max(0, days - 1);
+  if (locale === 'ja')
+    return nights > 0
+      ? `${weekday}出発 · ${nights}泊${days}日`
+      : `${weekday}出発 · 日帰り`;
+  if (locale === 'en')
+    return nights > 0
+      ? `Departs ${weekday} · ${nights}N ${days}D`
+      : `Departs ${weekday} · 1 day`;
+  return nights > 0
+    ? `${weekday} 출발 · ${nights}박 ${days}일`
+    : `${weekday} 출발 · 당일치기`;
+}
+
+// 지도 탭에서 선택한 DAY와 지도 핀·경로·방문 목록이 항상 같은 날을 가리키도록 맞춘다.
+export function selectMapTabDay(
+  snapshot: WorkspaceSnapshot,
+  chosenDayId: string,
+  now: Date = new Date(),
+): {
+  day: WorkspaceDay | undefined;
+  visits: WorkspaceSchedule[];
+  destination: { country: string; city: string; timezone: string };
+} {
+  const initialId = selectPlannerInitialDay(snapshot, now).dayId;
+  const day =
+    snapshot.days.find((item) => item.id === chosenDayId) ||
+    snapshot.days.find((item) => item.id === initialId) ||
+    snapshot.days[0];
+  const visits = day ? orderVisits(snapshot.itinerary, day.id) : [];
+  const destination = day
+    ? destinationForDay(snapshot, day.id)
+    : {
+        country: snapshot.trip.country,
+        city: snapshot.trip.city,
+        timezone: snapshot.trip.timezone,
+      };
+  return { day, visits, destination };
 }

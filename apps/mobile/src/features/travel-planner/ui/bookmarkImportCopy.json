@@ -1,0 +1,47 @@
+{
+  "ko": {
+    "choose": "Google Takeout CSV 열기",
+    "help": "개별 장소 링크를 여러 개 붙여 넣거나 Google Takeout에서 받은 Saved CSV를 선택하세요. 한 번에 최대 20곳을 확인합니다.",
+    "limit": "한 번에 최대 20곳까지 확인할 수 있어요.",
+    "badFile": "CSV를 읽지 못했어요. Google Takeout의 Saved에서 내보낸 장소 목록 CSV를 확인해 주세요.",
+    "duplicate": "이미 있는 장소",
+    "invalid": "가져올 수 없는 장소",
+    "include": "추가에 포함",
+    "exclude": "추가에서 제외",
+    "summary": "선택 {count}곳 · 남은 자리 {capacity}곳",
+    "apply": "선택한 장소를 이 DAY에 추가",
+    "noRoom": "이 DAY에 남은 자리 수에 맞춰 추가할 장소를 골라 주세요.",
+    "failed": "장소를 추가하지 못했어요. 인터넷 연결과 선택한 DAY를 확인하고 다시 시도해 주세요.",
+    "diary": "여행 다이어리 보기"
+  },
+  "en": {
+    "choose": "Open a Google Takeout CSV",
+    "help": "Paste individual place links or choose a Saved CSV from Google Takeout. Preview up to 20 places at a time.",
+    "limit": "Preview up to 20 places at a time.",
+    "badFile": "We couldn't read this file. Choose a saved-places CSV exported from Google Takeout.",
+    "duplicate": "Already included",
+    "invalid": "Couldn't import this place",
+    "include": "Include",
+    "exclude": "Exclude",
+    "summary": "{count} selected · {capacity} spots left",
+    "apply": "Add selected places to this day",
+    "noRoom": "Select only as many places as this day can hold.",
+    "failed": "We couldn't add the places. Check your connection and selected day, then try again.",
+    "diary": "View trip diary"
+  },
+  "ja": {
+    "choose": "Google Takeout の CSV を開く",
+    "help": "場所の共有リンクを複数貼り付けるか、Google Takeout の「保存済み」CSV を選んでください。一度に20件まで確認できます。",
+    "limit": "一度に20件まで確認できます。",
+    "badFile": "CSV を読み込めませんでした。Google Takeout から書き出した保存済みの場所の CSV を選んでください。",
+    "duplicate": "追加済みの場所",
+    "invalid": "読み込めない場所",
+    "include": "追加対象にする",
+    "exclude": "追加対象から外す",
+    "summary": "選択 {count}件 · 残り {capacity}件",
+    "apply": "選んだ場所をこの日に追加",
+    "noRoom": "この日に追加できる件数に合わせて場所を選んでください。",
+    "failed": "場所を追加できませんでした。接続と選んだ日を確認して、もう一度お試しください。",
+    "diary": "旅の日記を見る"
+  }
+}

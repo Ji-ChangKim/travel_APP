@@ -12,6 +12,7 @@ import {
   completedDestination,
 } from '../model/destination';
 import { signInWithSocial } from './oauth';
+import type { SocialProvider } from '../model/model';
 import { authReturn, type AuthReturn } from '../model/authReturn';
 import { clearSocialReturn } from './socialReturn';
 import { Platform } from 'react-native';
@@ -19,8 +20,8 @@ import { Platform } from 'react-native';
 type LoginState = {
   busy: boolean;
   error: string;
-  operation: 'google' | 'guest' | 'continue' | 'logout' | null;
-  failure: 'google' | 'guest' | 'continue' | 'logout' | null;
+  operation: SocialProvider | 'guest' | 'continue' | 'logout' | null;
+  failure: SocialProvider | 'guest' | 'continue' | 'logout' | null;
 };
 type ChangeLogin = Dispatch<SetStateAction<LoginState>>;
 
@@ -110,7 +111,18 @@ export default function useLoginController(
       });
     });
   };
-  // 화면에는 Google 로그인과 게스트 시작 행동만 전달한다.
+  function startSocial(provider: SocialProvider): void {
+    runLoginAction(
+      lock,
+      set,
+      provider,
+      async () => {
+        const session = await signInWithSocial(provider, entry);
+        if (session) await navigate();
+      },
+      '로그인을 완료하지 못했어요. 다시 시도해 주세요.',
+    );
+  }
   return {
     ...state,
     currentUser,
@@ -157,21 +169,7 @@ export default function useLoginController(
         '로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.',
       );
     },
-    startGoogle: () => {
-      // Google에서 발급한 실제 세션만 완료 화면으로 보낸다.
-      return runLoginAction(
-        lock,
-        set,
-        'google',
-        () => {
-          // 시스템 인증 브라우저의 취소는 로그인 성공으로 처리하지 않는다.
-          return signInWithSocial('google', entry).then((session) => {
-            // 브라우저에서 인증을 완료한 회원만 프로필을 확인한다.
-            return session ? navigate() : undefined;
-          });
-        },
-        'Google 로그인을 완료하지 못했어요. 다시 시도하거나 게스트로 시작해 주세요.',
-      );
-    },
+    startSocial,
+    startGoogle: () => startSocial('google'),
   };
 }

@@ -4,6 +4,7 @@ import {
   foundationUuidSchema,
   isAllowedTripPeriod,
   isSupportedTimezone,
+  tripDestinationsSchema,
 } from './foundation';
 import { flightDetailsSchema } from './flight';
 import { travelLegSchema } from './planning';
@@ -30,6 +31,7 @@ export const plannerTripSchema = z
     country: z.string().trim().min(1).max(50),
     city: z.string().trim().min(1).max(50),
     timezone: z.string().refine(isSupportedTimezone),
+    destinations: tripDestinationsSchema.optional(),
     dateMode: z.enum(['fixed', 'undated']),
     dayCount: z.number().int().min(1).max(30),
     startDate: z.union([calendarDateSchema, z.literal('')]),
@@ -116,6 +118,20 @@ export const plannerSaveSchema = z
   .strict()
   .superRefine((input, ctx) => {
     if (!plannerTripSchema.safeParse(input.trip).success) return;
+    const destinations = input.trip.destinations;
+    if (destinations) {
+      const primary = destinations[0]!;
+      const cityIds = new Set(destinations.map((city) => city.id));
+      if (
+        primary.country !== input.trip.country ||
+        primary.city !== input.trip.city ||
+        primary.timezone !== input.trip.timezone ||
+        input.days.some(
+          (day) => !day.destinationId || !cityIds.has(day.destinationId),
+        )
+      )
+        ctx.addIssue({ code: 'custom', message: 'INVALID_DAY_DESTINATION' });
+    }
     const ids = new Set(input.days.map((day) => day.id));
     if (
       ids.size !== input.days.length ||

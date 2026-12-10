@@ -10,7 +10,7 @@ const tokens = createSessionTokenStorage({
   write: writeToken,
 });
 const tokenKey = 'wherego.cloud.session.v1';
-const cloudUserSchema = z.object({
+export const cloudUserSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   email: z.string(),
@@ -18,6 +18,9 @@ const cloudUserSchema = z.object({
   createdAt: z.union([z.string(), z.number()]),
   updatedAt: z.union([z.string(), z.number()]),
   isAnonymous: z.boolean().optional(),
+  authProvider: z
+    .enum(['google', 'kakao', 'naver', 'facebook', 'apple'])
+    .optional(),
 });
 export type CloudUser = z.infer<typeof cloudUserSchema>;
 export type CloudSession = { user: CloudUser; access_token: string };
@@ -84,47 +87,41 @@ function notifySession(session: CloudSession | null): CloudSession | null {
   return session;
 }
 // 표준 인증 REST 계약으로 가입 또는 로그인을 실행한다.
-export function emailSession(
+export async function emailSession(
   mode: 'sign-in' | 'sign-up',
   email: string,
   password: string,
   name?: string,
 ): Promise<CloudSession> {
-  // 비밀번호는 지정된 인증 서버로만 보낸다.
-  return tokens
-    .read()
-    .then((token) =>
-      fetch(`${authBaseUrl()}/api/auth/${mode}/email`, {
-        method: 'POST',
-        headers: {
-          ...authHeaders(),
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-          ...(mode === 'sign-up' ? { name: name ?? '' } : {}),
-        }),
-        signal: AbortSignal.timeout(30000),
-      }),
-    )
-    .then((response) => {
-      /* 발급 토큰과 사용자를 함께 검사한다. */ return !response.ok
-        ? fail(
-            response.status === 409
-              ? '이미 사용 중인 닉네임이에요. 다른 닉네임을 입력해 주세요.'
-              : response.status === 429
-                ? '요청이 많아요. 잠시 후 다시 시도해 주세요.'
-                : '이메일과 비밀번호를 확인하고 다시 시도해 주세요.',
-          )
-        : response.json().then((data: unknown) => {
-            /* 서명된 응답 헤더 토큰을 저장한다. */ return acceptSession(
-              z.object({ user: cloudUserSchema }).parse(data).user,
-              response.headers.get('set-auth-token') ||
-                fail('로그인을 완료하지 못했어요. 다시 시도해 주세요.'),
-            );
-          });
-    });
+  // 가입이나 로그인에 이전 회원의 토큰을 붙이면 계정 전환과 연결을 구분할 수 없다.
+  const response = await fetch(`${authBaseUrl()}/api/auth/${mode}/email`, {
+    method: 'POST',
+    credentials: 'omit',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+      ...(mode === 'sign-up' ? { name: name || '여행자' } : {}),
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    if (response.status === 429)
+      return fail('요청이 많아요. 잠시 후 다시 시도해 주세요.');
+    if (response.status >= 500)
+      return fail('연결을 확인하고 다시 시도해 주세요.');
+    return fail(
+      mode === 'sign-up'
+        ? '이 이메일로 가입할 수 없어요. 이미 가입했다면 사용하던 방법으로 로그인해 주세요.'
+        : '이메일과 비밀번호를 확인하고 다시 시도해 주세요.',
+    );
+  }
+  const { user } = z
+    .object({ user: cloudUserSchema })
+    .parse(await response.json());
+  const token = response.headers.get('set-auth-token');
+  if (!token) return fail('로그인을 완료하지 못했어요. 다시 시도해 주세요.');
+  return acceptSession(user, token);
 }
 export function acceptSession(
   user: CloudUser,
@@ -224,7 +221,7 @@ export function cloudProfile(user: CloudUser, osPlatform: OsPlatform): Profile {
     id: user.id,
     nickname: user.isAnonymous ? user.name || '여행자' : '여행자',
     avatarUrl: null,
-    authProvider: user.isAnonymous ? 'guest' : 'email',
+    authProvider: user.isAnonymous ? 'guest' : (user.authProvider ?? 'email'),
     onboardingCompleted: Boolean(user.isAnonymous),
     osPlatform,
     createdAt: new Date(user.createdAt).toISOString(),

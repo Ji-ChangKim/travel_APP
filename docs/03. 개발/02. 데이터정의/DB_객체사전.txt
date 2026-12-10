@@ -93,7 +93,7 @@ DDL: CREATE TABLE guest_links (guest_id TEXT PRIMARY KEY REFERENCES user(id), me
 
 테이블명: oauth_handoffs / 외부 브라우저·앱 간 일회용 소셜 로그인 교환
 id | TEXT | PK | 없음 | PK | 로그인 교환 식별자
-provider | TEXT | NOT NULL | 없음 | CHECK('google','kakao','naver') | 로그인 공급자
+provider | TEXT | NOT NULL | 없음 | CHECK('google','kakao','naver','facebook','apple') | 이번 로그인에 선택한 공급자. 0017 적용 후 Facebook·Apple도 허용
 challenge | TEXT | NOT NULL | 없음 | - | 클라이언트 PKCE/검증용 challenge
 redirect_uri | TEXT | NOT NULL | 없음 | - | 허용된 앱 복귀 주소
 guest_token | TEXT | NULL 허용 | 없음 | - | 연결할 게스트 토큰
@@ -101,7 +101,7 @@ session_token | TEXT | NULL 허용 | 없음 | - | 교환할 세션 토큰
 code_hash | TEXT | NULL 허용 | 없음 | UNIQUE | 일회용 교환 코드 해시
 expires_at | INTEGER | NOT NULL | 없음 | INDEX | 교환 만료 시각
 launched_at | INTEGER | NULL 허용 | 없음 | - | 외부 로그인 시작 시각
-DDL: CREATE TABLE oauth_handoffs (   id TEXT PRIMARY KEY,   provider TEXT NOT NULL CHECK(provider IN ('google','kakao','naver')),   challenge TEXT NOT NULL,   redirect_uri TEXT NOT NULL,   guest_token TEXT,   session_token TEXT,   code_hash TEXT UNIQUE,   expires_at INTEGER NOT NULL,   launched_at INTEGER , session_user_id TEXT REFERENCES user(id) ON DELETE CASCADE, guest_user_id TEXT REFERENCES user(id) ON DELETE CASCADE);
+DDL: CREATE TABLE oauth_handoffs (id TEXT PRIMARY KEY, provider TEXT NOT NULL CHECK(provider IN ('google','kakao','naver','facebook','apple')), challenge TEXT NOT NULL, redirect_uri TEXT NOT NULL, guest_token TEXT, session_token TEXT, code_hash TEXT UNIQUE, expires_at INTEGER NOT NULL, launched_at INTEGER, session_user_id TEXT REFERENCES user(id) ON DELETE CASCADE, guest_user_id TEXT REFERENCES user(id) ON DELETE CASCADE);
 인덱스: CREATE INDEX oauth_handoffs_expiry ON oauth_handoffs(expires_at);
 
 테이블명: account_retirements / 계정 탈퇴 유예·익명화 상태
@@ -292,6 +292,12 @@ account_google_user | UNIQUE(userId) WHERE providerId='google' | 내부 계정�
 기존 account_identity UNIQUE(providerId,accountId)는 Google sub 중복 연결 방지에 사용한다.
 토큰·scope·password 호환 컬럼은 유지하더라도 신규 Google 계정의 목표값은 NULL이다. 신규 저장 중단을 SDK 훅으로 검증했다. 미연결 credential 해시만 이행에 유지한다.
 
+뷰명: active_login_members (Cloudflare D1 계정 DB, 0017)
+user_id | TEXT | user.id PK 원본 | 사용자당 1행 | 연결 계정이 있고 삭제·탈퇴 중이 아닌 일반 회원. Google·카카오·네이버·Facebook·Apple·이메일 회원의 프로필 편집 자격을 확인한다.
+AccountInfo.accountType | 문자열 열거 | 필수 | google_member / social_member / legacy_member / legacy_guest | Google 연결, 기타 지원 소셜, 이메일 등 이전 형식, 서버 익명을 구분한다.
+Profile.authProvider | 문자열 열거 | 필수 | google / kakao / naver / facebook / apple / email / guest | 회원 프로필의 인증 수단. 이메일만으로 기존 계정에 연결하지 않는다.
+0017 이전·복구: 검수 DB에 먼저 적용한다. oauth_handoffs의 모든 기존 행·고유 제약·외래키·삭제 방지 트리거·인덱스는 트랜잭션 안에서 보존한다. 운영은 백업과 기존 행 수 확인 후 별도 배포한다. 운영 복구가 필요하면 0017 이전 백업을 사용하며 백업 이후 새 로그인 시도는 다시 시작해야 한다.
+
 뷰명: active_google_members
 user_id | TEXT | user.id 참조 | 내부 회원 ID
 email | TEXT | user.email 참조 | 본인 계정 안내용 비공개 이메일
@@ -429,7 +435,7 @@ F. MY 선택 닉네임·프로필 사진 (0016 / 로컬 검증, 원격 미적용
 DB명: Cloudflare D1 / Worker 바인딩 DB. 스테이징 대상 이름은 배포 환경 설정을 따른다.
 마이그레이션: apps/api/migrations/0016_member_profile_names.sql. 기존 인증·여행 행을 옮기거나 공급자 이름을 수집하지 않는 추가 테이블이다.
 
-테이블명: member_profile_names / Google 회원이 MY에서 직접 선택한 닉네임 예약
+테이블명: member_profile_names / 로그인한 회원이 MY에서 직접 선택한 닉네임 예약
 user_id | TEXT | NOT NULL | 없음 | PK, FK user(id) ON DELETE CASCADE | 닉네임을 선택한 내부 회원 UUID. 회원당 최대 한 행
 nickname | TEXT | NOT NULL | 없음 | CHECK length 1~10, trim(nickname)=nickname, ASCII 공백 총 2개 이하 | NFC 정규화한 표시 이름. 공백 포함 길이, 앞뒤 공백 금지
 nickname_key | TEXT | NOT NULL | 없음 | UNIQUE, CHECK nickname_key=lower(nickname) | NFC + 영어 소문자 비교 키. 내부 공백 수 유지
@@ -452,7 +458,7 @@ etag / uploaded / size | R2 관리 메타데이터 | R2 제공 | 현재 객체 �
 
 도메인 객체: Profile / 기존 프로필 응답의 선택 필드 확장
 nicknameConfigured | boolean | 선택 | 서버 응답은 항상 포함 | member_profile_names 행 존재 여부. false면 공용 기본 표시
-nicknameChangeAllowed | boolean | 선택 | 서버 응답은 항상 포함 | 현재 Google 회원 권한과 서버 시각으로 변경 가능 여부 판정. 앱 시계가 서버 제한을 대신하지 않음
+nicknameChangeAllowed | boolean | 선택 | 서버 응답은 항상 포함 | 현재 회원의 편집 권한과 서버 시각으로 변경 가능 여부 판정. 앱 시계가 서버 제한을 대신하지 않음
 nicknameNextChangeAt | string ISO datetime 또는 null | 선택 | 서버 응답은 항상 포함 | 선택한 이름이 있으면 changed_at+30일, 없으면 null
 canEditProfile | boolean | 선택 | 서버 응답은 항상 포함 | 유효 Google 연결 및 계정 수명 상태에 따른 변경 권한
 avatarType | 기존 default/avatar/photo | 기존 속성 | 현재 새 사진은 photo 또는 default | 기존 호환 선택지는 유지하되 새 아바타 선택 기능은 추가하지 않음
@@ -491,12 +497,12 @@ DB명: outputs/puzzle-review/review.sqlite / 운영과 분리한 SQLite 검수 �
 게스트 기기 SQLite와 R01~R03: 목표 설계/초기 검토안이다. 현재 앱의 파일 저장이나 서버 계약을 바꾸지 않았다. 화면·서버·클라이언트·표시 데이터 정리 후 마지막 DB 단계에서 타입·제약·전환·복구와 적용 여부를 확정하고 사전을 갱신한다.
 [2026-11-20 실제 MVP 앱 변경안 — DB 적용 보류]
 사용자 확인: 구조 검토까지 DB 적용 보류. 아래는 작성된 코드/객체 계약이며 생성·적용 완료 명세가 아니다.
-적용 차단: apps/mobile/src/services/deviceDatabasePolicy.ts, plannerDatabaseEnabled=false.
+2026-11-26 현재 적용: apps/mobile/src/services/deviceDatabasePolicy.ts의 plannerDatabaseEnabled=true. 기기 3개 표에 한해 허용하며 서버 운영 스키마는 별도다.
 운영 DB 변경 없음. 기존 staging D1은 테이블 이름과 Google 연동 건수 SELECT만 수행(rows_written=0).
 
-DB명: tripprint-device-v1.sqlite / user_version=1 / Android·iOS 앱 전용 공간 (검토안)
+DB명: tripprint-device-v1.sqlite / user_version=1 / Android·iOS 앱 전용 공간. 웹에서는 IndexedDB tripprint-device-v1 버전 1을 사용한다.
 테이블명: guest_documents, guest_import_jobs, planner_pending_saves
-공통 컬럼(세 테이블 각각 적용 예정):
+공통 컬럼(네이티브 SQLite의 세 테이블 각각):
 - record_key: TEXT, PRIMARY KEY, NOT NULL. guest_documents는 게스트 UUID, guest_import_jobs는 대상계정+원본여행 키, planner_pending_saves는 보관계정+편집경로 키.
 - payload: TEXT, NOT NULL, CHECK(json_valid(payload)). 각 Zod 스키마로 검증한 JSON. 인증 토큰·공급자 키 제외.
 - revision: INTEGER, NOT NULL, DEFAULT 1, CHECK(revision>0). 기기 행 교체 횟수. 서버 여행 version과 별개.
@@ -566,3 +572,8 @@ DB명/테이블명: 해당 없음. 화면 메모리 객체이며 새 물리 컬�
 - reason: 'previous'|'today'|'first'|'undated'|'empty', 필수. 이전 선택/현지 오늘/첫 DAY/날짜 미정/DAY 없음.
 - issue: 'invalid-now'|'invalid-timezone'|'invalid-day-date'|'local-date-unavailable'|null, 필수. 잘못된 시각·시간대·DAY 날짜·계산 실패 구분.
 제약: 새 화면 초기 선택에만 사용. 기존 세션·복구 초안·사용자가 고른 DAY는 바꾸지 않으며 날짜·시간대를 DB에 다시 쓰지 않음. 저장·이전·복구 구조 보류는 유지.
+
+여행 일정 시작 화면의 도시 추가와 DAY 배정 (2026-11-26)
+DB명: wherego-staging(D1) 및 게스트 기기 저장소. 테이블명: trips. 기존 snapshot TEXT(JSON)에 보관한다.
+객체명 PlannerSaveInput.trip.destinations: 선택 배열 TripDestination[], 도시가 명시된 경우 1~20개. 항목은 id(UUID), country와 city(각 1~50자), timezone(유효한 IANA 시간대)이며 모두 필수다. 같은 ID와 같은 국가·도시 쌍은 중복할 수 없다. 첫 항목은 trip.country, trip.city, trip.timezone과 일치한다.
+객체명 PlannerSaveInput.days[].destinationId: 선택 UUID. 명시적인 도시 목록과 함께 저장할 때는 모든 DAY에 목록에 든 도시 하나를 연결한다. 이전 단일 도시 여행은 기존 형식으로 읽는다. 새 도시를 추가하면 선택한 DAY를 그 도시에, 아직 도시가 없는 나머지 DAY를 대표 도시에 배정한다. 기존 방문·영수증과 DAY ID는 보존한다.

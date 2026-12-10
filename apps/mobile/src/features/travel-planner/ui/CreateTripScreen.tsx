@@ -11,6 +11,7 @@ import {
 import { tp } from '@/features/localization/plannerCopy';
 import { transitSpace } from '@/constants/transitTheme';
 import { beginPlanner } from '../manager/plannerStore';
+import { formatPeriodSummary } from '../model/plannerDraft';
 import {
   RegionSheet,
   PeriodSheet,
@@ -22,31 +23,51 @@ import {
   PlannerInput,
   PlannerNotice,
   PlannerScreen,
-  PlannerText,
 } from './PlannerUi';
 import { PlannerChoiceRow } from './PlannerComposition';
-import copy from './entryLayoutCopy.json';
+import returnedCopy from './returnedTripCopy.json';
+import { localToday } from '../model/tripGroups';
+
+const defaultTitles = { ko: '나의 여행', en: 'My Trip', ja: '私の旅行' };
+
+function previousDay(day: string) {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
 
 function CreateTripPanel() {
-  const c = copy[useLocale()];
+  const locale = useLocale();
+  const defaultTitle = defaultTitles[locale];
   const user = useTripStore((state) => state.currentUser);
   const router = useRouter();
-  const params = useLocalSearchParams<{ importPlace?: string }>();
+  const params = useLocalSearchParams<{
+    importPlace?: string;
+    returned?: string;
+  }>();
+  const returned = params.returned === '1';
+  const member = Boolean(user && user.authProvider !== 'guest');
+  const history = returnedCopy[locale];
   const [title, setTitle] = useState('');
   const [region, setRegion] = useState<RegionValues | null>(null);
   const [period, setPeriod] = useState<PeriodValues>({
-    dateMode: 'undated',
+    dateMode: returned ? 'fixed' : 'undated',
     dayCount: 3,
     startDate: '',
     endDate: '',
   });
   const [sheet, setSheet] = useState<'region' | 'period' | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'input' | 'date' | null>(null);
   const [discarded, setDiscarded] = useState(false);
   const dirty =
     !discarded &&
     Boolean(
-      title || region || period.dateMode !== 'undated' || period.dayCount !== 3,
+      title ||
+      region ||
+      period.startDate ||
+      period.endDate ||
+      (!returned && period.dateMode !== 'undated') ||
+      period.dayCount !== 3,
     );
   const discard = useCallback(() => setDiscarded(true), []);
   useScheduleExitGuard(
@@ -59,9 +80,23 @@ function CreateTripPanel() {
     discard,
   );
   function create() {
-    const input = plannerTripSchema.safeParse({ title, ...region, ...period });
+    const input = plannerTripSchema.safeParse({
+      title: title.trim() || defaultTitle,
+      ...region,
+      ...period,
+    });
+    if (returned && (!member || !user)) return;
+    if (
+      returned &&
+      (!period.endDate ||
+        period.dateMode !== 'fixed' ||
+        period.endDate >= localToday())
+    ) {
+      setError('date');
+      return;
+    }
     if (!input.success || !user) {
-      setError(true);
+      setError('input');
       return;
     }
     const id = beginPlanner(user.id, user.nickname, input.data);
@@ -71,40 +106,52 @@ function CreateTripPanel() {
         pathname: '/trips/[id]',
         params: {
           id,
+          ...(returned ? { returned: '1' } : {}),
           ...(params.importPlace ? { importPlace: params.importPlace } : {}),
         },
       }),
     );
   }
+  if (returned && !member)
+    return (
+      <PlannerScreen title={history.register} testID="returned-trip-login">
+        <PlannerNotice>{history.loginNotice}</PlannerNotice>
+        <PlannerButton
+          label={history.login}
+          primary
+          onPress={() =>
+            router.push({
+              pathname: '/login',
+              params: { next: 'returned-trip' },
+            })
+          }
+        />
+      </PlannerScreen>
+    );
   return (
     <PlannerScreen
-      title={tp('create')}
+      title={returned ? history.register : tp('create')}
       testID="planner-create"
       contentStyle={s.page}
       footer={
         <PlannerButton
-          copy="continue"
+          copy="createAndAddPlaces"
+          label={returned ? history.review : undefined}
           primary
           onPress={create}
           disabled={!user}
         />
       }
     >
-      <View style={s.heading}>
-        <PlannerText role="title">{c.createTitle}</PlannerText>
-        <PlannerText role="support" muted>
-          {c.createDescription}
-        </PlannerText>
-      </View>
       <View testID="planner-create-fields" style={s.fields}>
         <PlannerInput
           label={tp('title')}
           value={title}
           onChangeText={setTitle}
-          placeholder={tp('inputTitle')}
+          placeholder={defaultTitle}
         />
         <PlannerChoiceRow
-          label={tp('region')}
+          label={returned ? history.where : tp('createWhere')}
           value={
             region ? `${region.country} · ${region.city}` : tp('chooseRegion')
           }
@@ -112,26 +159,35 @@ function CreateTripPanel() {
           onPress={() => setSheet('region')}
         />
         <PlannerChoiceRow
-          label={tp('dates')}
+          label={returned ? history.date : tp('createWhen')}
           value={
-            period.dateMode === 'undated'
-              ? tp('dateUnknown')
-              : `${period.startDate} — ${period.endDate}`
+            returned && !period.startDate
+              ? history.dateHint
+              : period.dateMode === 'undated'
+                ? tp('dateUnknown')
+                : `${period.startDate} – ${period.endDate}`
           }
-          description={tp('dayCount', period.dayCount)}
+          description={
+            returned
+              ? undefined
+              : formatPeriodSummary(period, locale) ||
+                tp('dayCount', period.dayCount)
+          }
           icon="calendar-outline"
           onPress={() => setSheet('period')}
         />
       </View>
-      <PlannerNotice>{c.createNote}</PlannerNotice>
-      {error ? <PlannerNotice copy="validation" warning /> : null}
+      {error === 'date' ? (
+        <PlannerNotice warning>{history.invalidDate}</PlannerNotice>
+      ) : null}
+      {error === 'input' ? <PlannerNotice copy="validation" warning /> : null}
       <RegionSheet
         visible={sheet === 'region'}
         initial={
           region || {
             country: '',
             city: '',
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timezone: '',
           }
         }
         onClose={() => setSheet(null)}
@@ -139,9 +195,14 @@ function CreateTripPanel() {
       />
       <PeriodSheet
         visible={sheet === 'period'}
+        fixedOnly={returned}
+        maximumDate={returned ? previousDay(localToday()) : undefined}
         initial={period}
         onClose={() => setSheet(null)}
-        onConfirm={setPeriod}
+        onConfirm={(next) => {
+          setPeriod(next);
+          setError(null);
+        }}
       />
     </PlannerScreen>
   );
@@ -149,7 +210,6 @@ function CreateTripPanel() {
 
 const s = StyleSheet.create({
   page: { gap: transitSpace[8] },
-  heading: { gap: transitSpace[2] },
   fields: { gap: transitSpace[8] },
 });
 

@@ -72,7 +72,7 @@ function AndroidBackGuard() {
       'hardwareBackPress',
       () => {
         if (
-          route === '(tabs)/places' ||
+          route === '(tabs)/map' ||
           route === '(tabs)/plans' ||
           route === '(tabs)/footprints' ||
           route === '(tabs)/community' ||
@@ -115,6 +115,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+// 기기 저장소·설치 경로 점검과 오프라인 정책 복구는 인터넷 판정을 기다리면 실행되지 않는다.
+queryClient.setQueryDefaults(['startup'], { networkMode: 'always' });
 
 // 모든 화면에 TanStack Query, 안전 영역, 공통 화면 전환 설정을 적용한다.
 export default function RootLayout() {

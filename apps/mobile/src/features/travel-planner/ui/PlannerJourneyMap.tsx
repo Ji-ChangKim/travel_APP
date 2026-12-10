@@ -1,10 +1,12 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Constants from 'expo-constants';
 import type { WorkspaceDay, WorkspaceSchedule } from '@wherego/domain';
 import DesignButton from '@/components/ui/DesignButton';
 import { transitRadius, useTransitTheme } from '@/constants/transitTheme';
 import { useLocale } from '@/features/localization/localeState';
 import { tp } from '@/features/localization/plannerCopy';
 import PlannerMapCanvas from './PlannerMapCanvas';
+import TripOverviewMap from './TripOverviewMap';
 import {
   PlannerButton,
   PlannerNotice,
@@ -14,30 +16,54 @@ import {
 import copy from './mapLayoutCopy.json';
 
 export function PlannerJourneyMap({
+  city,
+  country,
   visits,
   selectedId,
   onSelect,
   onSearch,
 }: {
+  city: string;
+  country: string;
   visits: WorkspaceSchedule[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   onSearch: () => void;
 }) {
   const { color } = useTransitTheme();
+  const useNativeMap =
+    visits.some((visit) => visit.location) &&
+    ((Platform.OS === 'ios' && !visits.some((visit) => visit.googlePlaceId)) ||
+      (Platform.OS === 'android' &&
+        Constants.expoConfig?.extra?.androidMapsEnabled));
   return (
     <View
       testID="planner-map-surface"
       style={[s.surface, { backgroundColor: color.muted }]}
     >
-      <PlannerMapCanvas
-        visits={visits}
-        selectedId={selectedId}
-        onSelect={onSelect}
-        fill
-      />
+      {useNativeMap ? (
+        <PlannerMapCanvas
+          visits={visits}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          fill
+        />
+      ) : (
+        <TripOverviewMap
+          city={city}
+          country={country}
+          visits={visits}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          expanded
+        />
+      )}
       <View style={[s.search, { backgroundColor: color.surface }]}>
-        <PlannerButton copy="places" icon="search-outline" onPress={onSearch} />
+        <PlannerButton
+          copy="addSchedule"
+          icon="search-outline"
+          onPress={onSearch}
+        />
       </View>
     </View>
   );

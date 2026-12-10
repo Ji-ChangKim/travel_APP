@@ -7,7 +7,12 @@ import { z } from 'zod';
 
 export const accountSchema = z.object({
   id: z.string().uuid(),
-  accountType: z.enum(['google_member', 'legacy_guest', 'legacy_member']),
+  accountType: z.enum([
+    'google_member',
+    'social_member',
+    'legacy_guest',
+    'legacy_member',
+  ]),
   email: z.string().nullable(),
   createdAt: z.string().datetime(),
   lastLoginAt: z.string().datetime().nullable(),

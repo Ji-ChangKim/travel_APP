@@ -131,7 +131,7 @@ const imageB = () =>
     ),
   );
 
-test('기본 프로필은 가입 입력 없이 시작하고 Google 회원만 닉네임·사진을 바꾼다', async () => {
+test('로그인한 회원은 닉네임·사진을 바꿀 수 있고 서버 익명 계정은 수정할 수 없다', async () => {
   const user = await actor();
   const body = (await (await request(user)).json()) as {
     data: {
@@ -152,9 +152,9 @@ test('기본 프로필은 가입 입력 없이 시작하고 Google 회원만 닉
   assert.equal(
     (await request(legacy, '/api/v1/profile', 'PATCH', { nickname: 'legacy' }))
       .status,
-    403,
+    200,
   );
-  assert.equal((await upload(legacy, imageA())).status, 403);
+  assert.equal((await upload(legacy, imageA())).status, 200);
   await env.DB.prepare('UPDATE user SET isAnonymous=1 WHERE id=?')
     .bind(legacy.id)
     .run();

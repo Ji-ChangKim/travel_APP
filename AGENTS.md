@@ -103,7 +103,7 @@
 - 기준은 `docs/03. 개발/00. 구조설계/저장소_아키텍처규격.md`입니다. 코드 폴더는 소문자 kebab-case, TypeScript 모듈은 camelCase, React 컴포넌트는 PascalCase를 사용하며 프레임워크와 출처 보존 예외를 따릅니다.
 - API 기능은 `apps/api/src/features`, 공통 오류·타입·HTTP 처리는 `shared`, 저장소 연결은 `infrastructure`에 둡니다. 공통 기능이 개별 기능에 의존하지 않게 합니다.
 - 도구는 `scripts/android`, `build`, `checks`, `design`, `qa`, `release`, `shared`로 구분합니다. 화면별 Playwright 설정은 `tests/config`에 둡니다.
-- 저장소 경로는 `scripts/shared/repository-paths.cjs`, 네이티브 연결은 `apps/mobile/plugins/gradleScript.cjs`와 `scripts/android/repository-root.gradle`을 기준으로 합니다. 새 Android 산출물의 기본 경로는 `../travel_APP_bulid`(`J:\002. Project_Service\travel_APP_bulid`)이며 기존 외부 산출물은 보존합니다.
+- 저장소 경로는 `scripts/shared/repository-paths.cjs`, 네이티브 연결은 `apps/mobile/plugins/gradleScript.cjs`와 `scripts/android/repository-root.gradle`을 기준으로 합니다. 새 Android 산출물의 기본 경로는 `../travel_APP_bulid`(`I:\002. Project_Service\travel_APP_bulid`)이며 기존 외부 산출물은 보존합니다.
 - 파일 이동 후 npm 명령·import·플러그인·Gradle·CI·문서 참조를 함께 갱신하고 `npm run check`와 관련 회귀 검사로 확인합니다.
 
 ---
@@ -197,4 +197,5 @@
 - `humanize-korean`은 자연스러운 표현을 점검합니다. 누구나 이해할 수 있는 설명 순서와 예시는 6절에 따라 주 에이전트가 확인합니다. Word 문서는 `documents`로 페이지 배치도 검증합니다.
 - UI 작업에는 `ui-ux-pro-max`를 활용하되 7~8절의 현행 문서와 공통 구성요소를 우선합니다. 스킬이 제안한 색상·글꼴·배치는 개선 후보이며 자동 확정하지 않습니다. 별도 `design-system` 폴더를 만들어 현행 디자인 기준을 중복 관리하지 않습니다.
 - `icon-generator`는 앱 설치 아이콘 제작에 사용합니다. 화면 내부 아이콘은 기존 UI 아이콘 체계를 따릅니다. 이미지 생성 시 사용자 요청 없이 브랜드 로고와 하루 캐릭터를 바꾸지 않습니다.
+- 모바일 화면 흐름을 설계할 때는 `mobile-app-ui-design`, 같은 화면의 시안을 비교할 때는 `oil-ui`, 캡처로 사용성을 검토할 때는 `eagle-ux-review`를 활용합니다. 기획은 산출물에 맞춰 스킬을 고릅니다. 예를 들어 요구사항은 `prd-writer`, 수용 기준은 `user-stories`로 작성합니다. 각 작업에는 7~8절의 UI 규격과 13~16절의 역할·검증·기획 기준을 적용합니다. 다른 작업의 호출 이름과 예시는 [설치 스킬 사용 안내](<docs/00. 문서안내/설치_스킬_사용안내.md>)에서 확인합니다.
 - 작업에 필요한 스킬만 읽고 사용합니다. 설치됨·지침을 읽음·도구를 실행함·결과를 검증함을 구분해 보고합니다. 자세한 역할과 기록 예시는 `docs/00. 문서안내/에이전트_스킬_운영기준.md`를 따릅니다.

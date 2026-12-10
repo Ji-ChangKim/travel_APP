@@ -1,5 +1,21 @@
-import { useLocale } from '@/features/localization/localeState';
-import { useRef, useState } from 'react';
+import { getLocale, useLocale } from '@/features/localization/localeState';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import type { PersistedTrip } from '@wherego/domain';
+import { calendarDateSchema } from '@wherego/validation';
+import AppText from '@/components/ui/AppText';
+import {
+  numberToken,
+  transitRadius,
+  transitSpace,
+  transitType,
+  useTransitTheme,
+} from '@/constants/transitTheme';
+import { tripListQueryOptions } from '@/features/workspace/shared/manager/tripQueries';
+import { useMemberPhoto } from '@/features/profile/ui/useMemberPhoto';
+import { SettingGroup, SettingRow } from './SettingRows';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTripStore } from '@/stores/useTripStore';
@@ -26,12 +42,143 @@ import {
   PlannerText,
 } from './PlannerUi';
 
+const subscribeHydration = () => () => undefined;
+const clientHydrated = () => true;
+const serverHydrated = () => false;
+
 export function AccountScreen() {
   const user = useTripStore((state) => state.currentUser);
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
+  // 웹 정적 HTML에는 로그인 정보·아이콘 글꼴이 없다. 첫 렌더는 HTML과 같게 두고 본문은 그 뒤에 그린다.
+  if (Platform.OS === 'web' && !hydrated)
+    return (
+      <PlannerScreen title={tp('mine')} root testID="planner-account">
+        <PlannerLoading />
+      </PlannerScreen>
+    );
   return <AccountPanel key={user?.id || 'none'} />;
 }
+const languageNames = { ko: '한국어', en: 'English', ja: '日本語' } as const;
+
+// 기기 날짜를 YYYY-MM-DD로 바꾼다. 여행 날짜는 달력 날짜로 저장돼 시간대 변환을 하지 않는다.
+function localToday(): string {
+  const now = new Date();
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+// 저장한 여행 수와 끝난 여행 수를 센다. 날짜를 정하지 않은 여행은 끝난 여행에 넣지 않는다.
+export function tripCounts(
+  trips: readonly PersistedTrip[],
+  today: string,
+): { saved: number; past: number } {
+  return {
+    saved: trips.length,
+    past: trips.filter(
+      (trip) =>
+        trip.dateMode !== 'undated' &&
+        calendarDateSchema.safeParse(trip.endDate).success &&
+        trip.endDate < today,
+    ).length,
+  };
+}
+
+// 마이 맨 위: 사진(회원만)·닉네임·로그인 방법, 그 아래 실제 여행 수.
+function ProfileSummary() {
+  const { color } = useTransitTheme();
+  const router = useRouter();
+  const user = useTripStore((state) => state.currentUser);
+  const guest = user?.authProvider === 'guest';
+  const photo = useMemberPhoto(
+    guest ? undefined : user?.id,
+    user?.avatarUrl ?? undefined,
+  );
+  const trips = useQuery({
+    ...tripListQueryOptions(user?.id || ''),
+    enabled: Boolean(user),
+    networkMode: 'always',
+  });
+  const counts = trips.data ? tripCounts(trips.data, localToday()) : null;
+  const nickname =
+    user?.nicknameConfigured === false ? '' : user?.nickname?.trim() || '';
+  return (
+    <View testID="my-profile" style={s.profile}>
+      <Pressable
+        testID="my-profile-edit"
+        accessibilityRole="button"
+        accessibilityLabel={`${nickname || tp('nicknameFallback')}, ${tp('profileEditOpen')}`}
+        onPress={() => router.push('/profile-edit')}
+        style={({ pressed }) => [s.profileHeading, pressed && { opacity: 0.7 }]}
+      >
+        <View
+          accessible={false}
+          style={[s.avatar, { backgroundColor: color.selected }]}
+        >
+          <Image
+            source={
+              photo ??
+              require('../../../../assets/brand/tripprint-v1/tripprint-app-icon-source.png')
+            }
+            resizeMode={photo ? 'cover' : 'contain'}
+            style={photo ? s.avatarPhoto : s.avatarDefault}
+          />
+        </View>
+        <View style={s.profileCopy}>
+          <PlannerText role="title">
+            {nickname || tp('nicknameFallback')}
+          </PlannerText>
+          <PlannerText role="support" muted>
+            {guest
+              ? tp('providerGuest')
+              : t(accountProviderLabels[user?.authProvider ?? 'email'])}
+          </PlannerText>
+        </View>
+        <Ionicons
+          accessible={false}
+          name="chevron-forward"
+          size={numberToken('primitive.dimension.icon')}
+          color={color.secondary}
+        />
+      </Pressable>
+      {counts ? (
+        <View style={[s.stats, { backgroundColor: color.muted }]}>
+          <TripStat label={tp('savedTripsCount')} value={counts.saved} />
+          <View
+            accessible={false}
+            style={[s.statDivider, { backgroundColor: color.border }]}
+          />
+          <TripStat label={tp('pastTripsCount')} value={counts.past} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// 숫자를 이름보다 크게 보여 준다(값 강조).
+function TripStat({ label, value }: { label: string; value: number }) {
+  const { color } = useTransitTheme();
+  return (
+    <View accessible accessibilityLabel={`${label} ${value}`} style={s.stat}>
+      <AppText style={[s.statValue, { color: color.text }]}>
+        {new Intl.NumberFormat(getLocale()).format(value)}
+      </AppText>
+      <PlannerText role="support" muted>
+        {label}
+      </PlannerText>
+    </View>
+  );
+}
+
 function AccountPanel() {
-  useLocale();
+  const locale = useLocale();
+  const { color } = useTransitTheme();
   const user = useTripStore((state) => state.currentUser);
   const guest = user?.authProvider === 'guest';
   const router = useRouter();
@@ -53,35 +200,70 @@ function AccountPanel() {
     }
   }
   return (
-    <PlannerScreen title={tp('account')} root testID="planner-account">
-      <PlannerCard>
-        <PlannerText role="title">
-          {tp(guest ? 'guestStorage' : 'cloudStorage')}
-        </PlannerText>
-        <PlannerText role="support" muted>
-          {tp(guest ? 'guestNote' : 'cloudNote')}
-        </PlannerText>
-      </PlannerCard>
-      <PlannerButton
-        copy={guest ? 'google' : 'import'}
-        primary
-        onPress={() => router.push(guest ? '/login' : '/local-records')}
-      />
-      <PlannerButton copy="language" onPress={() => setLanguage(true)} />
-      <PlannerButton copy="help" onPress={() => router.push('/planner/help')} />
-      <PlannerButton
-        copy="policy"
-        onPress={() => router.push('/planner/policy')}
-      />
-      {!guest ? (
-        <>
-          <PlannerButton copy="logout" onPress={() => setLogout(true)} />
+    <PlannerScreen title={tp('mine')} root testID="planner-account">
+      {user ? <ProfileSummary /> : <PlannerLoading />}
+      {guest ? (
+        <View
+          testID="my-guest-storage"
+          style={[s.storage, { backgroundColor: color.selected }]}
+        >
+          <AppText style={[s.storageText, { color: color.onSelected }]}>
+            {tp('guestNote')}
+          </AppText>
           <PlannerButton
-            copy="deleteAccount"
+            copy="login"
+            primary
+            onPress={() => router.push('/login')}
+          />
+        </View>
+      ) : null}
+      <SettingGroup title={tp('settingsSection')}>
+        <SettingRow
+          testID="my-language"
+          icon="language-outline"
+          label={tp('language')}
+          value={languageNames[locale]}
+          onPress={() => setLanguage(true)}
+        />
+        {user && !guest ? (
+          <SettingRow
+            icon="phone-portrait-outline"
+            label={tp('import')}
+            onPress={() => router.push('/local-records')}
+          />
+        ) : null}
+        <SettingRow
+          icon="help-circle-outline"
+          label={tp('help')}
+          onPress={() => router.push('/planner/help')}
+        />
+        <SettingRow
+          icon="document-text-outline"
+          label={tp('policy')}
+          onPress={() => router.push('/planner/policy')}
+        />
+        <SettingRow
+          icon="information-circle-outline"
+          label={tp('appVersion')}
+          value={Constants.expoConfig?.version || '-'}
+          last
+        />
+      </SettingGroup>
+      {user && !guest ? (
+        <SettingGroup title={tp('accountSection')}>
+          <SettingRow
+            icon="log-out-outline"
+            label={tp('logout')}
+            onPress={() => setLogout(true)}
+          />
+          <SettingRow
+            icon="trash-outline"
+            label={tp('deleteAccount')}
             danger
+            last
             onPress={() => router.push('/account')}
           />
-        </>
+        </SettingGroup>
       ) : null}
       <ActionSheet
         visible={language}
@@ -189,7 +371,7 @@ function GuestImportPanel() {
       {!member ? (
         <>
           <PlannerNotice copy="serverHelp" />
-          <PlannerButton copy="google" onPress={() => router.push('/login')} />
+          <PlannerButton copy="login" onPress={() => router.push('/login')} />
         </>
       ) : account.isLoading || local.isLoading ? (
         <PlannerLoading />
@@ -313,7 +495,7 @@ export function AccountDeletionScreen() {
           />
           {controller.reauthenticate ? (
             <PlannerButton
-              copy="google"
+              copy="login"
               onPress={controller.requestReauthentication}
             />
           ) : (
@@ -357,3 +539,56 @@ export function AccountDeletionScreen() {
     </PlannerScreen>
   );
 }
+
+const avatarSize = transitSpace[16];
+const accountProviderLabels = {
+  google: 'Google 계정',
+  kakao: '카카오 계정',
+  naver: '네이버 계정',
+  facebook: 'Facebook 계정',
+  apple: 'Apple 계정',
+  email: '이메일 계정',
+  guest: '게스트 계정',
+} as const;
+const s = StyleSheet.create({
+  profile: { gap: transitSpace[4] },
+  profileHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: transitSpace[4],
+  },
+  avatar: {
+    width: avatarSize,
+    height: avatarSize,
+    borderRadius: transitRadius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarPhoto: { width: '100%', height: '100%' },
+  avatarDefault: { width: '72%', aspectRatio: 337 / 216 },
+  profileCopy: { flex: 1, minWidth: 0, gap: transitSpace[1] },
+  stats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: transitRadius.card,
+    paddingVertical: transitSpace[4],
+  },
+  stat: { flex: 1, alignItems: 'center', gap: transitSpace[1] },
+  statValue: {
+    fontSize: transitType.section.fontSize,
+    lineHeight: transitType.section.lineHeight,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  statDivider: { width: 1, alignSelf: 'stretch' },
+  storage: {
+    padding: transitSpace[4],
+    borderRadius: transitRadius.card,
+    gap: transitSpace[3],
+  },
+  storageText: {
+    fontSize: transitType.support.fontSize,
+    lineHeight: transitType.support.lineHeight,
+  },
+});

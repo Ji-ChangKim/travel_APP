@@ -5,7 +5,7 @@ import ActionSheet from '@/components/ui/ActionSheet';
 import Text from '@/components/ui/AppText';
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { Platform } from 'react-native';
-import { useIsFocused, useNavigation } from 'expo-router';
+import { useIsFocused, useNavigation, usePathname } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { create } from 'zustand';
 import { transitType, useTransitTheme } from '@/constants/transitTheme';
@@ -21,6 +21,7 @@ type EditableForm = {
 };
 type Guard = {
   owner: string | null;
+  formPath: string | null;
   title: string;
   blocked: boolean;
   busy: boolean;
@@ -36,6 +37,7 @@ const guard = create<Guard>(() => {
   // 작성 내용이나 계정 자료는 전역에 저장하지 않고 이탈 상태만 공유한다.
   return {
     owner: null,
+    formPath: null,
     title: '작성 중인 내용을 버릴까요?',
     blocked: false,
     busy: false,
@@ -85,6 +87,7 @@ function releaseGuard(owner: string): void {
   return guard.getState().owner === owner
     ? guard.setState({
         owner: null,
+        formPath: null,
         blocked: false,
         busy: false,
         pending: null,
@@ -108,6 +111,7 @@ export function useScheduleExitGuard(
   // 계정별로 다시 마운트된 화면은 이전 화면의 기준값을 재사용하지 않는다.
   const owner = useId();
   const focused = useIsFocused();
+  const formPath = usePathname();
   const baseline = useRef({ id: '', values: '', revision: '' });
   const id = form ? `${form.kind}:${form.id}` : '';
   const values = form ? JSON.stringify(form.values) : '';
@@ -145,6 +149,7 @@ export function useScheduleExitGuard(
               ? {}
               : { pending: null, commit: false, saveFailed: false }),
             owner,
+            formPath,
             permitted: state.owner === owner && state.permitted,
             title:
               kind === 'schedule'
@@ -169,7 +174,19 @@ export function useScheduleExitGuard(
               : null,
           };
         }));
-  }, [owner, focused, id, kind, busy, values, close, form, revision, save]);
+  }, [
+    owner,
+    focused,
+    formPath,
+    id,
+    kind,
+    busy,
+    values,
+    close,
+    form,
+    revision,
+    save,
+  ]);
   useEffect(() => {
     // 같은 계정으로 돌아와도 해제된 화면의 대기 이동은 실행하지 않는다.
     return () => releaseGuard(owner);
@@ -208,6 +225,16 @@ function connectHistoryGuard(): (() => void) | undefined {
       !state.commit &&
       (state.busy || state.blocked || state.pending)
     ) {
+      // Expo가 먼저 편집 화면에 초점을 돌린 뒤 브라우저 기록을 맞출 수 있다.
+      // 다른 경로에서 이 폼으로 들어오는 이동은 편집 화면을 떠나는 동작이 아니다.
+      const sourceUrl = browserNavigation.currentEntry?.url;
+      if (
+        state.formPath &&
+        sourceUrl &&
+        new URL(sourceUrl).pathname !== state.formPath &&
+        new URL(event.destination.url).pathname === state.formPath
+      )
+        return;
       from = browserNavigation.currentEntry;
       restoreOwner = state.owner;
       // 저장 중 눌렀던 뒤로 이동을 저장 완료 직후에 뒤늦게 실행하지 않는다.
@@ -311,6 +338,7 @@ export default function ScheduleExitDialog() {
       priority={100}
       visible={Boolean(state.pending && !state.commit)}
       dismissDisabled={state.busy}
+      showCloseButton={!state.save}
       onClose={() => {
         // 확인창만 닫고 원래 작성 내용은 유지한다.
         guard.setState({ pending: null });
@@ -332,7 +360,7 @@ export default function ScheduleExitDialog() {
       <DesignButton
         label={t('계속 작성')}
         disabled={state.busy}
-        variant="primary"
+        variant={state.save ? 'secondary' : 'primary'}
         onPress={() => {
           // 기존 입력과 선택한 삽입 순서를 그대로 유지한다.
           return guard.setState({ pending: null });
@@ -381,6 +409,7 @@ export default function ScheduleExitDialog() {
       ) : null}
       <DesignButton
         label={state.unresolved ? tp('checkLater') : t('내용 버리고 이동')}
+        variant="quiet"
         disabled={state.busy}
         onPress={() => {
           // 명시적으로 버린 경우에만 요청한 화면으로 이동한다.

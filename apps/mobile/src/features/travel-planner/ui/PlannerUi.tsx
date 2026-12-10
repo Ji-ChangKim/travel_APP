@@ -21,6 +21,8 @@ import { Ionicons } from '@expo/vector-icons';
 import AppText from '@/components/ui/AppText';
 import DesignButton from '@/components/ui/DesignButton';
 import ScreenHeader from '@/components/navigation/ScreenHeader';
+import HomeHeader from '@/components/navigation/HomeHeader';
+import { useTripStore } from '@/stores/useTripStore';
 import { useNavigationLayout } from '@/components/navigation/navigationLayout';
 import { hasGlobalNavigation } from '@/components/navigation/navigationPolicy';
 import { returnToScreen } from '@/components/navigation/navigationModel';
@@ -74,6 +76,7 @@ export function PlannerButton({
   primary = false,
   danger = false,
   quiet = false,
+  compact = false,
   disabled,
   loading,
 }: {
@@ -84,6 +87,7 @@ export function PlannerButton({
   primary?: boolean;
   danger?: boolean;
   quiet?: boolean;
+  compact?: boolean;
   disabled?: boolean;
   loading?: boolean;
 }) {
@@ -95,11 +99,14 @@ export function PlannerButton({
       variant={
         danger ? 'danger' : primary ? 'primary' : quiet ? 'quiet' : 'secondary'
       }
+      size={compact ? 'compact' : undefined}
       disabled={disabled}
       loading={loading}
       icon={
         icon
-          ? (color) => <Ionicons name={icon} size={24} color={color} />
+          ? (color) => (
+              <Ionicons name={icon} size={compact ? 18 : 24} color={color} />
+            )
           : undefined
       }
     />
@@ -109,6 +116,7 @@ export function PlannerButton({
 export function PlannerScreen({
   title,
   root = false,
+  brand = false,
   children,
   footer,
   onBack,
@@ -116,9 +124,12 @@ export function PlannerScreen({
   testID,
   contentStyle,
   canvas,
+  tripOverviewRow,
 }: {
   title: string;
   root?: boolean;
+  // 홈은 제목 대신 브랜드 로고 헤더를 쓴다.
+  brand?: boolean;
   children: ReactNode;
   footer?: ReactNode;
   onBack?: () => void;
@@ -126,9 +137,11 @@ export function PlannerScreen({
   testID?: string;
   contentStyle?: StyleProp<ViewStyle>;
   canvas?: ReactNode;
+  tripOverviewRow?: ReactNode;
 }) {
   useLocale();
   const { color } = useTransitTheme();
+  const signedIn = useTripStore((state) => state.currentUser);
   const { width, height, fontScale } = useWindowDimensions();
   const scrollOffsets = useRef({ list: 0, map: 0 });
   const scrollView = useRef<ScrollView>(null);
@@ -171,17 +184,22 @@ export function PlannerScreen({
       edges={['top', 'left', 'right']}
       style={[s.screen, { backgroundColor: color.canvas }]}
     >
-      <ScreenHeader
-        title={title}
-        onBack={
-          root
-            ? undefined
-            : (onBack ??
-              (() =>
-                requestScheduleExit(() => returnToScreen(router, '/(tabs)'))))
-        }
-        actions={actions}
-      />
+      {brand ? (
+        <HomeHeader signedIn={Boolean(signedIn)} ready variant="travel-home" />
+      ) : (
+        <ScreenHeader
+          title={tripOverviewRow ? undefined : title}
+          tripOverviewRow={tripOverviewRow}
+          onBack={
+            root
+              ? undefined
+              : (onBack ??
+                (() =>
+                  requestScheduleExit(() => returnToScreen(router, '/(tabs)'))))
+          }
+          actions={actions}
+        />
+      )}
       <KeyboardAvoidingView
         style={s.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

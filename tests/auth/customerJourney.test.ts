@@ -9,10 +9,6 @@ import {
   transform,
   workspaceCommandSchema,
 } from '@wherego/validation';
-import {
-  manualTripFlight,
-  manualTicketIssue,
-} from '../../apps/mobile/src/features/workspace/planning/model/flightTicketDraft';
 import { diaryCosts } from '../../apps/mobile/src/features/workspace/my-trips/model/diary';
 
 // 과거 여행도 현재 시간과 무관하게 같은 생성 계약을 따른다.
@@ -39,58 +35,6 @@ function change(snapshot: WorkspaceSnapshot, command: unknown) {
   return transform(snapshot, workspaceCommandSchema.parse(command), randomUUID)
     .snapshot;
 }
-
-test('CJ-01 지난 항공권의 현지 날짜·시각과 선택 정보는 조회 없이 같은 계약으로 저장된다', () => {
-  // 자정 이후 도착을 같은 날짜로 바꾸지 않으며 잘못된 공항·시간은 거부한다.
-  const values = {
-    flightNumber: ' rs0715 ',
-    flightDeparture: 'icn',
-    flightArrival: 'kix',
-    flightTime: '23:20',
-    flightArrivalDate: '2026-10-02',
-    flightArrivalTime: '01:00',
-  };
-  const flight = manualTripFlight(values, '2026-10-01', 'outbound');
-  const snapshot = newTrip(
-    persistedTripCreateSchema.parse({
-      country: '일본',
-      city: '와카야마',
-      startDate: '2026-10-01',
-      endDate: '2026-10-03',
-      timezone: 'Asia/Tokyo',
-      flights: [flight],
-    }),
-    randomUUID(),
-    '검수 여행자',
-    randomUUID(),
-    randomUUID,
-  );
-  assert.equal(snapshot.itinerary[0]?.dayId, snapshot.days[0]?.id);
-  assert.equal(snapshot.itinerary[0]?.flight?.arrivalDate, '2026-10-02');
-  assert.equal(snapshot.itinerary[0]?.flight?.arrivalTime, '01:00');
-  assert.equal(
-    manualTicketIssue(values, '2026-10-01', '2026-10-01', '2026-10-03'),
-    '',
-  );
-  assert.notEqual(
-    manualTicketIssue(values, '2026-09-30', '2026-10-01', '2026-10-03'),
-    '',
-  );
-  assert.throws(() =>
-    manualTripFlight(
-      { ...values, flightArrival: 'ICN' },
-      '2026-10-01',
-      'outbound',
-    ),
-  );
-  assert.throws(() =>
-    manualTripFlight(
-      { ...values, flightTime: '25:20' },
-      '2026-10-01',
-      'outbound',
-    ),
-  );
-});
 
 for (const keepPhoto of [true, false])
   test(`CJ-04~07 사진 보관 ${keepPhoto}: 영수증 수정·삭제·선택 공개·철회가 원본과 지출을 중복하지 않는다`, () => {

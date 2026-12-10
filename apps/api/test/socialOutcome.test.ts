@@ -7,6 +7,7 @@ test('제공자의 명시적 취소와 세션·검증 실패를 구분한다', (
     'cancelled',
     'canceled',
     'user_cancelled',
+    'user_cancelled_authorize',
   ])
     assert.equal(socialReturnError(code), 'cancelled');
   for (const code of [

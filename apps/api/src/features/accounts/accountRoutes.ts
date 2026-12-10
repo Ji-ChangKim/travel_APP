@@ -31,7 +31,8 @@ async function account(c: Ctx): Promise<Response> {
   const row = await database(c.env)
     .prepare(
       `SELECT u.id,u.email,u.createdAt,u.updatedAt,u.lastLoginAt,u.isAnonymous,
-    EXISTS(SELECT 1 FROM account a WHERE a.userId=u.id AND a.providerId='google') AS google FROM user u WHERE u.id=?`,
+    (SELECT a.providerId FROM account a WHERE a.userId=u.id
+     ORDER BY (a.providerId='google') DESC, a.createdAt DESC, a.id DESC LIMIT 1) AS provider FROM user u WHERE u.id=?`,
     )
     .bind(id)
     .first<{
@@ -41,19 +42,20 @@ async function account(c: Ctx): Promise<Response> {
       updatedAt: number;
       lastLoginAt: number | null;
       isAnonymous: number;
-      google: number;
+      provider: string | null;
     }>();
   if (!row) return rejectRequest('SESSION_EXPIRED');
   return c.json({
     data: {
       id: row.id,
-      accountType:
-        row.google && !row.isAnonymous
+      accountType: row.isAnonymous
+        ? 'legacy_guest'
+        : row.provider === 'google'
           ? 'google_member'
-          : row.isAnonymous
-            ? 'legacy_guest'
+          : ['kakao', 'naver', 'facebook', 'apple'].includes(row.provider ?? '')
+            ? 'social_member'
             : 'legacy_member',
-      email: row.google && !row.isAnonymous ? row.email : null,
+      email: row.provider === 'google' && !row.isAnonymous ? row.email : null,
       createdAt: new Date(row.createdAt).toISOString(),
       lastLoginAt: row.lastLoginAt
         ? new Date(row.lastLoginAt).toISOString()

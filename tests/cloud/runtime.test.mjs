@@ -966,12 +966,10 @@ function prepareLegacyNicknames(
     });
 }
 
-// 회원과 게스트가 같은 DB 고유 닉네임 규칙을 사용하는지 검사한다.
-test('신규 이메일·서버 익명 가입과 익명 직접 삭제는 HTTP에서 차단한다', async () => {
+test('서버 익명 가입과 익명 직접 삭제는 HTTP에서 차단한다', async () => {
   const db = await mf.getD1Database('DB');
   const before = await db.prepare('SELECT count(*) AS total FROM user').first();
   for (const path of [
-    '/api/auth/sign-up/email',
     '/api/auth/sign-in/anonymous',
     '/api/auth/delete-anonymous-user',
   ]) {
@@ -1047,7 +1045,7 @@ function signup(index) {
 
 // 프로필 저장 결과를 요청한 필드별 기대값과 비교한다.
 
-test('이전 계정의 프로필 변경과 Google 회원의 추가 프로필 입력을 받지 않으며 조회에는 성별·생일·소개·여행스타일을 담지 않는다', async () => {
+test('이메일·Google 회원의 추가 개인정보 입력을 막고 조회 응답에도 담지 않는다', async () => {
   const member = await accountResponse(
     await seedLegacyAccount(mf, {
       name: 'Private Name',
@@ -1062,10 +1060,10 @@ test('이전 계정의 프로필 변경과 Google 회원의 추가 프로필 입
     { bio: 'private text', travelStyles: ['미식'] },
     { onboardingCompleted: true },
   ]) {
-    // Google 회원이 아닌 이전 계정은 프로필을 바꿀 수 없다.
+    // 닉네임 편집이 가능한 회원도 추가 개인정보를 쓸 수 없다.
     const response = await request('/api/v1/profile', 'PATCH', input, member);
-    assert.equal(response.status, 403);
-    assert.equal((await response.json()).error.code, 'ROLE_FORBIDDEN');
+    assert.equal(response.status, 422);
+    assert.equal((await response.json()).error.code, 'VALIDATION_FAILED');
   }
   // Google 회원도 닉네임 외의 개인 정보 항목은 함께 보낼 수 없다.
   await db
@@ -1133,16 +1131,15 @@ test('이전 계정의 프로필 변경 요청은 기존 자료·여행 참조�
     .bind(member.id)
     .first();
   for (const nickname of [
-    'a',
-    'a'.repeat(21),
-    '가'.repeat(7),
-    '😀'.repeat(6),
+    'a'.repeat(11),
+    '가'.repeat(11),
+    '😀',
     '  ',
-    '새 이름',
+    ' 앞공백',
   ])
     assert.equal(
       (await request('/api/v1/profile', 'PATCH', { nickname }, member)).status,
-      403,
+      422,
     );
   assert.deepEqual(
     await db
@@ -1165,34 +1162,44 @@ test('이전 계정의 프로필 변경 요청은 기존 자료·여행 참조�
       .data.nickname,
     '여행자',
   );
+  const updated = await json(
+    await request(
+      '/api/v1/profile',
+      'PATCH',
+      { nickname: '기존 회원QA' },
+      member,
+    ),
+  );
+  assert.equal(updated.data.nickname, '기존 회원QA');
+  assert.deepEqual(
+    await db
+      .prepare('SELECT * FROM profiles WHERE user_id=?')
+      .bind(member.id)
+      .first(),
+    before,
+  );
 });
 
-test('신규 가입 차단은 이름 길이·문자 종류와 무관하며 개인정보를 저장하지 않는다', async () => {
+test('이메일 가입은 전달한 이름을 보관하지 않고 미인증 이메일로 생성한다', async () => {
   const db = await mf.getD1Database('DB');
-  for (const name of [
-    'a',
-    'a'.repeat(21),
-    '가'.repeat(7),
-    '😀'.repeat(6),
-    '  ',
-    '유효한 이름',
-  ]) {
-    const email = randomUUID() + '@example.test';
-    assert.equal(
-      (
-        await request('/api/auth/sign-up/email', 'POST', {
-          name,
-          email,
-          password: 'blocked-signup-password!',
-        })
-      ).status,
-      404,
-    );
-    assert.equal(
-      await db.prepare('SELECT id FROM user WHERE email=?').bind(email).first(),
-      null,
-    );
-  }
+  const email = randomUUID() + '@example.test';
+  const response = await request('/api/auth/sign-up/email', 'POST', {
+    name: '입력한 이름',
+    email,
+    password: randomUUID(),
+  });
+  assert.equal(response.status, 200);
+  assert.ok(response.headers.get('set-auth-token'));
+  assert.deepEqual(
+    await db
+      .prepare('SELECT name,emailVerified FROM user WHERE email=?')
+      .bind(email)
+      .first(),
+    {
+      name: '여행자',
+      emailVerified: 0,
+    },
+  );
 });
 
 test('직접 인증 프로필·토큰·삭제 경로도 닫혀 기존 계정 자료를 보존한다', async () => {
@@ -1760,10 +1767,10 @@ test('동시 요청의 한 번 저장·영수증 원자 저장·삭제 보호·�
           state.users[0],
         ),
       )
-      // 프로필 변경은 Google 회원의 닉네임만 허용하므로 이전 이메일 계정은 권한 오류로 막는다.
-      .then((response) => json(response, 403))
+      // 기존 이메일 회원의 변경에서도 소개·여행 스타일은 입력 계약에 포함되지 않는다.
+      .then((response) => json(response, 422))
       .then((body) => {
-        return assert.equal(body.error.code, 'ROLE_FORBIDDEN');
+        return assert.equal(body.error.code, 'VALIDATION_FAILED');
       })
       .then(() => request('/api/v1/profile', 'GET', undefined, state.users[0]))
       .then(json)
@@ -2706,6 +2713,8 @@ test('미등록 SNS는 사용 불가로 응답하고 외부 Origin 준비를 거
         google: false,
         kakao: false,
         naver: false,
+        facebook: false,
+        apple: false,
       });
     })
     .then(() =>

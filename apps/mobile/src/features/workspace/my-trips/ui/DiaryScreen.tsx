@@ -1,6 +1,7 @@
 import { t, tripTitle } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import { returnToScreen } from '@/components/navigation/navigationModel';
+import { useWebHydrated } from '@/components/navigation/useWebHydrated';
 import { workspaceQueryOptions } from '../../shared/manager/tripQueries';
 import { ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,12 +24,23 @@ import LedgerDiary from './LedgerDiary';
 // 신규 기록 상세도 현재 계정의 실제 멤버 원본만 읽는다.
 export default function DiaryScreen() {
   useLocale();
+  const hydrated = useWebHydrated();
   // 늦은 이전 계정의 조회/편집 상태를 새 계정에 적용하지 않는다.
   const userId = useTripStore((state) => {
     // 게스트도 실제 기기 원본의 소유 ID로 구분한다.
     return state.currentUser?.id || '';
   });
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
+  if (!hydrated)
+    return (
+      <LedgerScreen title={t('여행기록')}>
+        <HaruState
+          kind="loading"
+          title={t('여행의 순간을 모으고 있어요')}
+          compact
+        />
+      </LedgerScreen>
+    );
   return <DiaryContent key={`${userId}:${id}`} id={id} userId={userId} />;
 }
 

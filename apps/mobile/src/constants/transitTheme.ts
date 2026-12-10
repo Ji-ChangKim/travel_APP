@@ -39,6 +39,8 @@ function palette(mode: 'light' | 'dark') {
     canvas: color('surface.canvas'),
     surface: color('surface.default'),
     raised: color('surface.raised'),
+    inverse: color('inverse.surface'),
+    onInverse: color('inverse.foreground'),
     muted: color('surface.muted'),
     text: color('text.primary'),
     secondary: color('text.secondary'),

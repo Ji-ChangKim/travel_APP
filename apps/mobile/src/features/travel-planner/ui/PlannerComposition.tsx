@@ -44,12 +44,7 @@ export function PlannerChoiceRow({
           },
         ]}
       >
-        <Ionicons
-          accessible={false}
-          name={icon}
-          size={24}
-          color={color.primary}
-        />
+        <Ionicons accessible={false} name={icon} size={24} color={color.link} />
         <View style={s.value}>
           <PlannerText>{value}</PlannerText>
           {description ? (

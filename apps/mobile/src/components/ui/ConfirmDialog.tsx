@@ -3,14 +3,9 @@ import ActionSheet from './ActionSheet';
 import DesignButton from './DesignButton';
 import Text from './AppText';
 import { transitType, useTransitTheme } from '@/constants/transitTheme';
+import { orderedActions, type DialogAction } from './dialogActions';
 
-export type DialogAction = {
-  label: string;
-  onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'quiet' | 'destructive';
-  disabled?: boolean;
-  loading?: boolean;
-};
+export type { DialogAction };
 
 export default function ConfirmDialog({
   visible,
@@ -21,6 +16,7 @@ export default function ConfirmDialog({
   onClose,
   busy = false,
   priority = 100,
+  showCloseButton = true,
 }: {
   visible: boolean;
   title: string;
@@ -30,6 +26,7 @@ export default function ConfirmDialog({
   onClose: () => void;
   busy?: boolean;
   priority?: number;
+  showCloseButton?: boolean;
 }) {
   const { color } = useTransitTheme();
   return (
@@ -39,6 +36,7 @@ export default function ConfirmDialog({
       variant="confirm"
       dismissDisabled={busy}
       priority={priority}
+      showCloseButton={showCloseButton}
       onClose={onClose}
     >
       {description ? (
@@ -53,7 +51,7 @@ export default function ConfirmDialog({
         </Text>
       ) : null}
       {children}
-      {actions.map((action, index) => (
+      {orderedActions(actions).map((action, index) => (
         <DesignButton
           key={`${index}:${action.label}`}
           {...action}

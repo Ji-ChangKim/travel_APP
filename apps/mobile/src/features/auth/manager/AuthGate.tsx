@@ -161,7 +161,7 @@ function gateReturn(path: string, params: Record<string, unknown>) {
   // 일반 화면은 실제 경로에서, 설정 화면은 허용된 복귀 파라미터에서 읽는다.
   return path === '/new-trip' && params.handoff
     ? authReturn('new-trip', params.destination, params.handoff)
-    : path === '/profile-setup'
+    : path === '/profile-setup' || path === '/consent'
       ? authReturn(params.next, params.destination, params.tripId, params)
       : {
           ...returnFromPath(path, params.destination),

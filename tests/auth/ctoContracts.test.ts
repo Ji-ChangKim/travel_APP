@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { randomUUID } from 'node:crypto';
 import {
   FoundationClientError,
   foundationErrorCode,
   requestFoundation,
   requestPolicy,
 } from '@wherego/api-client';
-import { newTrip, persistedTripCreateSchema } from '@wherego/validation';
 import { scanServerReceipt } from '../../apps/mobile/src/features/workspace/hub/model/workspaceReceipts';
 import { workspaceError } from '../../apps/mobile/src/features/workspace/hub/model/workspaceFailure';
 import {
@@ -18,7 +16,6 @@ import {
   canDiscardRecordAttempt,
   recordFailureMessage,
 } from '../../apps/mobile/src/features/workspace/my-trips/model/recordFailure';
-import { workspaceDraft } from '../../apps/mobile/src/features/workspace/hub/model/workspaceDrafts';
 import {
   ledgerActionContainer,
   ledgerActionForeground,
@@ -170,45 +167,6 @@ test('기록 편집의408·요청 키 충돌·응답 유실은 같은 요청을 
       new FoundationClientError(409, { error: { code: 'VERSION_CONFLICT' } }),
     ),
     true,
-  );
-});
-
-test('화면에서 분리한 초안은 실제 여행 값과 선택 공개 초기화를 보존한다', () => {
-  // 화면 배치 변경이 저장 데이터나 개인정보 기본값을 바꾸지 않게 한다.
-  const snapshot = newTrip(
-    persistedTripCreateSchema.parse({
-      country: '일본',
-      city: '오사카',
-      startDate: '2026-10-01',
-      endDate: '2026-10-04',
-      timezone: 'Asia/Tokyo',
-    }),
-    randomUUID(),
-    '검사',
-    randomUUID(),
-    randomUUID,
-  );
-  for (const kind of ['plan-share', 'record-share'] as const) {
-    const form = workspaceDraft(snapshot, kind, 'draft-id');
-    assert.equal(form.id, 'draft-id');
-    assert.equal(form.kind, 'publish');
-    assert.equal(form.values.title, snapshot.trip.title);
-    assert.equal(form.values.scheduleIds, '');
-    assert.equal(form.values.photoIds, '');
-    assert.equal(form.values.includeCosts, 'false');
-    assert.equal(form.values.kind, kind === 'plan-share' ? 'plan' : undefined);
-  }
-  assert.deepEqual(workspaceDraft(snapshot, 'period', 'period').values, {
-    startDate: '2026-10-01',
-    endDate: '2026-10-04',
-  });
-  assert.equal(
-    workspaceDraft(snapshot, 'expense', 'expense').values.currency,
-    snapshot.trip.defaultCurrency,
-  );
-  assert.equal(
-    workspaceDraft(snapshot, 'metadata', 'metadata').values.status,
-    snapshot.trip.status,
   );
 });
 

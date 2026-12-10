@@ -10,7 +10,9 @@ export type PlannerMapProps = {
   visits: WorkspaceSchedule[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onMapPress?: () => void;
   fill?: boolean;
+  compact?: boolean;
 };
 
 export default function PlannerMapCanvas({ fill = false }: PlannerMapProps) {

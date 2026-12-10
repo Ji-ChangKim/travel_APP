@@ -110,8 +110,7 @@ function checkSchedules(items: WorkspaceSchedule[]): void {
   );
 }
 
-test('가입은 이메일·닉네임·8자 비밀번호·확인 일치를 요구한다', () => {
-  // 잘못된 계정 입력을 Supabase 요청 전에 차단한다.
+test('가입은 이메일·8자 비밀번호·확인 일치를 요구하고 닉네임은 이후에 받는다', () => {
   return assert.deepEqual(
     [
       emailSignupSchema.safeParse({
@@ -128,7 +127,6 @@ test('가입은 이메일·닉네임·8자 비밀번호·확인 일치를 요구
       }).success,
       emailSignupSchema.safeParse({
         email: 'traveler@example.com',
-        nickname: 'a',
         password: 'password123',
         confirmation: 'password123',
       }).success,

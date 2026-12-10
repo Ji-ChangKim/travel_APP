@@ -11,7 +11,6 @@ import {
   revisedFormFeedback,
 } from '../../apps/mobile/src/features/workspace/shared/model/formFeedback';
 import { countryInputError } from '../../apps/mobile/src/features/workspace/planning/model/countries';
-import { tripCreationInput } from '../../apps/mobile/src/features/workspace/planning/model/tripCreation';
 import { submitOnce } from '../../apps/mobile/src/features/forms/submissionLock';
 
 const id = '00000000-0000-4000-8000-000000000001';
@@ -120,21 +119,6 @@ test('파손된 좌표·범위 초과·한쪽 누락은 통신 전에 차단한�
     }),
     [0, 1, 1, 1],
   );
-});
-
-test('여행 제목을 조용히 자르지 않고 길이 초과를 거부한다', () => {
-  // 잘린 제목으로 저장된 것을 사용자가 모르는 상황을 방지한다.
-  return assert.throws(() => {
-    /* 첫 단계와 최종 저장은 같은 제한을 사용한다. */ return tripCreationInput({
-      title: 'a'.repeat(61),
-      country: '일본',
-      city: '오사카',
-      startDate: '2026-11-01',
-      endDate: '2026-11-02',
-      timezone: 'Asia/Tokyo',
-      flightSkipped: 'true',
-    });
-  });
 });
 
 test('입력을 고칠 때 다른 오류와 제출 순번을 보존한다', () => {

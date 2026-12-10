@@ -1,0 +1,29 @@
+{
+  "ko": {
+    "order": "점선 · 방문 순서",
+    "map": "여행지 지도",
+    "expand": "여행 지도 크게 보기",
+    "region": "주변 지도",
+    "world": "세계 지도",
+    "add": "장소에 위치를 추가하면 지도에 표시돼요.",
+    "google": "Google 장소는 일정 목록에서 확인해 주세요."
+  },
+  "ja": {
+    "order": "点線 · 訪問順",
+    "map": "旅行先の地図",
+    "expand": "旅行地図を拡大",
+    "region": "周辺地図",
+    "world": "世界地図",
+    "add": "場所に位置情報を追加すると地図に表示されます。",
+    "google": "Google のスポットは日程一覧でご確認ください。"
+  },
+  "en": {
+    "order": "Dotted line · Visit order",
+    "map": "Destination map",
+    "expand": "Expand itinerary map",
+    "region": "Area map",
+    "world": "World map",
+    "add": "Add a location to see your stop on the map.",
+    "google": "See Google places in the itinerary list."
+  }
+}

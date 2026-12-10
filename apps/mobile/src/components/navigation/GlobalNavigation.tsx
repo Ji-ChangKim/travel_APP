@@ -59,13 +59,7 @@ export default function GlobalNavigation() {
     >
       {navigationItems.map((item) => {
         const selected = isNavigationSelected(path, item.match);
-        const label = tp(
-          item.key === 'home'
-            ? 'trips'
-            : item.key === 'places'
-              ? 'places'
-              : 'account',
-        );
+        const label = tp(item.copy);
         return (
           <Pressable
             key={item.key}

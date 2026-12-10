@@ -12,6 +12,7 @@ import { oauthStep } from './oauthSteps';
 import {
   acceptSession,
   authBaseUrl,
+  cloudUserSchema,
   getCloudSession,
   type CloudSession,
 } from '@/services/cloudAuth';
@@ -24,15 +25,8 @@ const providersSchema = z.object({
   google: z.boolean(),
   kakao: z.boolean(),
   naver: z.boolean(),
-});
-const userSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-  email: z.string(),
-  image: z.string().nullable().optional(),
-  createdAt: z.union([z.string(), z.number()]),
-  updatedAt: z.union([z.string(), z.number()]),
-  isAnonymous: z.boolean().optional(),
+  facebook: z.boolean().default(false),
+  apple: z.boolean().default(false),
 });
 let exchange: { url: string; promise: Promise<CloudSession> } | null = null;
 
@@ -246,7 +240,7 @@ function exchangeCode(url: string): Promise<CloudSession> {
             // 확인한 사용자와 서명 토큰을 함께 저장한다.
             return acceptedSocial(
               z
-                .object({ user: userSchema, token: z.string().min(1) })
+                .object({ user: cloudUserSchema, token: z.string().min(1) })
                 .parse(body),
             );
           })
@@ -256,7 +250,7 @@ function exchangeCode(url: string): Promise<CloudSession> {
 
 // 세션 저장이 끝난 뒤 임시 검증자를 폐기한다.
 function acceptedSocial(body: {
-  user: z.infer<typeof userSchema>;
+  user: z.infer<typeof cloudUserSchema>;
   token: string;
 }): Promise<CloudSession> {
   // 저장 실패를 로그인 완료로 표시하지 않는다.

@@ -1,1 +1,1 @@
-export { default } from '@/features/travel-planner/ui/TripListScreen';
+export { default } from '@/features/travel-planner/ui/HomeScreen';

@@ -16,12 +16,11 @@ import type { VerifiedSession } from '../../shared/types';
 import {
   assertLegacyPasswordAllowed,
   clearLinkedPassword,
-  recordGoogleLogin,
+  recordSocialLogin,
   withoutProviderTokens,
 } from './googleAccountPolicy';
 
 const disabledPaths = [
-  '/sign-up/email',
   '/sign-in/anonymous',
   '/delete-anonymous-user',
   '/get-access-token',
@@ -57,11 +56,21 @@ export function cloudAuth(env: Env, callbackState?: string) {
     trustedOrigins: [
       ...(env.ALLOWED_ORIGINS || '').split(',').filter(Boolean),
       'travelapp://',
+      ...(env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET
+        ? ['https://appleid.apple.com']
+        : []),
       env.AUTH_BASE_URL,
     ],
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     hooks: {
       before: createAuthMiddleware(async (context) => {
+        // 이메일이 없는 소셜 계정의 내부 식별 주소를 비밀번호 회원이 먼저 차지할 수 없다.
+        if (
+          context.path === '/sign-up/email' &&
+          typeof context.body?.email === 'string' &&
+          /@(?:[^@]+\.)?oauth\.invalid$/i.test(context.body.email.trim())
+        )
+          throw new APIError('BAD_REQUEST', { code: 'INVALID_EMAIL' });
         if (context.path !== '/link-social') return;
         if (context.body?.provider !== 'google')
           throw new APIError('FORBIDDEN', { code: 'GOOGLE_LINK_REQUIRED' });
@@ -92,10 +101,12 @@ export function cloudAuth(env: Env, callbackState?: string) {
             return { data: { ...session, ipAddress: null, userAgent: null } };
           },
           after: async (session, context) => {
-            if (loginProvider(context) === 'google') {
+            const provider = loginProvider(context);
+            if (provider === 'google') {
               await clearLinkedPassword(env, session.userId);
-              await recordGoogleLogin(env, session.userId, session.createdAt);
             }
+            if (provider)
+              await recordSocialLogin(env, session.userId, session.createdAt);
           },
         },
       },

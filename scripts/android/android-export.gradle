@@ -30,8 +30,13 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
                 artifact = new File(builtApks.elements.first().outputFile)
             }
             if (!artifact.isFile()) throw new GradleException("완성된 Android 산출물이 없습니다: ${artifact}")
+            def variantOutput = variant.outputs.first()
+            def mapping = layout.buildDirectory.file("outputs/mapping/${variant.name}/mapping.txt").get().asFile
             def exportProcess = providers.exec {
-                commandLine tripprintNode.get(), tripprintExporter.absolutePath, artifact.absolutePath, tripprintBuildId + "-" + variant.name
+                commandLine tripprintNode.get(), tripprintExporter.absolutePath, artifact.absolutePath,
+                    tripprintBuildId + "-" + variant.name, variant.name,
+                    variantOutput.versionName.getOrElse(""), variantOutput.versionCode.getOrElse(0).toString(),
+                    mapping.isFile() ? mapping.absolutePath : ""
                 ignoreExitValue = true
             }
             def exitCode = exportProcess.result.get().exitValue

@@ -1,6 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import tokens from '../../docs/02. 디자인/00. 공통규격/design-tokens.json';
+import entryCopy from '../../apps/mobile/src/features/travel-planner/ui/accountEntryCopy.json';
 import messages from '../../docs/02. 디자인/00. 공통규격/mvp-screen-copy.json';
 import sheetMessages from '../../apps/mobile/src/features/travel-planner/ui/sheetCopy.json';
 import placeMessages from '../../apps/mobile/src/features/travel-planner/ui/placeDetailsCopy.json';
@@ -66,14 +67,7 @@ async function fixture(
         );
       const state = { databaseAttempts: [] as string[] };
       (window as BrowserProbe).plannerHeaderProbe = state;
-      // 승인 보류 상태에서 제품이 실수로 DB를 열더라도 검수가 생성·삭제를 수행하지 않게 막는다.
-      Object.defineProperty(indexedDB, 'open', {
-        configurable: true,
-        value(name: string) {
-          state.databaseAttempts.push(`open:${name}`);
-          throw new Error('QA_DATABASE_CHANGE_FORBIDDEN');
-        },
-      });
+      // 26.11.26 기기 DB 사용을 승인했다. 테스트마다 새 브라우저라 열기는 허용하고, DB 삭제만 막는다.
       Object.defineProperty(indexedDB, 'deleteDatabase', {
         configurable: true,
         value(name: string) {
@@ -169,9 +163,14 @@ async function scaleText(page: Page, scale: number) {
     window.dispatchEvent(new Event('resize'));
     await document.fonts.ready;
   }, scale);
-  await expect(
-    page.locator(`[data-testid="screen-title"]${active}`).last(),
-  ).toHaveCSS('font-size', `${20 * scale}px`);
+  const title = page.locator(`[data-testid="screen-title"]${active}`).last();
+  const isTravelName = await title
+    .locator('xpath=ancestor::*[@data-testid="trip-overview-hero"]')
+    .count();
+  await expect(title).toHaveCSS(
+    'font-size',
+    `${(isTravelName ? 24 : 20) * scale}px`,
+  );
 }
 
 async function geometry(
@@ -230,6 +229,9 @@ async function geometry(
         }
         return {
           text: node.textContent,
+          travelName: Boolean(
+            node.closest('[data-testid="trip-overview-hero"]'),
+          ),
           fontSize: parseFloat(style.fontSize),
           lineHeight: parseFloat(style.lineHeight),
           weight: style.fontWeight,
@@ -349,8 +351,10 @@ async function geometry(
   expect(metrics.documentWidth, name).toBeLessThanOrEqual(metrics.viewport + 1);
   expect(metrics.titles.length, name).toBeGreaterThan(0);
   for (const title of metrics.titles) {
-    expect(title.fontSize, `${name}: ${title.text}`).toBe(20 * scale);
-    expect(title.lineHeight, name).toBe(28 * scale);
+    expect(title.fontSize, `${name}: ${title.text}`).toBe(
+      (title.travelName ? 24 : 20) * scale,
+    );
+    expect(title.lineHeight, name).toBe((title.travelName ? 32 : 28) * scale);
     expect(title.weight, name).toBe('700');
     expect(title.align, name).toBe('left');
     expect(title.scrollWidth, name).toBeLessThanOrEqual(title.clientWidth + 1);
@@ -379,7 +383,7 @@ async function geometry(
   }
   for (const navigation of metrics.navigation) {
     expect(navigation.height, name).toBeGreaterThanOrEqual(63.9);
-    expect(navigation.buttons).toHaveLength(3);
+    expect(navigation.buttons).toHaveLength(4);
     for (const button of navigation.buttons) {
       expect(button.x, name).toBeGreaterThanOrEqual(0);
       expect(button.right, name).toBeLessThanOrEqual(metrics.viewport + 1);
@@ -396,9 +400,10 @@ async function rootNavigation(page: Page, locale: Locale) {
   const nav = page.getByTestId('global-navigation');
   await expect(nav).toHaveCount(1);
   const labels = [
+    messages[locale].home,
     messages[locale].trips,
-    messages[locale].places,
-    messages[locale].account,
+    messages[locale].mapTab,
+    messages[locale].mine,
   ];
   await expect(nav.getByRole('tab')).toHaveCount(labels.length);
   for (const [index, label] of labels.entries()) {
@@ -413,6 +418,54 @@ async function rootNavigation(page: Page, locale: Locale) {
   return nav;
 }
 
+test('저장 장소를 담아 같은 일정으로 복귀하고 실제 이탈 때만 확인한다', async ({
+  page,
+}) => {
+  await fixture(page, 'ko');
+  const snapshot = JSON.parse(
+    readFileSync('tests/fixtures/puzzle-review-workspace.json', 'utf8'),
+  );
+  const { trip } = snapshot;
+  const label = '다시 찾은 서울숲';
+  const place = {
+    tripId: trip.id,
+    country: trip.country,
+    city: trip.city,
+    visit: { ...snapshot.itinerary[0], title: label },
+  };
+  await page.route('**/api/v1/trips', (route) =>
+    route.fulfill({ json: { data: [trip], meta: { requestId: 'list' } } }),
+  );
+  await page.route(`**/trips/${trip.id}/workspace`, (route) =>
+    route.fulfill({
+      json: { data: snapshot, meta: { requestId: 'workspace' } },
+    }),
+  );
+  await page.route('**/api/v1/planner/places**', (route) =>
+    route.fulfill({ json: { data: [place], meta: { requestId: 'places' } } }),
+  );
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await page.goto(`/trips/${trip.id}`);
+  await button('DAY 2').click();
+  await button('일정 추가').click();
+  await button(messages.ko.ownPlaces).click();
+  await button(messages.ko.addPlace).click();
+  await expect(page.getByText(/DAY 2에 추가했어요/)).toBeVisible();
+  await currentHeader(page).getByRole('button').first().click();
+  await expect(page).toHaveURL(new RegExp(`/trips/${trip.id}$`));
+  await expect(page.getByText(label, { exact: true })).toBeVisible();
+  await expect(button(messages.ko.saveCloud)).toBeEnabled();
+  await currentHeader(page).getByRole('button').first().click();
+  await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
+    '작성 중인 내용을 버릴까요?',
+  );
+  await currentModal(page)
+    .getByRole('button', { name: '계속 작성', exact: true })
+    .click();
+  await expect(page.getByText(label, { exact: true })).toBeVisible();
+});
+
 test.beforeAll(() => {
   expect(tokens.typography.section).toMatchObject({
     fontSize: 20,
@@ -421,7 +474,7 @@ test.beforeAll(() => {
   });
   expect(
     readFileSync('apps/mobile/src/services/deviceDatabasePolicy.ts', 'utf8'),
-  ).toMatch(/plannerDatabaseEnabled\s*=\s*false/);
+  ).toMatch(/plannerDatabaseEnabled\s*=\s*true/);
 });
 
 test.afterEach(async ({ page }, info) => {
@@ -445,7 +498,7 @@ test.afterEach(async ({ page }, info) => {
   expect(databaseAttempts).toEqual([]);
 });
 
-// H01~H05: 이전 4탭·26/36 검사 대신 실제 3탭·20/28·56과 같은 최소 터치/대비 기준을 검사한다.
+// H01~H05: Figma 플로우의 4탭(홈·내 여행·지도·마이)과 20/28·56 최소 터치/대비 기준을 검사한다.
 for (const locale of ['ko', 'ja', 'en'] as const)
   for (const width of [320, 390, 430])
     for (const scale of [1, 2])
@@ -470,15 +523,15 @@ for (const locale of ['ko', 'ja', 'en'] as const)
           ).toBeVisible();
           await geometry(page, scale, 'trips-empty', info);
           nav = await rootNavigation(page, locale);
-          await expect(nav.getByRole('tab').first()).toHaveAttribute(
+          await expect(nav.getByRole('tab').nth(1)).toHaveAttribute(
             'aria-selected',
             'true',
           );
           await nav
-            .getByRole('tab', { name: messages[locale].places, exact: true })
+            .getByRole('tab', { name: messages[locale].mapTab, exact: true })
             .click();
-          await expect(page.getByTestId('planner-place-search')).toBeVisible();
-          await geometry(page, scale, 'places', info);
+          await expect(page.getByTestId('planner-map-tab')).toBeVisible();
+          await geometry(page, scale, 'map', info);
           await rootNavigation(page, locale);
           await page.goto('/local-records');
           await expect(page.getByTestId('planner-import')).toBeVisible();
@@ -525,7 +578,7 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await expect(reload).toBeEnabled();
     await geometry(page, 2, 'trips-query-error', info);
     await expect(
-      (await rootNavigation(page, locale)).getByRole('tab').first(),
+      (await rootNavigation(page, locale)).getByRole('tab').nth(1),
     ).toHaveAttribute('aria-selected', 'true');
     const response = page.waitForResponse(
       (result) =>
@@ -538,8 +591,9 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await expect(reload).toBeEnabled();
   });
 
-  test(`모달·중첩 뒤로가기·입력 보존 ${locale}`, async ({ page }, info) => {
-    const c = sheetMessages[locale];
+  test(`목적지 검색 초기화와 닫기 후 초점 복귀 ${locale}`, async ({
+    page,
+  }, info) => {
     await fixture(page, locale);
     await page.setViewportSize({ width: 320, height: 900 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -547,69 +601,29 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await expect(page.getByTestId('planner-create')).toBeVisible();
     await scaleText(page, 2);
     const opener = page.getByRole('button', {
-      name: messages[locale].region,
+      name: messages[locale].createWhere,
       exact: true,
     });
     await opener.click();
-    await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
-      c.regionTitle,
+    const input = currentModal(page).getByTestId('destination-search');
+    await input.fill('검색결과가 없는 도시');
+    await expect(currentModal(page).getByTestId('destination-row')).toHaveCount(
+      0,
     );
-    const country = currentModal(page).getByRole('textbox', {
-      name: c.country,
-      exact: true,
-    });
-    await country.fill('직접 적은 국가 원문');
+    await geometry(page, 2, 'destination-filter-modal', info);
     await page.keyboard.press('Escape');
-    await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
-      c.leaveTitle,
+    await expect(
+      page.locator(`[data-testid="app-modal"]${active}`),
+    ).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(input).toHaveValue('');
+    await input.fill('일본 삿포로');
+    await expect(currentModal(page).getByTestId('destination-row')).toHaveCount(
+      1,
     );
-    await geometry(page, 2, 'nested-leave-modal', info);
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          Boolean(document.activeElement?.closest('[data-testid="app-modal"]')),
-        ),
-      )
-      .toBe(true);
-    await page.keyboard.press('Tab');
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          Boolean(document.activeElement?.closest('[data-testid="app-modal"]')),
-        ),
-      )
-      .toBe(true);
-    await page.keyboard.press('Escape');
-    await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
-      c.regionTitle,
-    );
-    await expect(country).toHaveValue('직접 적은 국가 원문');
-    await expect(country).toBeFocused();
-    // 닫기 버튼과 배경을 눌러도 같은 중첩 확인을 거치고 부모 입력을 보존한다.
-    for (const dismissal of ['close', 'backdrop']) {
-      if (dismissal === 'close') {
-        await currentModal(page)
-          .getByRole('button', { name: translate('닫기', locale), exact: true })
-          .click();
-      } else {
-        await currentModal(page)
-          .getByTestId('action-sheet-dismiss')
-          .click({
-            position: { x: 1, y: 1 },
-          });
-      }
-      await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
-        c.leaveTitle,
-      );
-      await page.keyboard.press('Escape');
-      await expect(currentModal(page).getByTestId('screen-title')).toHaveText(
-        c.regionTitle,
-      );
-      await expect(country).toHaveValue('직접 적은 국가 원문');
-    }
-    await page.keyboard.press('Escape');
     await currentModal(page)
-      .getByRole('button', { name: c.discard, exact: true })
+      .getByRole('button', { name: translate('닫기', locale), exact: true })
       .click();
     await expect(
       page.locator(`[data-testid="app-modal"]${active}`),
@@ -628,7 +642,7 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     )
       .getByRole('tab', { name: messages[locale].trips, exact: true })
       .click();
-    await page
+    await currentHeader(page)
       .getByRole('button', { name: messages[locale].create, exact: true })
       .click();
     await expect(page.getByTestId('planner-create')).toBeVisible();
@@ -669,10 +683,12 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await fixture(page, locale);
     await page.goto('/my');
     await expect(page.getByTestId('planner-account')).toBeVisible();
-    const opener = page.getByRole('button', {
-      name: messages[locale].language,
-      exact: true,
-    });
+    // 언어 행의 접근성 이름은 '언어 한국어'처럼 현재 값을 함께 읽는다.
+    const opener = page.getByTestId('my-language');
+    await expect(opener).toHaveAttribute(
+      'aria-label',
+      new RegExp(`^${messages[locale].language} `),
+    );
     await opener.click();
     for (const [language, label] of [
       ['ko', '한국어 · KR'],
@@ -689,11 +705,9 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     }
     await page.keyboard.press('Escape');
     await expect(currentHeader(page).getByTestId('screen-title')).toHaveText(
-      messages.en.account,
+      messages.en.mine,
     );
-    await expect(
-      page.getByRole('button', { name: messages.en.language, exact: true }),
-    ).toBeFocused();
+    await expect(page.getByTestId('my-language')).toBeFocused();
     await rootNavigation(page, 'en');
   });
 
@@ -710,22 +724,17 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
       .getByRole('textbox', { name: messages[locale].title, exact: true })
       .fill(title);
     await page
-      .getByRole('button', { name: messages[locale].region, exact: true })
+      .getByRole('button', { name: messages[locale].createWhere, exact: true })
       .click();
     await currentModal(page)
-      .getByRole('textbox', { name: c.country, exact: true })
-      .fill('직접 입력한 국가');
-    await currentModal(page)
-      .getByRole('textbox', { name: c.city, exact: true })
-      .fill('직접 입력한 지역');
-    await currentModal(page)
-      .getByRole('textbox', { name: c.timezone, exact: true })
-      .fill('Asia/Seoul');
-    await currentModal(page)
-      .getByRole('button', { name: c.confirm, exact: true })
-      .click();
+      .getByTestId('destination-search')
+      .fill('대한민국 서울');
+    await currentModal(page).getByTestId('destination-row').click();
     await page
-      .getByRole('button', { name: messages[locale].continue, exact: true })
+      .getByRole('button', {
+        name: messages[locale].createAndAddPlaces,
+        exact: true,
+      })
       .click();
     await expect(page).toHaveURL(/\/trips\/[0-9a-f-]{36}$/);
     await expect(
@@ -733,6 +742,10 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     ).toBeVisible();
     await expect(page.getByTestId('global-navigation')).toHaveCount(0);
     await geometry(page, 2, 'memory-itinerary-long-title', info);
+    await expect(currentHeader(page).getByTestId('screen-title')).toHaveCount(
+      0,
+    );
+    await expect(currentHeader(page).getByRole('button')).toHaveCount(2);
     await expect(
       page.getByText(messages[locale].savedCloud, { exact: true }),
     ).toHaveCount(0);
@@ -838,6 +851,55 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
 }
 
 for (const locale of ['ko', 'ja', 'en'] as const) {
+  test(`Figma 08 지도 내 검색 카테고리 칩 ${locale}`, async ({
+    page,
+  }, info) => {
+    await fixture(page, locale);
+    const requests: URL[] = [];
+    await page.route('**/api/v1/places/search**', (route) => {
+      requests.push(new URL(route.request().url()));
+      return route.fulfill({
+        json: {
+          data: [
+            {
+              id: 'fixture-cafe',
+              title: '카페 오사카',
+              address: '오사카',
+              location: { latitude: 34.69, longitude: 135.5 },
+              attributions: [],
+            },
+          ],
+          meta: { requestId: 'category-search' },
+        },
+      });
+    });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/places');
+    await expect(page.getByTestId('place-category-chips')).toBeVisible();
+    await page
+      .getByRole('textbox', { name: messages[locale].places, exact: true })
+      .fill('오사카 카페');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0]!.searchParams.get('type')).toBeNull();
+    await page
+      .getByRole('button', { name: messages[locale].categoryCafe, exact: true })
+      .click();
+    await expect.poll(() => requests.length).toBe(2);
+    expect(requests[1]!.searchParams.get('type')).toBe('cafe');
+    await expect(
+      page.getByRole('button', {
+        name: messages[locale].categoryCafe,
+        exact: true,
+      }),
+    ).toHaveAttribute('aria-selected', 'true');
+    await geometry(page, 1, 'figma-category-search', info);
+    await page.screenshot({
+      path: info.outputPath(`figma-category-${locale}.png`),
+      fullPage: true,
+    });
+  });
+
   test(`Figma 검색 목록·상세·추가 취소 복귀 ${locale}`, async ({
     page,
   }, info) => {
@@ -903,73 +965,83 @@ for (const locale of ['ko', 'ja', 'en'] as const) {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('planner-place-details')).toBeVisible();
   });
-  test(`Figma 본문 구성·브랜드·회원 진입 ${locale}`, async ({ page }, info) => {
+  test(`2022 계정 진입 원형 버튼·둘러보기·이메일 폼 ${locale}`, async ({
+    page,
+  }, info) => {
     await fixture(page, locale, 'signed-out-fixture');
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      await page.goto('/login');
-      await expect(page.getByTestId('planner-login')).toBeVisible();
-      await expect(
-        page.getByTestId('planner-login-introduction'),
-      ).toBeVisible();
-      await expect(page.getByTestId('planner-login-service')).toBeVisible();
-      await expect(
-        page
-          .getByTestId('planner-login')
-          .getByRole('img', { name: 'TripPrint', exact: true }),
-      ).toBeVisible();
-      const logo = page
-        .getByTestId('planner-login-introduction')
-        .getByRole('img', { name: 'TripPrint', exact: true });
-      const ratio = colorScheme === 'dark' ? 1024 / 320 : 450 / 106;
-      await expect
-        .poll(async () => {
-          const box = await logo.boundingBox();
-          return box ? Math.abs(box.height - box.width / ratio) : 100;
-        })
-        .toBeLessThan(0.5);
-      expect((await logo.boundingBox())!.width).toBeCloseTo(176, 0);
-      await expect(page.getByRole('button', { name: /Apple/ })).toHaveCount(0);
-      await geometry(page, 1, 'figma-login-composition', info);
+    const c = entryCopy[locale];
+    await page.route('**/api/social/providers', (route) =>
+      route.fulfill({
+        json: {
+          google: true,
+          kakao: true,
+          naver: true,
+          facebook: true,
+          apple: true,
+        },
+      }),
+    );
+    for (const route of ['/welcome', '/login']) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route);
+      const logo = page.getByRole('img', { name: 'TripPrint', exact: true });
+      await expect(logo).toBeVisible();
+      await expect(page.getByTestId('entry-hero')).toBeVisible();
+      const mark = (await logo.boundingBox())!;
+      expect(Math.abs(mark.x + mark.width / 2 - 195)).toBeLessThan(2);
+      const boxes = [];
+      for (const provider of ['kakao', 'naver', 'facebook', 'apple'] as const) {
+        const b = page.getByRole('button', { name: c[provider], exact: true });
+        await expect(b).toBeEnabled();
+        boxes.push((await b.boundingBox())!);
+      }
+      for (const [i, b] of boxes.entries()) {
+        expect(b.width).toBeGreaterThanOrEqual(48);
+        expect(b.y).toBeCloseTo(boxes[0]!.y, 0);
+        if (i)
+          expect(b.x).toBeGreaterThan(boxes[i - 1]!.x + boxes[i - 1]!.width);
+      }
       await page.screenshot({
         path: info.outputPath(
-          `figma-login-${locale}${colorScheme === 'dark' ? '-dark' : ''}.png`,
+          'account-entry-' + locale + '-' + route.slice(1) + '.png',
         ),
-        fullPage: true,
-      });
-      await page.goto('/welcome');
-      await expect(page.getByTestId('planner-welcome-identity')).toBeVisible();
-      const welcomeLogo = page
-        .getByTestId('planner-welcome-identity')
-        .getByRole('img', { name: 'TripPrint', exact: true });
-      await expect
-        .poll(async () => {
-          const box = await welcomeLogo.boundingBox();
-          return box ? Math.abs(box.height - box.width / ratio) : 100;
-        })
-        .toBeLessThan(0.5);
-      expect((await welcomeLogo.boundingBox())!.width).toBeCloseTo(208, 0);
-      if (colorScheme === 'light')
-        expect(
-          (await page.getByTestId('planner-welcome-symbol').boundingBox())!
-            .height,
-        ).toBeCloseTo((96 * 216) / 337, 0);
-      await page.screenshot({
-        path: info.outputPath(
-          `figma-welcome-${locale}${colorScheme === 'dark' ? '-dark' : ''}.png`,
-        ),
-        fullPage: true,
       });
     }
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.setViewportSize({ width: 320, height: 900 });
+    await page.getByRole('button', { name: c.email, exact: true }).click();
+    await expect(currentModal(page).getByRole('textbox').first()).toBeVisible();
+    await currentModal(page)
+      .getByTestId('screen-header')
+      .getByRole('button')
+      .first()
+      .click();
+    await page.getByRole('button', { name: c.signup, exact: true }).click();
+    await expect(currentModal(page).getByTestId('screen-title')).toBeVisible();
+    await currentModal(page)
+      .getByTestId('screen-header')
+      .getByRole('button')
+      .first()
+      .click();
+    await page.getByRole('button', { name: c.browse, exact: true }).click();
+    await currentModal(page)
+      .getByRole('button', { name: /도쿄|東京|Tokyo/ })
+      .click();
+    await expect(page).toHaveURL(/destinations\/tokyo$/);
     await page.goto('/login');
-    await expect(page.getByTestId('planner-login-introduction')).toBeVisible();
-    await geometry(page, 2, 'figma-login-large', info);
+    await page.setViewportSize({ width: 320, height: 680 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+      window.dispatchEvent(new Event('resize'));
+    });
+    await expect(page.getByRole('button', { name: c.apple })).toBeVisible();
+    await page
+      .getByRole('button', { name: c.signup, exact: true })
+      .scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
     await page.screenshot({
-      path: info.outputPath(`figma-login-large-${locale}.png`),
-      fullPage: true,
+      path: info.outputPath('account-entry-large-' + locale + '.png'),
     });
   });
   test(`Figma 본문 구성·여행 시작 카드·날짜 배지 ${locale}`, async ({

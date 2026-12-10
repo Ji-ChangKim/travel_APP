@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import { adjacentMapVisits } from '../model/mapVisitOrder';
 import Constants from 'expo-constants';
 import { numberToken, useTransitTheme } from '@/constants/transitTheme';
 import { PlannerButton, PlannerNotice } from './PlannerUi';
@@ -13,14 +14,38 @@ import mapCopy from './mapLayoutCopy.json';
 function MapFallback({
   copy,
   fill,
+  compact = false,
   retry,
 }: {
   copy: PlannerCopyKey;
   fill: boolean;
+  compact?: boolean;
   retry?: () => void;
 }) {
   const { color } = useTransitTheme();
   const c = mapCopy[useLocale()];
+  const content = (
+    <>
+      {copy === 'mapUnavailable' ? (
+        <PlannerNotice warning>{c.unavailable}</PlannerNotice>
+      ) : (
+        <PlannerNotice copy={copy} />
+      )}
+      {retry ? <PlannerButton copy="retry" onPress={retry} /> : null}
+    </>
+  );
+  if (compact)
+    return (
+      <ScrollView
+        style={s.compact}
+        contentContainerStyle={[
+          s.compactNotice,
+          { backgroundColor: color.muted },
+        ]}
+      >
+        {content}
+      </ScrollView>
+    );
   return (
     <View
       style={[
@@ -29,12 +54,7 @@ function MapFallback({
         { backgroundColor: color.muted },
       ]}
     >
-      {copy === 'mapUnavailable' ? (
-        <PlannerNotice warning>{c.unavailable}</PlannerNotice>
-      ) : (
-        <PlannerNotice copy={copy} />
-      )}
-      {retry ? <PlannerButton copy="retry" onPress={retry} /> : null}
+      {content}
     </View>
   );
 }
@@ -43,7 +63,9 @@ export default function PlannerMapCanvas({
   visits,
   selectedId,
   onSelect,
+  onMapPress,
   fill = false,
+  compact = false,
 }: PlannerMapProps) {
   const { mode, color } = useTransitTheme();
   const map = useRef<MapView>(null);
@@ -82,6 +104,7 @@ export default function PlannerMapCanvas({
       <MapFallback
         copy="mapUnavailable"
         fill={fill}
+        compact={compact}
         retry={() => {
           lastFit.current = '';
           setReady(false);
@@ -99,7 +122,12 @@ export default function PlannerMapCanvas({
   )
     return <MapFallback copy="mapUnavailable" fill={fill} />;
   return (
-    <View style={[fill ? s.fill : s.frame, { borderColor: color.border }]}>
+    <View
+      style={[
+        compact ? s.compact : fill ? s.fill : s.frame,
+        { borderColor: color.border },
+      ]}
+    >
       <MapView
         key={attempt}
         ref={map}
@@ -109,8 +137,36 @@ export default function PlannerMapCanvas({
         initialRegion={{ ...first, latitudeDelta: 0.02, longitudeDelta: 0.02 }}
         onMapReady={() => setReady(true)}
         onMapLoaded={() => setLoaded(true)}
+        onPress={onMapPress}
+        scrollEnabled={!onMapPress}
+        zoomEnabled={!onMapPress}
+        rotateEnabled={!onMapPress}
+        pitchEnabled={!onMapPress}
         toolbarEnabled={false}
       >
+        {compact
+          ? adjacentMapVisits(
+              visits.flatMap((visit, index) =>
+                visit.location
+                  ? [
+                      {
+                        id: visit.id,
+                        ordinal: index + 1,
+                        location: visit.location,
+                      },
+                    ]
+                  : [],
+              ),
+            ).map(({ from, to }) => (
+              <Polyline
+                key={from.id}
+                coordinates={[from.location, to.location]}
+                strokeColor={color.text}
+                strokeWidth={2}
+                lineDashPattern={[2, 6]}
+              />
+            ))
+          : null}
         {visits.map((visit, index) =>
           visit.location ? (
             <Marker
@@ -152,6 +208,8 @@ export default function PlannerMapCanvas({
   );
 }
 const s = StyleSheet.create({
+  compactNotice: { flexGrow: 1, justifyContent: 'center', padding: 8, gap: 4 },
+  compact: { flex: 1, overflow: 'hidden' },
   frame: { height: 320, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
   fill: {
     flex: 1,

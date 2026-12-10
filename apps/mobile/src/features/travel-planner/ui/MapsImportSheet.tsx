@@ -16,12 +16,28 @@ import {
   PlannerText,
 } from './PlannerUi';
 import copy from './mapsImportCopy.json';
+import batchCopy from './bookmarkImportCopy.json';
+import BookmarkReview from './BookmarkReview';
+import {
+  bookmarkCsv,
+  bookmarkLimit,
+  bookmarkLinks,
+  type BookmarkSource,
+} from '../model/bookmarkImport';
+import {
+  pickBookmarkCsv,
+  previewBookmarks,
+  type BookmarkCandidate,
+} from '../manager/previewBookmarks';
 
 export type MapsImportSheetProps = {
   visible: boolean;
   owner: string;
   onClose: () => void;
   onConfirm: (value: ManualPlaceValues) => void;
+  onConfirmMany: (values: ManualPlaceValues[]) => void;
+  existing: readonly string[];
+  capacity: number;
 };
 type Candidate = {
   owner: string;
@@ -34,12 +50,21 @@ export default function MapsImportSheet({
   owner,
   onClose,
   onConfirm,
+  onConfirmMany,
+  existing,
+  capacity,
 }: MapsImportSheetProps) {
-  const c = copy[useLocale()];
+  const locale = useLocale();
+  const c = copy[locale];
+  const batchLabels = batchCopy[locale];
   const generation = usePlannerStore((state) => state.generation);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [batch, setBatch] = useState<BookmarkCandidate[] | null>(null);
+  const [batchError, setBatchError] = useState<'badFile' | 'limit' | null>(
+    null,
+  );
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [editingCandidate, setEditingCandidate] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -67,6 +92,8 @@ export default function MapsImportSheet({
       setBusy(false);
       setError(false);
       setCandidate(null);
+      setBatch(null);
+      setBatchError(null);
       setEditingCandidate(false);
       setDiscardOpen(false);
       void pendingMapsShare().then((saved) => {
@@ -88,10 +115,53 @@ export default function MapsImportSheet({
 
   function requestClose() {
     if (requestBusy.current) return;
-    if (text !== baseline.current) setDiscardOpen(true);
+    if (text !== baseline.current || batch) setDiscardOpen(true);
     else onClose();
   }
+  function isCurrent(token: number) {
+    return (
+      scope.current === token &&
+      usePlannerStore.getState().generation === generation &&
+      useTripStore.getState().currentUser?.id === owner
+    );
+  }
+
+  async function reviewBatch(input: BookmarkSource[] | 'csv') {
+    if (requestBusy.current || !visible || !isCurrent(scope.current)) return;
+    const token = ++scope.current;
+    requestBusy.current = true;
+    setBusy(true);
+    setBatchError(null);
+    setError(false);
+    try {
+      let sources = input;
+      if (input === 'csv') {
+        const file = await pickBookmarkCsv();
+        if (file === null || !isCurrent(token)) return;
+        sources = bookmarkCsv(file);
+      }
+      if (sources === 'csv') return;
+      setCandidate(null);
+      setBatch(null);
+      if (!sources.length || sources.length > bookmarkLimit) {
+        setBatchError(sources.length ? 'limit' : 'badFile');
+        return;
+      }
+      const candidates = await previewBookmarks(sources, owner, existing);
+      if (isCurrent(token)) setBatch(candidates);
+    } catch {
+      if (isCurrent(token)) setBatchError('badFile');
+    } finally {
+      if (scope.current === token) {
+        requestBusy.current = false;
+        setBusy(false);
+      }
+    }
+  }
+
   async function preview() {
+    const sources = bookmarkLinks(text);
+    if (sources.length > 1) return reviewBatch(sources);
     if (
       requestBusy.current ||
       !visible ||
@@ -147,13 +217,13 @@ export default function MapsImportSheet({
         onClose={requestClose}
         dismissDisabled={busy || discardOpen}
       >
-        <PlannerText>{c.description}</PlannerText>
+        <PlannerText>{batchLabels.help}</PlannerText>
         <PlannerInput
           label={c.label}
           placeholder={c.placeholder}
           value={text}
           multiline
-          maxLength={4096}
+          maxLength={32768}
           autoCapitalize="none"
           autoCorrect={false}
           editable={!busy}
@@ -162,10 +232,33 @@ export default function MapsImportSheet({
             setText(value);
             setError(false);
             setCandidate(null);
+            setBatch(null);
+            setBatchError(null);
           }}
         />
         {busy ? <PlannerNotice>{c.busy}</PlannerNotice> : null}
         {error ? <PlannerNotice warning>{c.error}</PlannerNotice> : null}
+        {batchError ? (
+          <PlannerNotice warning>{batchLabels[batchError]}</PlannerNotice>
+        ) : null}
+        <PlannerButton
+          label={batchLabels.choose}
+          icon="document-outline"
+          disabled={busy}
+          onPress={() => void reviewBatch('csv')}
+        />
+        {batch ? (
+          <BookmarkReview
+            candidates={batch}
+            capacity={capacity}
+            onConfirm={(places) => {
+              if (!visible || !isCurrent(scope.current))
+                throw new Error('ACCOUNT_CHANGED');
+              onConfirmMany(places);
+              onClose();
+            }}
+          />
+        ) : null}
         {activeCandidate ? (
           <PlannerCard>
             <PlannerNotice>
@@ -185,7 +278,7 @@ export default function MapsImportSheet({
           </PlannerCard>
         ) : null}
         <PlannerNotice>{c.draft}</PlannerNotice>
-        {!activeCandidate ? (
+        {!activeCandidate && !batch ? (
           <PlannerButton
             label={c.preview}
             primary
@@ -224,6 +317,7 @@ export default function MapsImportSheet({
       ) : null}
       <ConfirmDialog
         visible={visible && discardOpen}
+        showCloseButton={false}
         title={c.leaveTitle}
         description={c.leaveDescription}
         onClose={() => setDiscardOpen(false)}

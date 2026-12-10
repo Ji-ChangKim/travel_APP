@@ -1,0 +1,12 @@
+// Expo SQLite의 CMake 빌드도 앱과 같은 NDK를 사용한다.
+def sqliteProject = rootProject.findProject(':expo-sqlite')
+if (sqliteProject != null) {
+    sqliteProject.pluginManager.withPlugin('com.android.library') {
+        // APK에 React Native가 제공하는 JNI 라이브러리와 같은 버전의 헤더로 컴파일한다.
+        def catalog = sqliteProject.extensions.getByType(VersionCatalogsExtension).named('expoLibs')
+        sqliteProject.dependencies.add('compileOnly', catalog.findLibrary('fbjni').get())
+        sqliteProject.extensions.getByName('androidComponents').finalizeDsl { android ->
+            android.ndkVersion = rootProject.ext.ndkVersion
+        }
+    }
+}

@@ -3,7 +3,13 @@ export function socialReturnError(
   error: string | undefined,
 ): 'cancelled' | 'verification_failed' {
   return error &&
-    ['access_denied', 'cancelled', 'canceled', 'user_cancelled'].includes(error)
+    [
+      'access_denied',
+      'cancelled',
+      'canceled',
+      'user_cancelled',
+      'user_cancelled_authorize',
+    ].includes(error)
     ? 'cancelled'
     : 'verification_failed';
 }

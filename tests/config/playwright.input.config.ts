@@ -4,7 +4,7 @@ import headerConfig from './playwright.header.config';
 
 export default defineConfig({
   ...headerConfig,
-  testMatch: ['workspace.spec.ts', 'android-input.spec.ts'],
+  testMatch: ['android-input.spec.ts'],
   grep: /입력 정책 검수/,
   outputDir: repositoryPath('outputs/input-policy/playwright'),
   use: { ...headerConfig.use, baseURL: 'http://127.0.0.1:8814' },

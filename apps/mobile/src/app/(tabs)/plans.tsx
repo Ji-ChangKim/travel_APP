@@ -1,1 +1,1 @@
-export { default } from '@/features/travel-planner/ui/LegacyRouteRedirect';
+export { default } from '@/features/travel-planner/ui/TripListScreen';

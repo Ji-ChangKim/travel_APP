@@ -24,6 +24,7 @@ export default function ActionSheet({
   priority = 0,
   variant = 'sheet',
   dismissDisabled = false,
+  showCloseButton = true,
 }: {
   visible: boolean;
   title: string;
@@ -32,6 +33,7 @@ export default function ActionSheet({
   priority?: number;
   variant?: 'sheet' | 'confirm';
   dismissDisabled?: boolean;
+  showCloseButton?: boolean;
 }) {
   useLocale();
   // 하단 시스템 영역과 키보드 탐색을 공통 모달 계층에서 보호한다.
@@ -58,6 +60,10 @@ export default function ActionSheet({
         <Pressable
           testID="action-sheet-dismiss"
           accessible={false}
+          // 배경 탭 닫기는 보조 조작이다. 웹 키보드 초점이 보이지 않는 배경이 아니라
+          // 시트 안의 첫 조작(닫기)으로 가도록 초점 대상에서 뺀다.
+          focusable={false}
+          tabIndex={-1}
           style={StyleSheet.absoluteFill}
           disabled={dismissDisabled}
           onPress={closeSheet}
@@ -74,7 +80,11 @@ export default function ActionSheet({
             },
             variant === 'confirm' && s.confirm,
             {
-              paddingBottom: Math.max(16, insets.bottom),
+              // 팝업 규격: 대화상자 안쪽 여백 24, 시트는 안전 영역을 지키는 16 이상.
+              paddingBottom:
+                variant === 'confirm'
+                  ? numberToken('component.dialog.padding')
+                  : Math.max(16, insets.bottom),
               marginTop: insets.top + 16,
             },
           ]}
@@ -95,12 +105,14 @@ export default function ActionSheet({
           >
             <View style={s.titleRow}>
               <ScreenTitle grow>{title}</ScreenTitle>
-              <HeaderAction
-                icon="close"
-                label={t('닫기')}
-                disabled={dismissDisabled}
-                onPress={closeSheet}
-              />
+              {showCloseButton && (
+                <HeaderAction
+                  icon="close"
+                  label={t('닫기')}
+                  disabled={dismissDisabled}
+                  onPress={closeSheet}
+                />
+              )}
             </View>
             {children}
           </ScrollView>

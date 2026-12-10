@@ -1,4 +1,4 @@
-const providers = new Set(['google', 'kakao', 'naver']);
+const providers = new Set(['google', 'kakao', 'naver', 'facebook', 'apple']);
 
 // 세션 확인·갱신이 아니라 인증 라이브러리가 신원을 검증한 새 로그인만 허용한다.
 export function canRestoreOnLogin(

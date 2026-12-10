@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type TextInputProps } from 'react-native';
+import { Keyboard, StyleSheet, View, type TextInputProps } from 'react-native';
 import ActionSheet from '@/components/ui/ActionSheet';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import DesignButton from '@/components/ui/DesignButton';
-import { numberToken } from '@/constants/transitTheme';
+import { numberToken, useTransitTheme } from '@/constants/transitTheme';
 import { useLocale } from '@/features/localization/localeState';
 import {
   PlannerButton,
@@ -12,6 +12,9 @@ import {
   PlannerText,
 } from './PlannerUi';
 import copy from './sheetCopy.json';
+import { plannerDestinationOptions } from '../model/regionSuggestions';
+import { DestinationPicker } from './DestinationPicker';
+import { PlannerPeriodCalendar } from './PlannerPeriodCalendar';
 
 type CopyKey = keyof typeof copy.ko;
 type SheetErrors<T> = Partial<Record<keyof T | '_form', CopyKey>>;
@@ -53,8 +56,14 @@ export type DayConditionsValues = {
   walkDayLimitMinutes: string;
   memo: string;
 };
-export type RegionSheetProps = SheetProps<RegionValues>;
-export type PeriodSheetProps = SheetProps<PeriodValues>;
+export type RegionSheetProps = SheetProps<RegionValues> & {
+  title?: string;
+  choices?: RegionValues[];
+};
+export type PeriodSheetProps = SheetProps<PeriodValues> & {
+  fixedOnly?: boolean;
+  maximumDate?: string;
+};
 export type ManualPlaceSheetProps = SheetProps<ManualPlaceValues>;
 export type VisitSheetProps = SheetProps<VisitValues> & {
   days: readonly { id: string; dayNumber: number }[];
@@ -218,24 +227,6 @@ function hasLength(value: string, minimum: number, maximum: number): boolean {
   return count >= minimum && count <= maximum;
 }
 
-function validTimezone(value: string): boolean {
-  if (!value || value.length > 100) return false;
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value }).format();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function validDate(value: string): boolean {
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toISOString().slice(0, 10) === value
-  );
-}
-
 function validMinutes(value: string): boolean {
   return (
     value.trim() === '' || (/^\d+$/.test(value.trim()) && Number(value) <= 1440)
@@ -246,146 +237,148 @@ function validTime(value: string): boolean {
   return value.trim() === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(value.trim());
 }
 
+const destinationWords = {
+  ko: {
+    title: '목적지',
+    search: '국가·도시 검색',
+    empty: '검색 결과가 없어요.',
+    close: '닫기',
+  },
+  en: {
+    title: 'Destination',
+    search: 'Search countries and cities',
+    empty: 'No destinations found.',
+    close: 'Close',
+  },
+  ja: {
+    title: '目的地',
+    search: '国・都市を検索',
+    empty: '検索結果がありません。',
+    close: '閉じる',
+  },
+};
+
 export function RegionSheet({
   visible,
   initial,
+  title,
+  choices = [],
   onClose,
   onConfirm,
 }: RegionSheetProps) {
-  const c = useSheetCopy();
-  const form = useSheetForm(visible, initial);
-  function validate(input: RegionValues): SheetErrors<RegionValues> {
-    return {
-      country: hasLength(input.country, 1, 50) ? undefined : 'countryError',
-      city: hasLength(input.city, 1, 50) ? undefined : 'cityError',
-      timezone: validTimezone(input.timezone.trim())
-        ? undefined
-        : 'timezoneError',
-    };
-  }
-  function confirm() {
-    form.submit(validate, (input) => {
-      onConfirm({
-        country: input.country.trim(),
-        city: input.city.trim(),
-        timezone: input.timezone.trim(),
-      });
-      onClose();
-    });
-  }
+  const locale = useLocale();
+  const { color } = useTransitTheme();
+  if (!visible) return null;
+  const c = destinationWords[locale];
   return (
-    <SheetFrame
-      visible={visible}
-      title={c.regionTitle}
-      form={form}
+    <DestinationPicker
+      visible
+      title={title || c.title}
+      placeholder={c.search}
+      emptyLabel={c.empty}
+      closeLabel={c.close}
+      destinations={plannerDestinationOptions(locale, choices, initial)}
       onClose={onClose}
-      onConfirm={confirm}
-    >
-      <Field form={form} field="country" label={c.country} />
-      <Field form={form} field="city" label={c.city} />
-      <Field
-        form={form}
-        field="timezone"
-        label={c.timezone}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-      <PlannerNotice>{c.timezoneHelp}</PlannerNotice>
-    </SheetFrame>
+      onSelect={({ country, city, timezone }) => {
+        Keyboard.dismiss();
+        onConfirm({ country, city, timezone });
+        onClose();
+      }}
+      palette={{
+        surface: color.raised,
+        text: color.text,
+        muted: color.secondary,
+        outline: color.control,
+        primary: color.primary,
+        selected: color.selected,
+      }}
+    />
   );
 }
 
-function validatePeriod(input: PeriodDraft): SheetErrors<PeriodDraft> {
-  if (input.dateMode === 'undated')
-    return {
-      dayCount:
-        /^\d+$/.test(input.dayCount.trim()) &&
-        Number(input.dayCount) >= 1 &&
-        Number(input.dayCount) <= 30
-          ? undefined
-          : 'dayCountError',
-    };
-  const startValid = validDate(input.startDate.trim());
-  const endValid = validDate(input.endDate.trim());
-  const days =
-    (Date.parse(input.endDate.trim()) - Date.parse(input.startDate.trim())) /
-      86400000 +
-    1;
-  return {
-    startDate: startValid ? undefined : 'dateError',
-    endDate: !endValid
-      ? 'dateError'
-      : startValid && (days < 1 || days > 30)
-        ? 'periodError'
-        : undefined,
-  };
+export function PeriodSheet(props: PeriodSheetProps) {
+  return props.visible ? <OpenPeriodSheet {...props} /> : null;
 }
 
-export function PeriodSheet({
-  visible,
+function OpenPeriodSheet({
   initial,
+  fixedOnly = false,
+  maximumDate,
   onClose,
   onConfirm,
 }: PeriodSheetProps) {
+  const locale = useLocale();
   const c = useSheetCopy();
-  const form = useSheetForm<PeriodDraft>(visible, {
+  const { color } = useTransitTheme();
+  const [dateMode, selectMode] = useState<PeriodValues['dateMode']>('fixed');
+  const form = useSheetForm<PeriodDraft>(true, {
     ...initial,
     dayCount: String(initial.dayCount),
   });
-  function confirm() {
-    form.submit(validatePeriod, (input) => {
-      const startDate = input.startDate.trim();
-      const endDate = input.endDate.trim();
-      onConfirm({
-        dateMode: input.dateMode,
-        startDate: input.dateMode === 'fixed' ? startDate : '',
-        endDate: input.dateMode === 'fixed' ? endDate : '',
+  function apply(next: PeriodValues) {
+    onConfirm(next);
+    onClose();
+  }
+  function confirmUndated() {
+    form.submit(
+      (input) => ({
         dayCount:
-          input.dateMode === 'undated'
-            ? Number(input.dayCount)
-            : (Date.parse(endDate) - Date.parse(startDate)) / 86400000 + 1,
-      });
-      onClose();
-    });
+          /^\d+$/.test(input.dayCount.trim()) &&
+          Number(input.dayCount) >= 1 &&
+          Number(input.dayCount) <= 30
+            ? undefined
+            : 'dayCountError',
+      }),
+      ({ dayCount }) =>
+        apply({
+          dateMode: 'undated',
+          startDate: '',
+          endDate: '',
+          dayCount: Number(dayCount),
+        }),
+    );
   }
   return (
-    <SheetFrame
-      visible={visible}
+    <ActionSheet
+      visible
       title={c.periodTitle}
-      form={form}
       onClose={onClose}
-      onConfirm={confirm}
+      showCloseButton={false}
     >
-      <View style={s.options}>
-        <DesignButton
-          label={c.fixedDates}
-          selected={form.values.dateMode === 'fixed'}
-          onPress={() => form.change('dateMode', 'fixed')}
-        />
-        <DesignButton
-          label={c.undated}
-          selected={form.values.dateMode === 'undated'}
-          onPress={() => form.change('dateMode', 'undated')}
-        />
-      </View>
-      {form.values.dateMode === 'fixed' ? (
-        <>
-          <Field
-            form={form}
-            field="startDate"
-            label={c.startDate}
-            autoCapitalize="none"
-            autoCorrect={false}
+      {fixedOnly ? null : (
+        <View style={s.options}>
+          <DesignButton
+            label={c.fixedDates}
+            selected={dateMode === 'fixed'}
+            onPress={() => selectMode('fixed')}
           />
-          <Field
-            form={form}
-            field="endDate"
-            label={c.endDate}
-            autoCapitalize="none"
-            autoCorrect={false}
+          <DesignButton
+            label={c.undated}
+            selected={dateMode === 'undated'}
+            onPress={() => selectMode('undated')}
           />
-          <PlannerNotice>{c.dateHelp}</PlannerNotice>
-        </>
+        </View>
+      )}
+      {dateMode === 'fixed' ? (
+        <PlannerPeriodCalendar
+          initialStart={initial.startDate}
+          initialEnd={initial.endDate}
+          maximumDate={maximumDate}
+          locale={locale}
+          onApply={(startDate, endDate, dayCount) =>
+            apply({ dateMode: 'fixed', startDate, endDate, dayCount })
+          }
+          palette={{
+            surface: color.raised,
+            text: color.text,
+            muted: color.secondary,
+            outline: color.control,
+            primary: color.primary,
+            onPrimary: color.onPrimary,
+            selected: color.selected,
+            warning: color.warning,
+          }}
+        />
       ) : (
         <>
           <Field
@@ -394,10 +387,11 @@ export function PeriodSheet({
             label={c.dayCount}
             inputMode="numeric"
           />
-          <PlannerNotice>{c.undatedHelp}</PlannerNotice>
+          <PlannerButton label={c.confirm} primary onPress={confirmUndated} />
         </>
       )}
-    </SheetFrame>
+      <PlannerButton label={c.cancel} quiet onPress={onClose} />
+    </ActionSheet>
   );
 }
 

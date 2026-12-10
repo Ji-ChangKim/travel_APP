@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildDay,
   buildName,
+  exportBuild,
   finalizeBuildFile,
 } from '../../scripts/android/export-android-build.mjs';
 
@@ -215,4 +224,112 @@ test('삭제된 산출물의 빌드 번호도 다시 사용하지 않는다', ()
     ),
     'TripPrint_261012_Ver01',
   );
+});
+
+test('새 빌드가 이전 APK·AAB를 빌드 날짜에 보관하고 검수 자료를 남긴다', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'tripprint-archive-'));
+  try {
+    const output = join(folder, 'output');
+    const apk = join(folder, 'app.apk');
+    const aab = join(folder, 'app.aab');
+    const qaDirectory = join(folder, 'results');
+    const mapping = join(folder, 'mapping.txt');
+    mkdirSync(qaDirectory);
+    mkdirSync(join(qaDirectory, 'screens'));
+    writeFileSync(join(qaDirectory, 'screens', 'result.txt'), 'test evidence');
+    writeFileSync(mapping, 'mapping fixture');
+    writeFileSync(apk, 'first apk');
+    writeFileSync(aab, 'first bundle');
+    const first = {
+      now: new Date('2026-12-09T10:00:00Z'),
+      qaDirectory,
+      mapping,
+    };
+    const second = {
+      now: new Date('2026-12-10T10:00:00Z'),
+      variant: 'release',
+    };
+    exportBuild(apk, 'first', output, 'TripPrint', first);
+    exportBuild(aab, 'first', output, 'TripPrint', first);
+    writeFileSync(apk, 'new apk');
+    writeFileSync(aab, 'new bundle');
+    exportBuild(apk, 'second', output, 'TripPrint', second);
+    exportBuild(aab, 'second', output, 'TripPrint', second);
+
+    assert.deepEqual(
+      readdirSync(output)
+        .filter((file) => /\.(apk|aab)$/.test(file))
+        .sort(),
+      ['TripPrint_261210_Ver00.aab', 'TripPrint_261210_Ver00.apk'],
+    );
+    const previous = join(output, '이전-빌드', '2026-12-09');
+    assert.equal(
+      readFileSync(join(previous, 'TripPrint_261209_Ver00.apk'), 'utf8'),
+      'first apk',
+    );
+    assert.equal(
+      readFileSync(join(previous, 'TripPrint_261209_Ver00.aab'), 'utf8'),
+      'first bundle',
+    );
+    const review = join(output, '검수', '2026-12-09', 'TripPrint_261209_Ver00');
+    assert.equal(
+      readFileSync(join(review, 'mapping.txt'), 'utf8'),
+      'mapping fixture',
+    );
+    assert.equal(
+      readFileSync(join(review, '첨부', 'screens', 'result.txt'), 'utf8'),
+      'test evidence',
+    );
+    const stats = JSON.parse(readFileSync(join(review, 'build.json'), 'utf8'));
+    assert.equal(stats.files.apk.bytes, 9);
+    assert.match(stats.files.aab.sha256, /^[a-f0-9]{64}$/);
+    assert.match(
+      readFileSync(join(review, 'SHA256.txt'), 'utf8'),
+      /TripPrint_261209_Ver00\.aab/,
+    );
+    const latest = readFileSync(join(output, '최신-빌드.md'), 'utf8');
+    assert.match(latest, /TripPrint_261210_Ver00\.apk/);
+    assert.match(
+      latest,
+      /검수\/2026-12-10\/TripPrint_261210_Ver00\/build\.json/,
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('더 오래된 실행에서 늦게 완성된 AAB는 원래 APK 쪽에 보관한다', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'tripprint-late-bundle-'));
+  try {
+    const output = join(folder, 'output');
+    const apk = join(folder, 'app.apk');
+    const aab = join(folder, 'app.aab');
+    writeFileSync(apk, 'apk fixture');
+    writeFileSync(aab, 'bundle fixture');
+    const options = { now: new Date('2026-12-10T10:00:00Z') };
+    exportBuild(apk, 'first', output, 'TripPrint', options);
+    const latest = exportBuild(apk, 'second', output, 'TripPrint', options);
+    const imported = exportBuild(aab, 'first', output, 'TripPrint', options);
+    assert.equal(
+      imported,
+      join(output, '이전-빌드', '2026-12-10', 'TripPrint_261210_Ver00.aab'),
+    );
+    assert.ok(
+      existsSync(
+        join(output, '이전-빌드', '2026-12-10', 'TripPrint_261210_Ver00.apk'),
+      ),
+    );
+    assert.ok(existsSync(latest));
+    assert.ok(!existsSync(join(output, 'TripPrint_261210_Ver00.aab')));
+    assert.match(
+      readFileSync(join(output, '최신-빌드.md'), 'utf8'),
+      /TripPrint_261210_Ver01\.apk/,
+    );
+    assert.throws(
+      () => exportBuild(aab, 'first', output, 'TripPrint', options),
+      /덮어쓸/,
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

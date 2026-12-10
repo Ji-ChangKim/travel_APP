@@ -2,7 +2,8 @@ import { UserFacingError } from '@/services/userFacingError';
 import type { User } from '@supabase/supabase-js';
 import type { AuthProvider, OsPlatform, Profile } from '@wherego/domain';
 
-export type SocialProvider = 'kakao' | 'google' | 'naver';
+export type SocialProvider =
+  'kakao' | 'google' | 'naver' | 'facebook' | 'apple';
 
 // 제공자 응답을 앱에서 지원하는 인증 유형으로 제한한다.
 function resolveProvider(provider: unknown): AuthProvider {
@@ -10,6 +11,7 @@ function resolveProvider(provider: unknown): AuthProvider {
   return provider === 'kakao' ||
     provider === 'google' ||
     provider === 'naver' ||
+    provider === 'facebook' ||
     provider === 'apple'
     ? provider
     : 'email';

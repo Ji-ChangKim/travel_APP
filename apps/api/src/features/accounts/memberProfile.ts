@@ -17,10 +17,10 @@ export function memberProfilePhotoKey(userId: string): string {
   return `User/profile/pfImg_${userId}.png`;
 }
 
-export async function requireGoogleProfile(c: Ctx): Promise<string> {
+export async function requireMemberProfile(c: Ctx): Promise<string> {
   const id = c.get('session').userId;
   const member = await database(c.env)
-    .prepare('SELECT 1 FROM active_google_members WHERE user_id=?')
+    .prepare('SELECT 1 FROM active_login_members WHERE user_id=?')
     .bind(id)
     .first();
   if (!member || c.get('session').isAnonymous)
@@ -35,7 +35,7 @@ export async function memberProfileResponse(c: Ctx): Promise<Response> {
     .prepare(
       `SELECT u.id,u.createdAt,u.updatedAt,u.isAnonymous,
     (SELECT providerId FROM account a WHERE a.userId=u.id ORDER BY (providerId='google') DESC,createdAt DESC LIMIT 1) AS provider,
-    EXISTS(SELECT 1 FROM active_google_members m WHERE m.user_id=u.id) AS editable
+    EXISTS(SELECT 1 FROM active_login_members m WHERE m.user_id=u.id) AS editable
     FROM user u WHERE u.id=?`,
     )
     .bind(id)
@@ -104,7 +104,7 @@ export async function memberProfileResponse(c: Ctx): Promise<Response> {
 }
 
 async function availability(c: Ctx): Promise<Response> {
-  const id = await requireGoogleProfile(c);
+  const id = await requireMemberProfile(c);
   const nickname = nicknameSchema.parse(c.req.query('nickname'));
   const owner = await database(c.env)
     .prepare('SELECT user_id FROM member_profile_names WHERE nickname_key=?')
@@ -117,7 +117,7 @@ async function availability(c: Ctx): Promise<Response> {
 }
 
 async function changeNickname(c: Ctx): Promise<Response> {
-  const id = await requireGoogleProfile(c);
+  const id = await requireMemberProfile(c);
   const input = z
     .object({ nickname: z.string() })
     .strict()
@@ -168,7 +168,7 @@ async function changeNickname(c: Ctx): Promise<Response> {
       .bind(key)
       .first<{ user_id: string }>();
     if (owner && owner.user_id !== id) return rejectRequest('NICKNAME_TAKEN');
-    await requireGoogleProfile(c);
+    await requireMemberProfile(c);
     throw error;
   }
   if (!result[0]?.meta.changes)

@@ -20,7 +20,7 @@ interface Props {
   expanded?: boolean;
   disabled?: boolean;
   loading?: boolean;
-  size?: 'default' | 'chip' | 'icon' | 'day' | 'header';
+  size?: 'default' | 'chip' | 'icon' | 'day' | 'header' | 'compact';
   icon?: (color: string) => ReactNode;
 }
 
@@ -57,7 +57,18 @@ export default function DesignButton({
           : variant === 'quiet'
             ? color.muted
             : color.surface;
-  const small = props.size === 'chip' || props.size === 'day';
+  const compact = props.size === 'compact';
+  const buttonColors = {
+    backgroundColor: background,
+    borderColor:
+      focused || filled
+        ? color.focus
+        : variant === 'quiet' || primary
+          ? background
+          : color.control,
+  };
+  const small =
+    props.size === 'chip' || props.size === 'day' || props.size === 'compact';
   return (
     <Pressable
       accessibilityRole={props.checked === undefined ? 'button' : 'checkbox'}
@@ -79,17 +90,14 @@ export default function DesignButton({
       style={({ pressed }) => [
         s.touch,
         props.size === 'chip' && s.chipTouch,
-        props.size !== 'chip' && {
-          backgroundColor: pressed && primary ? color.pressed : background,
-          borderColor: focused
-            ? color.focus
-            : filled
-              ? color.focus
-              : variant === 'quiet' || primary
-                ? background
-                : color.control,
-        },
+        props.size !== 'chip' &&
+          !compact && {
+            ...buttonColors,
+            backgroundColor: pressed && primary ? color.pressed : background,
+          },
         props.size === 'icon' && s.icon,
+        compact && s.compactTouch,
+        pressed && primary && compact && { opacity: 0.86 },
         props.size !== 'chip' &&
           focused && [s.focused, { outlineColor: color.focus }],
         pressed && !primary && { opacity: 0.8 },
@@ -106,6 +114,7 @@ export default function DesignButton({
             },
           ],
           small && s.small,
+          compact && [s.compactFace, buttonColors],
         ]}
       >
         {props.loading ? (
@@ -145,6 +154,14 @@ const s = StyleSheet.create({
   },
   chipTouch: { borderWidth: 0, paddingHorizontal: 0, paddingVertical: 8 },
   icon: { paddingHorizontal: 8, paddingVertical: 8, alignSelf: 'flex-start' },
+  compactTouch: { borderWidth: 0, paddingHorizontal: 0, paddingVertical: 0 },
+  compactFace: {
+    minHeight: 36,
+    borderWidth: 1,
+    borderRadius: transitRadius.control,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
   contents: {
     flexDirection: 'row',
     flexWrap: 'wrap',

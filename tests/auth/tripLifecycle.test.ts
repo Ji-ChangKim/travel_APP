@@ -7,7 +7,6 @@ import {
   tripToday,
   homeResumeTrips,
 } from '../../apps/mobile/src/features/workspace/shared/model/tripLifecycle';
-import { selectTravelPlans } from '../../apps/mobile/src/features/workspace/shared/model/travelPlans';
 import { tripOpenPath } from '../../apps/mobile/src/features/workspace/shared/model/tripPresentation';
 
 const trip = {
@@ -65,21 +64,18 @@ test('날짜 미정·부분 입력·잘못된 달력·역전된 기간은 준비
   }
 });
 
-test('종료된 예정 여행은 완료 필터·기록 버튼으로 연결하고 원본을 수정하지 않는다', () => {
+test('종료된 예정 여행은 기록 버튼으로 연결하고 원본을 수정하지 않는다', () => {
   // 날짜 경과는 명령·공개·저장 상태 변경을 실행하지 않는다.
   const frozen = Object.freeze({ ...trip });
   assert.equal(tripPhase(frozen, '2026-10-16'), 'COMPLETED');
   assert.equal(tripPresentation(frozen, '2026-10-16').label, '여행 완료');
   assert.equal(tripPresentation(frozen, '2026-10-16').action, '기록 보러가기');
   assert.equal(tripOpenPath(frozen, '2026-10-16'), '/diary/wakayama');
-  assert.deepEqual(selectTravelPlans([frozen], 'COMPLETED', '', '2026-10-16'), [
-    frozen,
-  ]);
   assert.deepEqual(homeResumeTrips([frozen], '2026-10-16'), []);
   assert.equal(frozen.status, 'PLANNED');
 });
 
-test('저장된 수동 상태와 관계없이 날짜를 따르고 보관은 별도로 필터링한다', () => {
+test('저장된 수동 상태와 관계없이 날짜를 따르고 보관은 홈에서 제외한다', () => {
   // 미래의 완료 확정 값도 날짜 단계를 앞당기지 않으며 보관은 홈에서 제외한다.
   for (const status of [
     'DRAFT',
@@ -90,14 +86,6 @@ test('저장된 수동 상태와 관계없이 날짜를 따르고 보관은 별�
   ] as const)
     assert.equal(tripPhase({ ...trip, status }, '2026-09-30'), 'PLANNED');
   const archived = { ...trip, status: 'ARCHIVED' as const };
-  assert.deepEqual(
-    selectTravelPlans([archived], 'ARCHIVED', '', '2026-10-16'),
-    [archived],
-  );
-  assert.deepEqual(
-    selectTravelPlans([archived], 'COMPLETED', '', '2026-10-16'),
-    [],
-  );
   assert.deepEqual(homeResumeTrips([archived], '2026-10-02'), []);
 });
 

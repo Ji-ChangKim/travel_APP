@@ -8,6 +8,8 @@ export const componentProps = {
     'actions',
     'inset',
     'inlineTitle',
+    'variant',
+    'tripOverviewRow',
   ],
   ScreenTitle: ['children', 'grow'],
   HeaderAction: ['key', 'icon', 'label', 'onPress', 'disabled', 'expanded'],

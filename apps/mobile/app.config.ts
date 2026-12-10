@@ -45,6 +45,7 @@ const config: ExpoConfig = {
   // 파일 기반 화면 전환과 앱 시작 시 표시할 기본 이미지를 등록한다.
   plugins: [
     'expo-sqlite',
+    './plugins/withAndroidSqliteNdk.cjs',
     './plugins/withAppVersion.cjs',
     './plugins/withAndroidBuildExport.cjs',
     './plugins/withAndroidStudioSync.cjs',

@@ -1,1 +1,5 @@
-export { default } from '@/features/travel-planner/ui/ItineraryScreen';
+import ItineraryScreen from '@/features/travel-planner/ui/ItineraryScreen';
+
+export default function TripDetailRoute() {
+  return <ItineraryScreen />;
+}

@@ -12,6 +12,7 @@ export type AuthReturn = {
     | 'footprints'
     | 'my-footprints'
     | 'new-trip'
+    | 'returned-trip'
     | 'community'
     | 'account'
     | 'my'
@@ -69,7 +70,8 @@ function baseAuthReturn(
                 typeof destination === 'string' ? destination : undefined,
               )?.key || '',
           }
-        : next === 'plans' ||
+        : next === 'returned-trip' ||
+            next === 'plans' ||
             next === 'my' ||
             next === 'account' ||
             next === 'community' ||
@@ -137,9 +139,12 @@ function verifiedReturnPath(params: AuthReturn): Href {
       ...(params.intentKey ? { intentKey: params.intentKey } : {}),
       ...(params.targetRef ? { targetRef: params.targetRef } : {}),
     };
-    return typeof destination === 'string'
-      ? { pathname: destination, params: extra }
-      : { ...destination, params: { ...destination.params, ...extra } };
+    // 생성된 라우트 타입은 문자열 경로에 붙는 params 조합을 좁히지 못해 Href로 명시한다.
+    return (
+      typeof destination === 'string'
+        ? { pathname: destination, params: extra }
+        : { ...destination, params: { ...destination.params, ...extra } }
+    ) as Href;
   }
   // 여행 ID는 UUID 검증을 마친 값만 경로에 넣는다.
   return params.next === 'trip'
@@ -170,11 +175,16 @@ function verifiedReturnPath(params: AuthReturn): Href {
                     ? ('/(tabs)/footprints' as const)
                     : params.next === 'plans'
                       ? ('/plans' as const)
-                      : params.next === 'invite'
-                        ? ('/invite' as const)
-                        : params.next === 'import-place'
-                          ? ('/import-place' as const)
-                          : ('/(tabs)' as const);
+                      : params.next === 'returned-trip'
+                        ? {
+                            pathname: '/new-trip' as const,
+                            params: { returned: '1' },
+                          }
+                        : params.next === 'invite'
+                          ? ('/invite' as const)
+                          : params.next === 'import-place'
+                            ? ('/import-place' as const)
+                            : ('/(tabs)' as const);
 }
 
 // 로그인 만료와 접근 불가를 통신 장애와 구분한다.

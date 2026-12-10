@@ -5,7 +5,8 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Pressable, View } from 'react-native';
 import DesignInput from '@/components/ui/DesignInput';
 import { Ionicons } from '@expo/vector-icons';
-import { loginStyles as styles, loginTheme } from '../styles/loginStyles';
+import { useTransitTheme } from '@/constants/transitTheme';
+import { loginStyles as styles } from '../styles/loginStyles';
 
 type InputProps = {
   label: string;
@@ -42,17 +43,18 @@ function InputField({
   visibility: [visible, setVisible],
 }: InputProps & { visibility: [boolean, Dispatch<SetStateAction<boolean>>] }) {
   useLocale();
+  const { color } = useTransitTheme();
   // 비밀번호를 별도 저장하지 않고 화면 표시 방식만 전환한다.
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: color.text }]}>{label}</Text>
       <View style={styles.inputRow}>
         <DesignInput
           accessibilityLabel={label}
           value={value}
           onChangeText={onChange}
           placeholder={placeholder}
-          placeholderTextColor={loginTheme.muted}
+          placeholderTextColor={color.secondary}
           secureTextEntry={secret && !visible}
           autoCapitalize="none"
           autoCorrect={false}
@@ -68,7 +70,15 @@ function InputField({
           }
           maxLength={maxLength}
           editable={!disabled}
-          style={[styles.input, styles.growInput]}
+          style={[
+            styles.input,
+            styles.growInput,
+            {
+              color: color.text,
+              backgroundColor: color.surface,
+              borderColor: color.control,
+            },
+          ]}
         />
         {secret ? (
           <Pressable
@@ -87,12 +97,16 @@ function InputField({
             <Ionicons
               name={visible ? 'eye-off-outline' : 'eye-outline'}
               size={21}
-              color={loginTheme.secondary}
+              color={color.secondary}
             />
           </Pressable>
         ) : null}
       </View>
-      {hint ? <Text style={styles.fieldHint}>{t(hint)}</Text> : null}
+      {hint ? (
+        <Text style={[styles.fieldHint, { color: color.secondary }]}>
+          {t(hint)}
+        </Text>
+      ) : null}
     </View>
   );
 }

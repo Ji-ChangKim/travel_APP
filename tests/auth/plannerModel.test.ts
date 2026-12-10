@@ -24,6 +24,7 @@ import {
 } from '../../packages/validation/src/planner';
 import {
   applyPeriod,
+  assignPlannerCity,
   moveVisit,
   periodRemovesInput,
   plannerInput,
@@ -90,6 +91,33 @@ function save(
     randomUUID,
   );
 }
+
+test('추가한 도시와 DAY 배정을 함께 저장하고 재사용하며 잘못된 도시 연결은 거부한다', () => {
+  const original = fixture();
+  const secondDay = original.days[1]!.id;
+  const region = { city: '삿포로', country: '일본', timezone: 'Asia/Tokyo' };
+  const draft = assignPlannerCity(original, secondDay, region, randomUUID);
+  const saved = save(original, plannerInput(draft)).snapshot;
+  assert.equal(saved.trip.destinations?.length, 2);
+  assert.equal(saved.days[1]?.destinationId, saved.trip.destinations?.[1]?.id);
+  assert.equal(saved.days[0]?.destinationId, saved.trip.destinations?.[0]?.id);
+  const reused = assignPlannerCity(
+    saved,
+    saved.days[0]!.id,
+    region,
+    randomUUID,
+  );
+  assert.equal(reused.trip.destinations?.length, 2);
+  const legacy = plannerInput(saved);
+  delete legacy.trip.destinations;
+  legacy.days.forEach((day) => delete day.destinationId);
+  const resaved = save(saved, legacy).snapshot;
+  assert.deepEqual(resaved.trip.destinations, saved.trip.destinations);
+  assert.equal(resaved.days[1]?.destinationId, saved.days[1]?.destinationId);
+  const invalid = plannerInput(reused);
+  invalid.days[0]!.destinationId = randomUUID();
+  assert.equal(plannerSaveSchema.safeParse(invalid).success, false);
+});
 
 function rejectsPolicy(
   action: () => unknown,

@@ -7,17 +7,27 @@ import { useLocale } from '@/features/localization/localeState';
 import { useTripStore } from '@/stores/useTripStore';
 import { plannerGooglePlaceSchema } from '../model/googlePlace';
 
+// 서버 /places/search의 type 값과 같다. 없으면 전체 검색이다.
+export const placeSearchCategories = [
+  'cafe',
+  'restaurant',
+  'tourist_attraction',
+] as const;
+export type PlaceSearchCategory = (typeof placeSearchCategories)[number];
+
 export async function searchGoogleDisplay(
   owner: string,
   query: string,
   language: string,
   signal?: AbortSignal,
+  category?: PlaceSearchCategory,
 ) {
   const options = await serverOptions(owner);
   if (signal?.aborted) throw new Error('SEARCH_CANCELLED');
+  const type = category ? `&type=${category}` : '';
   const response = await requestFoundation(
     options,
-    `/places/search?q=${encodeURIComponent(query)}&language=${language}`,
+    `/places/search?q=${encodeURIComponent(query)}&language=${language}${type}`,
     { signal },
   );
   return z.array(plannerGooglePlaceSchema).max(10).parse(response.data);

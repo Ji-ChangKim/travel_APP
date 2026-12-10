@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { completeOnboarding } from './onboarding';
 
 // 카드 중첩, 주요 버튼 수, 터치 영역을 실제 화면에서 잰다.
 function measureScreen(page: Page) {
@@ -86,6 +87,7 @@ test('공통 화면 규칙: 카드 한 겹·주요 버튼 1개·터치 48dp', as
   await page.goto('/');
   // 검사용 번들에는 서버가 없어 시작 안내에서 게스트 경로로 들어간다.
   await button('게스트로 둘러보기').click({ timeout: 30000 });
+  await completeOnboarding(page);
   await expect(button('새 여행 만들기')).toBeVisible();
   await expectScreenRules(page, '빈 홈');
 
@@ -94,44 +96,32 @@ test('공통 화면 규칙: 카드 한 겹·주요 버튼 1개·터치 48dp', as
 
   await page.goto('/new-trip');
   await expectScreenRules(page, '여행 만들기');
-  await button('나의 여행 목적지는? 목적지 선택 열기').click();
-  await button('오사카 일본').click();
+  // 11-22 Figma 06 흐름: 여행 이름 → 어디로 떠나나요(직접 입력) → 여행 만들고 장소 담기.
   await page
-    .getByRole('button', { name: /선택 완료$/ })
-    .last()
-    .click();
-  await button('내 여행 기간 선택').click();
-  await button('3박 4일').click();
-  await page
-    .getByRole('button', { name: /^\d{4}-\d{2}-\d{2}/, disabled: false })
-    .last()
-    .click();
-  await page
-    .getByRole('button', { name: /^일정 선택 완료/ })
-    .last()
-    .click();
-  await button('세부 일정 만들기').click();
+    .getByRole('textbox', { name: '여행 이름', exact: true })
+    .fill('오사카 감성 여행');
+  await button('어디로 떠나나요?').click();
+  const sheet = page.locator('[data-testid="app-modal"]').last();
+  await sheet.getByRole('textbox', { name: '국가', exact: true }).fill('일본');
+  await sheet
+    .getByRole('textbox', { name: '도시·지역', exact: true })
+    .fill('오사카');
+  await sheet
+    .getByRole('textbox', { name: '현지 시간대', exact: true })
+    .fill('Asia/Tokyo');
+  await sheet.getByRole('button', { name: '내용 반영', exact: true }).click();
+  await button('여행 만들고 장소 담기').click();
   await page.waitForURL(/\/trips\//);
   const trip = new URL(page.url()).pathname;
   await expectScreenRules(page, '빈 여행 상세');
 
-  await button('일정 추가').click();
-  await page.getByLabel('제목', { exact: true }).fill('오사카 감성 카페');
-  await page
-    .getByRole('button', { name: /일정에 추가$/ })
-    .last()
-    .click();
-  await page.waitForTimeout(1200);
-
+  // 11-20 개편으로 없어진 가계부·공유 탭과 옛 도시 가이드·설정 화면은 검사하지 않는다.
   for (const [screen, path] of [
     ['여행 상세', trip],
-    ['가계부', `${trip}?section=expenses`],
-    ['공유', `${trip}?section=share`],
     ['홈', '/'],
     ['내 여행', '/plans'],
+    ['지도', '/map'],
     ['MY', '/my'],
-    ['설정', '/settings'],
-    ['도시 가이드', '/destinations/osaka'],
   ] as const) {
     await page.goto(path);
     await expectScreenRules(page, screen);

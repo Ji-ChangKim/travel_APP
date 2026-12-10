@@ -7,6 +7,10 @@ import { reserveGoogleCall } from './googleUsage';
 
 const querySchema = z.string().trim().min(2).max(200);
 const languageSchema = z.enum(['ko', 'ja', 'en']).default('ko');
+// 지도 안 검색의 카테고리 칩(카페·맛집·볼거리)만 허용한다. 값이 없으면 전체 검색이다.
+const searchTypeSchema = z
+  .enum(['cafe', 'restaurant', 'tourist_attraction'])
+  .optional();
 const responseSchema = z.object({
   places: z
     .array(
@@ -175,6 +179,7 @@ export async function searchPlaces(
 ): Promise<Response> {
   // 서버 비밀 키가 없으면 준비되지 않은 검색을 성공처럼 표시하지 않는다.
   querySchema.parse(c.req.query('q'));
+  const includedType = searchTypeSchema.parse(c.req.query('type') || undefined);
   if (c.env.GOOGLE_PLACES_API_KEY)
     await reserveGoogleCall(c.env, 'text-search');
   return c.env.GOOGLE_PLACES_API_KEY
@@ -185,6 +190,7 @@ export async function searchPlaces(
           textQuery: querySchema.parse(c.req.query('q')),
           languageCode: languageSchema.parse(c.req.query('language')),
           pageSize: 10,
+          ...(includedType ? { includedType, strictTypeFiltering: true } : {}),
         }),
         signal: AbortSignal.timeout(10000),
         redirect: 'manual',

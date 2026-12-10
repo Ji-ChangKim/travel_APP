@@ -161,7 +161,14 @@ export function renderDiaryContent({
             primary
             onPress={() => {
               // 공유는 기존 범위 선택/확정 절차를 유지한다.
-              return router.push(`/trips/${snapshot.trip.id}?section=share`);
+              return router.push({
+                pathname: '/trips/[id]',
+                params: {
+                  id: snapshot.trip.id,
+                  section: 'share',
+                  intentKey: 'publish-record',
+                },
+              });
             }}
           />
         )}

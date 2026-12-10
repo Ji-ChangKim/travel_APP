@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useWebHydrated } from '@/components/navigation/useWebHydrated';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,8 +21,11 @@ import {
 } from '@/constants/transitTheme';
 import AppText from '@/components/ui/AppText';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import DesignButton from '@/components/ui/DesignButton';
 import { removePlannerTrip } from '../manager/plannerRepository';
 import { tripPeriodText } from '../model/plannerDraft';
+import { groupTrips, localToday, tripCountdown } from '../model/tripGroups';
+import returnedCopy from './returnedTripCopy.json';
 import { usePlannerStore } from '../manager/plannerStore';
 import {
   PlannerButton,
@@ -61,7 +65,7 @@ function TripDateBadge({ trip }: { trip: PersistedTrip }) {
               timeZone: 'UTC',
             }).format(date)}
           </PlannerText>
-          <AppText style={[s.dateNumber, { color: color.primary }]}>
+          <AppText style={[s.dateNumber, { color: color.link }]}>
             {new Intl.DateTimeFormat(getLocale(), {
               day: 'numeric',
               timeZone: 'UTC',
@@ -73,7 +77,7 @@ function TripDateBadge({ trip }: { trip: PersistedTrip }) {
           <PlannerText role="labelSmall" muted>
             {copy[language].dayBadge}
           </PlannerText>
-          <AppText style={[s.dateNumber, { color: color.primary }]}>
+          <AppText style={[s.dateNumber, { color: color.link }]}>
             {new Intl.NumberFormat(getLocale()).format(count)}
           </AppText>
         </>
@@ -82,9 +86,113 @@ function TripDateBadge({ trip }: { trip: PersistedTrip }) {
           accessible={false}
           name="calendar-outline"
           size={numberToken('primitive.dimension.iconLarge')}
-          color={color.primary}
+          color={color.link}
         />
       )}
+    </View>
+  );
+}
+
+const groupOrder = ['upcoming', 'undated', 'past'] as const;
+const groupCopy = {
+  upcoming: 'tripsUpcoming',
+  undated: 'tripsUndated',
+  past: 'tripsPast',
+} as const;
+
+function countdownText(trip: PersistedTrip, today: string): string | null {
+  const countdown = tripCountdown(trip, today);
+  if (!countdown) return null;
+  if (countdown.kind === 'before') return tp('dDay', countdown.days);
+  return tp(countdown.kind === 'today' ? 'departToday' : 'travelling');
+}
+
+// 카드 전체를 눌러 일정을 연다. 삭제는 카드 옆 별도 버튼으로 둬 실수로 누르지 않게 한다.
+function TripCard({
+  trip,
+  today,
+  stacked,
+  onOpen,
+  onDelete,
+}: {
+  trip: PersistedTrip;
+  today: string;
+  stacked: boolean;
+  onOpen: () => void;
+  onDelete: () => void;
+}) {
+  const language = useLocale();
+  const c = copy[language];
+  const { color } = useTransitTheme();
+  const period =
+    tripPeriodText(trip, getLocale()) ||
+    (Number.isInteger(trip.dayCount) && (trip.dayCount ?? 0) > 0
+      ? tp('dayCount', trip.dayCount)
+      : c.dateUnset);
+  const place = [trip.country, trip.city].filter(Boolean).join(' · ');
+  const countdown = countdownText(trip, today);
+  return (
+    <View
+      testID={'trip-card-' + trip.id}
+      style={[
+        s.tripCard,
+        { backgroundColor: color.surface, borderColor: color.border },
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[trip.title, period, place, countdown]
+          .filter(Boolean)
+          .join(', ')}
+        onPress={onOpen}
+        style={({ pressed }) => [
+          s.tripOpen,
+          stacked && s.stackedHeading,
+          pressed && { backgroundColor: color.muted },
+        ]}
+      >
+        <TripDateBadge trip={trip} />
+        <View style={s.tripSummary}>
+          {countdown ? (
+            <View style={[s.countdown, { backgroundColor: color.selected }]}>
+              <AppText style={[s.countdownText, { color: color.onSelected }]}>
+                {countdown}
+              </AppText>
+            </View>
+          ) : null}
+          <PlannerText role="item">{trip.title}</PlannerText>
+          <PlannerText role="support" muted>
+            {period}
+          </PlannerText>
+          {place ? (
+            <View style={s.placeLine}>
+              <Ionicons
+                accessible={false}
+                name="location-outline"
+                size={numberToken('primitive.dimension.iconSmall')}
+                color={color.link}
+              />
+              <View style={s.destinationCopy}>
+                <PlannerText role="support">{place}</PlannerText>
+              </View>
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+      <DesignButton
+        label=""
+        accessibilityLabel={trip.title + ' ' + tp('deleteTrip')}
+        size="icon"
+        variant="quiet"
+        onPress={onDelete}
+        icon={(foreground) => (
+          <Ionicons
+            name="trash-outline"
+            size={numberToken('primitive.dimension.icon')}
+            color={foreground}
+          />
+        )}
+      />
     </View>
   );
 }
@@ -135,39 +243,35 @@ function TripListPanel() {
       setBusy(false);
     }
   }
+  const today = localToday();
+  const groups = query.data ? groupTrips(query.data, today) : null;
+  const askDelete = (trip: PersistedTrip) => {
+    setDeleting({ trip, key: Crypto.randomUUID() });
+    setFailed(false);
+  };
+  const openTrip = (trip: PersistedTrip) =>
+    router.push({ pathname: '/trips/[id]', params: { id: trip.id } });
   return (
-    <PlannerScreen title={tp('trips')} root testID="planner-trip-list">
+    <PlannerScreen
+      title={tp('trips')}
+      root
+      testID="planner-trip-list"
+      actions={[
+        {
+          icon: 'add',
+          label: tp('create'),
+          onPress: () => router.push('/new-trip'),
+        },
+      ]}
+    >
       <View style={s.page}>
-        <View style={s.introduction}>
-          <PlannerText role="title">{c.introTitle}</PlannerText>
-          <PlannerText muted>{c.introDescription}</PlannerText>
-        </View>
-        <View style={[s.hero, { backgroundColor: color.primary }]}>
-          <Ionicons
-            accessible={false}
-            name="map-outline"
-            size={numberToken('primitive.dimension.iconLarge')}
-            color={color.onPrimary}
-          />
-          <View style={s.heroCopy}>
-            <AppText
-              accessibilityRole="header"
-              style={[s.heroTitle, { color: color.onPrimary }]}
-            >
-              {c.heroTitle}
-            </AppText>
-            <AppText style={[s.heroDescription, { color: color.onPrimary }]}>
-              {c.heroDescription}
-            </AppText>
-          </View>
-          <View style={s.heroAction}>
-            <PlannerButton
-              copy="create"
-              icon="add-outline"
-              onPress={() => router.push('/new-trip')}
-            />
-          </View>
-        </View>
+        <PlannerButton
+          label={returnedCopy[language].register}
+          icon="book-outline"
+          onPress={() =>
+            router.push({ pathname: '/new-trip', params: { returned: '1' } })
+          }
+        />
         {pending.length || restoreFailed ? (
           <View style={s.savedSection}>
             <PlannerText role="section">{c.pendingTrips}</PlannerText>
@@ -193,113 +297,62 @@ function TripListPanel() {
             ))}
           </View>
         ) : null}
-        <View style={s.savedSection}>
-          <View style={s.sectionHeading}>
-            <PlannerText role="section">{c.savedTrips}</PlannerText>
-            {query.data && !query.error ? (
-              <View style={[s.count, { backgroundColor: color.selected }]}>
-                <PlannerText role="labelSmall">
-                  {new Intl.NumberFormat(getLocale()).format(query.data.length)}
-                </PlannerText>
-              </View>
-            ) : null}
-          </View>
-          {query.isLoading ? (
-            <PlannerLoading />
-          ) : query.error ? (
+        {query.isLoading ? (
+          <PlannerLoading />
+        ) : query.error ? (
+          <View style={s.savedSection}>
             <PlannerNotice copy="loadFailed" warning />
-          ) : query.data?.length ? (
-            query.data.map((trip) => (
+            <PlannerButton
+              copy="reload"
+              disabled={query.isFetching}
+              onPress={() => void query.refetch()}
+            />
+          </View>
+        ) : groups && query.data?.length ? (
+          groupOrder.map((key) =>
+            groups[key].length ? (
               <View
-                key={trip.id}
-                style={[
-                  s.tripCard,
-                  { backgroundColor: color.muted, borderColor: color.border },
-                ]}
+                key={key}
+                testID={'trip-group-' + key}
+                style={s.savedSection}
               >
-                <View
-                  style={[
-                    s.tripHeading,
-                    (largeText || width < 360) && s.stackedHeading,
-                  ]}
-                >
-                  <TripDateBadge trip={trip} />
-                  <View
-                    style={[
-                      s.tripSummary,
-                      (largeText || width < 360) && s.stackedSummary,
-                    ]}
-                  >
-                    <PlannerText role="item">{trip.title}</PlannerText>
-                    <PlannerText role="support" muted>
-                      {tripPeriodText(trip, getLocale()) ||
-                        (Number.isInteger(trip.dayCount) &&
-                        (trip.dayCount ?? 0) > 0
-                          ? tp('dayCount', trip.dayCount)
-                          : c.dateUnset)}
-                    </PlannerText>
-                    <View style={s.privateLabel}>
-                      <Ionicons
-                        accessible={false}
-                        name="lock-closed-outline"
-                        size={numberToken('primitive.dimension.iconSmall')}
-                        color={color.secondary}
-                      />
-                      <PlannerText role="caption" muted>
-                        {tp('private')}
-                      </PlannerText>
-                    </View>
-                  </View>
-                </View>
-                <View
-                  style={[s.tripDestination, { borderColor: color.border }]}
-                >
-                  <Ionicons
-                    accessible={false}
-                    name="location-outline"
-                    size={numberToken('primitive.dimension.icon')}
-                    color={color.primary}
-                  />
-                  <View style={s.destinationCopy}>
-                    <PlannerText role="support">
-                      {[trip.country, trip.city].filter(Boolean).join(' · ')}
+                <View style={s.sectionHeading}>
+                  <PlannerText role="section">{tp(groupCopy[key])}</PlannerText>
+                  <View style={[s.count, { backgroundColor: color.selected }]}>
+                    <PlannerText role="labelSmall">
+                      {new Intl.NumberFormat(getLocale()).format(
+                        groups[key].length,
+                      )}
                     </PlannerText>
                   </View>
                 </View>
-                <View style={s.tripActions}>
-                  <View style={s.openAction}>
-                    <PlannerButton
-                      copy="viewTrip"
-                      icon="arrow-forward-outline"
-                      onPress={() =>
-                        router.push({
-                          pathname: '/trips/[id]',
-                          params: { id: trip.id },
-                        })
-                      }
-                    />
-                  </View>
-                  <PlannerButton
-                    copy="deleteTrip"
-                    quiet
-                    onPress={() => {
-                      setDeleting({ trip, key: Crypto.randomUUID() });
-                      setFailed(false);
-                    }}
+                {groups[key].map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    today={today}
+                    stacked={largeText || width < 360}
+                    onOpen={() => openTrip(trip)}
+                    onDelete={() => askDelete(trip)}
                   />
-                </View>
+                ))}
               </View>
-            ))
-          ) : (
-            <PlannerEmpty copy="noTrips" />
-          )}
-          <PlannerButton
-            copy="reload"
-            quiet
-            disabled={query.isFetching}
-            onPress={() => void query.refetch()}
+            ) : null,
+          )
+        ) : (
+          <PlannerEmpty
+            copy="noTrips"
+            icon="briefcase-outline"
+            action={
+              <PlannerButton
+                copy="create"
+                icon="add-outline"
+                primary
+                onPress={() => router.push('/new-trip')}
+              />
+            }
           />
-        </View>
+        )}
         <PlannerText role="support" muted>
           {tp(guest ? 'guestNote' : 'cloudNote')}
         </PlannerText>
@@ -330,29 +383,20 @@ function TripListPanel() {
 }
 
 export default function TripListScreen() {
+  const hydrated = useWebHydrated();
   const owner = useTripStore((state) => state.currentUser?.id);
+
+  if (!hydrated)
+    return (
+      <PlannerScreen title={tp('trips')} root testID="planner-trip-list">
+        <PlannerLoading />
+      </PlannerScreen>
+    );
   return <TripListPanel key={owner || 'none'} />;
 }
 
 const s = StyleSheet.create({
   page: { gap: transitSpace[8] },
-  introduction: { gap: transitSpace[3] },
-  hero: {
-    padding: transitSpace[5],
-    borderRadius: transitRadius.card,
-    gap: transitSpace[4],
-  },
-  heroCopy: { gap: transitSpace[2] },
-  heroTitle: {
-    fontSize: transitType.section.fontSize,
-    lineHeight: transitType.section.lineHeight,
-    fontWeight: '700',
-  },
-  heroDescription: {
-    fontSize: transitType.support.fontSize,
-    lineHeight: transitType.support.lineHeight,
-  },
-  heroAction: { alignSelf: 'flex-start', maxWidth: '100%' },
   savedSection: { gap: transitSpace[4] },
   sectionHeading: {
     flexDirection: 'row',
@@ -366,15 +410,35 @@ const s = StyleSheet.create({
     borderRadius: transitRadius.pill,
   },
   tripCard: {
-    padding: transitSpace[4],
     borderRadius: transitRadius.card,
     borderWidth: numberToken('primitive.border.hairline'),
-    gap: transitSpace[4],
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    overflow: 'hidden',
   },
-  tripHeading: {
+  tripOpen: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: transitSpace[4],
+    padding: transitSpace[4],
+  },
+  countdown: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: transitSpace[2],
+    paddingVertical: transitSpace[1] / 2,
+    borderRadius: transitRadius.pill,
+  },
+  countdownText: {
+    fontSize: transitType.labelSmall.fontSize,
+    lineHeight: transitType.labelSmall.lineHeight,
+    fontWeight: '700',
+  },
+  placeLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: transitSpace[1],
   },
   stackedHeading: { flexDirection: 'column' },
   dateBadge: {
@@ -392,25 +456,5 @@ const s = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   tripSummary: { flex: 1, minWidth: 0, gap: transitSpace[1] },
-  stackedSummary: { flex: 0, alignSelf: 'stretch' },
-  privateLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: transitSpace[1],
-  },
-  tripDestination: {
-    borderTopWidth: numberToken('primitive.border.hairline'),
-    paddingTop: transitSpace[4],
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: transitSpace[2],
-  },
   destinationCopy: { flex: 1, minWidth: 0 },
-  tripActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: transitSpace[2],
-  },
-  openAction: { flexGrow: 1, flexShrink: 1, maxWidth: '100%' },
 });

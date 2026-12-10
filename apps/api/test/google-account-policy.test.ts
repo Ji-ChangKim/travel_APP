@@ -32,6 +32,8 @@ const mf = new Miniflare(
 );
 let env: Env & { DB: NonNullable<Env['DB']> };
 let key: CryptoKey;
+let appleNonce: string | null = null;
+let shareAppleEmail = true;
 let requestNumber = 1;
 const originalFetch = globalThis.fetch;
 
@@ -68,16 +70,56 @@ before(async () => {
   // 공급자 HTTP 응답만 격리한다. 서명·issuer·audience와 OAuth state는 실제 SDK가 검증한다.
   globalThis.fetch = async (input) => {
     const url = String(input);
-    if (url === 'https://www.googleapis.com/oauth2/v3/certs')
+    if (
+      url === 'https://www.googleapis.com/oauth2/v3/certs' ||
+      url === 'https://appleid.apple.com/auth/keys'
+    )
       return Response.json({ keys: [jwk] });
+    if (url === 'https://appleid.apple.com/auth/token') {
+      const idToken = await new SignJWT({
+        sub: 'apple-subject',
+        ...(shareAppleEmail
+          ? { email: 'apple@test.invalid', email_verified: 'true' }
+          : {}),
+        ...(appleNonce ? { nonce: appleNonce } : {}),
+      })
+        .setProtectedHeader({ alg: 'RS256', kid: 'isolated-test-key' })
+        .setIssuer('https://appleid.apple.com')
+        .setAudience('local-apple')
+        .setIssuedAt()
+        .setExpirationTime('5m')
+        .sign(key);
+      return Response.json({
+        id_token: idToken,
+        access_token: 'isolated-apple-token',
+        token_type: 'bearer',
+        expires_in: 3600,
+      });
+    }
     if (
       url === 'https://kauth.kakao.com/oauth/token' ||
-      url === 'https://nid.naver.com/oauth2.0/token'
+      url === 'https://nid.naver.com/oauth2.0/token' ||
+      url === 'https://graph.facebook.com/v24.0/oauth/access_token'
     )
       return Response.json({
         access_token: 'isolated-provider-token',
         token_type: 'bearer',
         expires_in: 3600,
+      });
+    if (url.startsWith('https://graph.facebook.com/debug_token'))
+      return Response.json({
+        data: {
+          is_valid: true,
+          app_id: 'local-facebook',
+          user_id: 'facebook-90001',
+        },
+      });
+    if (url.startsWith('https://graph.facebook.com/me?'))
+      return Response.json({
+        id: 'facebook-90001',
+        name: 'Private Test Name',
+        email: 'facebook@test.invalid',
+        picture: { data: { url: 'https://example.test/avatar' } },
       });
     if (url === 'https://kapi.kakao.com/v2/user/me')
       return Response.json({
@@ -141,7 +183,7 @@ function post(path: string, body: unknown, cookie?: string) {
 }
 
 async function legacy(email: string) {
-  // 신규 가입용 HTTP 경로를 열지 않고 기존 credential 자료를 SDK 내부 경계에서 준비한다.
+  // 이행 전부터 비밀번호를 가진 기존 회원을 준비한다.
   const response = await cloudAuth(env).api.signUpEmail({
     asResponse: true,
     body: {
@@ -158,9 +200,8 @@ async function legacy(email: string) {
   };
 }
 
-test('HTTP 가입·원본 공급자 토큰·직접 프로필/삭제 우회 경로를 차단한다', async () => {
+test('서버 익명 가입·원본 공급자 토큰·직접 프로필/삭제 우회 경로를 차단한다', async () => {
   for (const path of [
-    '/sign-up/email',
     '/sign-in/anonymous',
     '/delete-anonymous-user',
     '/get-access-token',
@@ -176,6 +217,87 @@ test('HTTP 가입·원본 공급자 토큰·직접 프로필/삭제 우회 경�
     '/account-info',
   ]) {
     assert.equal((await post(path, {})).status, 404, path);
+  }
+});
+
+test('이메일 회원은 가입·로그아웃·재로그인 후 같은 UUID를 유지한다', async () => {
+  const email = 'email-flow@example.test';
+  const password = crypto.randomUUID();
+  const signup = await post('/sign-up/email', {
+    email,
+    password,
+    name: '여행자',
+  });
+  assert.equal(signup.status, 200);
+  const { user } = (await signup.json()) as {
+    user: { id: string; emailVerified: boolean };
+  };
+  const token = signup.headers.get('set-auth-token');
+  assert.ok(token);
+  assert.equal(user.emailVerified, false);
+  const session = (bearer: string) =>
+    cloudAuth(env).handler(
+      new Request('https://accounts.test/api/auth/get-session', {
+        headers: { Authorization: `Bearer ${bearer}` },
+      }),
+    );
+  assert.equal(
+    ((await (await session(token)).json()) as { user: { id: string } }).user.id,
+    user.id,
+  );
+  const cookie = signup.headers.get('set-cookie')!.split(';')[0]!;
+  assert.equal((await post('/sign-out', {}, cookie)).status, 200);
+  assert.equal(await (await session(token)).json(), null);
+  assert.equal(
+    (await post('/sign-in/email', { email, password: crypto.randomUUID() }))
+      .status,
+    401,
+  );
+  const duplicate = await post('/sign-up/email', {
+    email,
+    password: crypto.randomUUID(),
+    name: '여행자',
+  });
+  assert.ok(!duplicate.ok);
+  assert.equal(duplicate.headers.get('set-auth-token'), null);
+  const again = await post('/sign-in/email', { email, password });
+  assert.equal(again.status, 200);
+  const renewed = again.headers.get('set-auth-token');
+  assert.ok(renewed && renewed !== token);
+  assert.equal(
+    ((await (await session(renewed)).json()) as { user: { id: string } }).user
+      .id,
+    user.id,
+  );
+  const record = await env.DB.prepare(
+    "SELECT password FROM account WHERE userId=? AND providerId='credential'",
+  )
+    .bind(user.id)
+    .first();
+  assert.ok(
+    typeof record?.password === 'string' && record.password !== password,
+  );
+});
+
+test('소셜 계정의 내부용 이메일은 가입에 사용할 수 없다', async () => {
+  for (const email of [
+    'id@naver.oauth.invalid',
+    'id@FACEBOOK.OAUTH.INVALID',
+    'id@oauth.invalid',
+  ]) {
+    const result = await post('/sign-up/email', {
+      name: '여행자',
+      email,
+      password: crypto.randomUUID(),
+    });
+    assert.equal(result.status, 400);
+    assert.equal(result.headers.get('set-auth-token'), null);
+    assert.equal(
+      await env.DB.prepare('SELECT id FROM user WHERE email=? COLLATE NOCASE')
+        .bind(email)
+        .first(),
+      null,
+    );
   }
 });
 
@@ -197,6 +319,21 @@ test('검증된 신규 Google 가입은 기본 표시값·NULL 공급자 자격�
   const account = await env.DB.prepare('SELECT * FROM account WHERE userId=?')
     .bind(body.user.id)
     .first();
+  const conflict = await post('/sign-up/email', {
+    name: '여행자',
+    email: 'new@test.invalid',
+    password: crypto.randomUUID(),
+  });
+  assert.ok(!conflict.ok);
+  assert.equal(conflict.headers.get('set-auth-token'), null);
+  assert.equal(
+    await env.DB.prepare(
+      "SELECT id FROM account WHERE userId=? AND providerId='credential'",
+    )
+      .bind(body.user.id)
+      .first(),
+    null,
+  );
   assert.equal(user!.name, '여행자');
   assert.equal(user!.image, null);
   assert.equal(typeof user!.lastLoginAt, 'number');
@@ -466,7 +603,9 @@ test('새 삭제 작업이 있는 계정은 Google 재로그인으로 이전 유
   );
 });
 
-async function legacyProviderCallback(provider: 'kakao' | 'naver') {
+async function socialProviderCallback(
+  provider: 'kakao' | 'naver' | 'facebook',
+) {
   const started = await post('/sign-in/social', {
     provider,
     disableRedirect: true,
@@ -488,41 +627,30 @@ async function legacyProviderCallback(provider: 'kakao' | 'naver') {
   );
 }
 
-test('Kakao·Naver는 명시 가입 요청도 거부하고 이미 연결된 계정만 로그인한다', async () => {
+test('카카오·네이버·Facebook은 새 계정을 만들고 같은 로그인으로 돌아오면 회원 ID를 유지한다', async () => {
   env.KAKAO_CLIENT_ID = 'local-kakao';
   env.KAKAO_CLIENT_SECRET = 'local-secret';
   env.NAVER_CLIENT_ID = 'local-naver';
   env.NAVER_CLIENT_SECRET = 'local-secret';
-  for (const provider of ['kakao', 'naver'] as const) {
-    const signup = await legacyProviderCallback(provider);
+  env.FACEBOOK_CLIENT_ID = 'local-facebook';
+  env.FACEBOOK_CLIENT_SECRET = 'local-secret';
+  for (const provider of ['kakao', 'naver', 'facebook'] as const) {
+    const signup = await socialProviderCallback(provider);
     assert.equal(signup.status, 302);
     assert.equal(
-      new URL(signup.headers.get('location')!).searchParams.get('error'),
-      'signup_disabled',
+      signup.headers.get('location'),
+      'https://app.test/auth/callback',
+      provider,
     );
-    assert.equal(
-      await env.DB.prepare('SELECT id FROM user WHERE email=?')
-        .bind(`${provider}@test.invalid`)
-        .first(),
-      null,
-    );
-    const id = crypto.randomUUID();
-    await env.DB.prepare(
-      'INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt,isAnonymous) VALUES(?,?,?,1,1,1,0)',
+    const first = await env.DB.prepare(
+      'SELECT userId,accessToken FROM account WHERE providerId=?',
     )
-      .bind(id, '여행자', `${provider}@test.invalid`)
-      .run();
-    await env.DB.prepare(
-      'INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt) VALUES(?,?,?,?,1,1)',
-    )
-      .bind(
-        crypto.randomUUID(),
-        provider === 'kakao' ? '90001' : 'naver-90001',
-        provider,
-        id,
-      )
-      .run();
-    const signedIn = await legacyProviderCallback(provider);
+      .bind(provider)
+      .first<{ userId: string; accessToken: string | null }>();
+    assert.ok(first?.userId);
+    assert.equal(first.accessToken, null);
+    const id = first.userId;
+    const signedIn = await socialProviderCallback(provider);
     assert.equal(signedIn.status, 302);
     assert.equal(
       signedIn.headers.get('location'),
@@ -533,13 +661,76 @@ test('Kakao·Naver는 명시 가입 요청도 거부하고 이미 연결된 계�
         .bind(id)
         .first(),
     );
+    assert.ok(
+      Number(
+        (await env.DB.prepare('SELECT lastLoginAt FROM user WHERE id=?')
+          .bind(id)
+          .first())!.lastLoginAt,
+      ) > 0,
+    );
     assert.equal(
-      (await env.DB.prepare('SELECT lastLoginAt FROM user WHERE id=?')
-        .bind(id)
-        .first())!.lastLoginAt,
-      null,
+      (
+        await env.DB.prepare('SELECT COUNT(*) AS n FROM session WHERE userId=?')
+          .bind(id)
+          .first()
+      )?.n,
+      2,
     );
   }
+});
+
+test('Apple은 form_post 이후 state를 확인하고 이메일이 생략된 재로그인도 같은 회원으로 처리한다', async () => {
+  env.APPLE_CLIENT_ID = 'local-apple';
+  env.APPLE_CLIENT_SECRET = 'local-apple-fixture';
+  for (const sendEmail of [true, false]) {
+    shareAppleEmail = sendEmail;
+    const started = await post('/sign-in/social', {
+      provider: 'apple',
+      disableRedirect: true,
+      callbackURL: 'https://app.test/auth/callback',
+    });
+    assert.equal(started.status, 200);
+    const url = new URL(((await started.json()) as { url: string }).url);
+    assert.equal(url.origin, 'https://appleid.apple.com');
+    assert.equal(url.searchParams.get('response_mode'), 'form_post');
+    appleNonce = url.searchParams.get('nonce');
+    const cookie = started.headers
+      .getSetCookie()
+      .map((item) => item.split(';')[0])
+      .join('; ');
+    const form = await cloudAuth(env).handler(
+      new Request('https://accounts.test/api/auth/callback/apple', {
+        method: 'POST',
+        headers: { Origin: 'https://appleid.apple.com' },
+        body: new URLSearchParams({
+          code: 'local-code',
+          state: url.searchParams.get('state')!,
+        }),
+      }),
+    );
+    assert.equal(form.status, 302);
+    const returned = await cloudAuth(env).handler(
+      new Request(form.headers.get('location')!, {
+        headers: { Cookie: cookie },
+      }),
+    );
+    assert.equal(
+      returned.headers.get('location'),
+      'https://app.test/auth/callback',
+    );
+  }
+  const member = await env.DB.prepare(
+    "SELECT userId FROM account WHERE providerId='apple' AND accountId='apple-subject'",
+  ).first<{ userId: string }>();
+  assert.ok(member);
+  assert.equal(
+    (
+      await env.DB.prepare('SELECT COUNT(*) AS n FROM session WHERE userId=?')
+        .bind(member.userId)
+        .first()
+    )?.n,
+    2,
+  );
 });
 
 test('OAuth handoff는 서명 토큰과 별도로 검증한 계정 ID를 저장하고 완료 시 게스트 참조를 지운다', async () => {
@@ -606,4 +797,28 @@ test('OAuth handoff는 서명 토큰과 별도로 검증한 계정 ID를 저장�
   assert.equal(completed!.guest_user_id, null);
   assert.equal(completed!.guest_token, null);
   assert.equal(typeof completed!.session_token, 'string');
+  const code = new URL(returned.headers.get('location')!).searchParams.get(
+    'code',
+  );
+  const redeem = () =>
+    app.request(
+      '/api/social/exchange',
+      {
+        method: 'POST',
+        headers: {
+          Origin: 'https://app.test',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code, verifier }),
+      },
+      env,
+    );
+  const session = await redeem();
+  assert.equal(session.status, 200);
+  const identity = (await session.json()) as {
+    user: { id: string; authProvider: string };
+  };
+  assert.equal(identity.user.id, member.user.id);
+  assert.equal(identity.user.authProvider, 'google');
+  assert.equal((await redeem()).status, 401);
 });

@@ -21,7 +21,7 @@ test('Metro는 생성물을 감시에서 제외하고 앱·공유 패키지·자
     assert.equal(blocked(generated), true, generated);
   for (const source of [
     'apps/mobile/src/app/index.tsx',
-    'apps/mobile/src/features/auth/ui/WelcomeScreen.tsx',
+    'apps/mobile/src/features/travel-planner/ui/EntryScreens.tsx',
     'packages/domain/src/index.ts',
     'apps/mobile/assets/brand/tripprint-v1/tripprint-app-icon-source.png',
     'node_modules/react-native/Libraries/Utilities/Platform.android.js',

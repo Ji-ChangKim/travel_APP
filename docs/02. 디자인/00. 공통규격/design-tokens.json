@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "1.2.0-design",
+  "revision": "2.0.0-figma-coral",
   "name": "TripPrint Transit",
   "status": "mvp-ui-integrated-db-held",
   "scope": "신규 MVP 디자인 작성 원본. 주요 앱 화면·공통 UI에 적용. 새 DB 구조 적용은 사용자 검토까지 보류.",
@@ -11,21 +11,29 @@
   },
   "primitive": {
     "color": {
+      "social": {
+        "kakao": "#FEE500",
+        "kakaoInk": "#391B1B",
+        "naver": "#03C75A",
+        "facebook": "#1877F2",
+        "apple": "#303030"
+      },
       "neutral": {
         "0": "#FFFFFF",
-        "50": "#F8FAF9",
-        "100": "#F0F3F1",
-        "200": "#DDE4DF",
-        "300": "#C3CEC6",
-        "400": "#9DAC9F",
-        "500": "#738477",
-        "600": "#526557",
-        "700": "#354B3C",
-        "800": "#23392C",
-        "900": "#17291F",
-        "950": "#101D16"
+        "50": "#F5F7F8",
+        "100": "#EEF1F3",
+        "200": "#E2E6EA",
+        "300": "#C9D0D6",
+        "400": "#A3ADB6",
+        "500": "#7C8792",
+        "600": "#5A6672",
+        "700": "#3E4A56",
+        "800": "#2A3642",
+        "900": "#1C2833",
+        "950": "#123247"
       },
       "teal": {
+        "overview": "#087B77",
         "50": "#EAF5F1",
         "100": "#D6EBE2",
         "200": "#ACD7C4",
@@ -53,7 +61,7 @@
         "darkForeground": "#E3E3E3",
         "darkBorder": "#8E918F"
       },
-      "ink": "#102B20",
+      "ink": "#17232C",
       "black": "#000000",
       "white": "#FFFFFF",
       "green": {
@@ -83,19 +91,36 @@
         "deep": "#1D3046"
       },
       "dark": {
-        "canvas": "#111A16",
-        "surface": "#19271F",
-        "muted": "#22342A",
-        "raised": "#293F32",
-        "border": "#84998A",
-        "subtle": "#435B4B",
-        "text": "#EFF5F0",
-        "secondary": "#C2D0C6",
-        "tertiary": "#A9BBAE",
-        "primary": "#92D7B8",
-        "primaryPressed": "#76C6A4",
-        "onPrimary": "#0D3022",
-        "secondaryPressed": "#EFAE7F"
+        "canvas": "#0E1A24",
+        "surface": "#15232F",
+        "muted": "#1D2D3A",
+        "raised": "#233545",
+        "border": "#8A99A6",
+        "subtle": "#3B4C5A",
+        "text": "#EEF2F5",
+        "secondary": "#C3CDD5",
+        "tertiary": "#A9B5BF",
+        "primary": "#FF8F85",
+        "primaryPressed": "#FF7468",
+        "onPrimary": "#3A0E0A",
+        "secondaryPressed": "#FFB5AE"
+      },
+      "coral": {
+        "50": "#FFF1EE",
+        "100": "#FFE1DD",
+        "200": "#FFC1BC",
+        "300": "#FF9890",
+        "500": "#FF594D",
+        "600": "#E23F33",
+        "700": "#D3382E",
+        "800": "#AE2A22"
+      },
+      "navy": {
+        "50": "#EEF2F5",
+        "100": "#DCE4EA",
+        "600": "#3A5568",
+        "900": "#123247",
+        "950": "#0C2233"
       }
     },
     "space": {
@@ -229,20 +254,20 @@
           "primary": "{primitive.color.neutral.950}",
           "secondary": "{primitive.color.neutral.600}",
           "tertiary": "{primitive.color.neutral.600}",
-          "link": "{primitive.color.teal.700}"
+          "link": "{primitive.color.coral.800}"
         },
         "border": {
           "subtle": "{primitive.color.neutral.200}",
           "control": "{primitive.color.neutral.500}",
-          "focus": "{primitive.color.teal.600}"
+          "focus": "{primitive.color.navy.900}"
         },
         "action": {
-          "primary": "{primitive.color.teal.600}",
+          "primary": "{primitive.color.coral.700}",
           "onPrimary": "{primitive.color.white}",
-          "primaryPressed": "{primitive.color.teal.700}",
-          "secondary": "{primitive.color.apricot.100}",
-          "onSecondary": "{primitive.color.neutral.950}",
-          "secondaryPressed": "{primitive.color.apricot.200}",
+          "primaryPressed": "{primitive.color.coral.800}",
+          "secondary": "{primitive.color.coral.50}",
+          "onSecondary": "{primitive.color.coral.800}",
+          "secondaryPressed": "{primitive.color.coral.100}",
           "quiet": "{primitive.color.neutral.100}",
           "onQuiet": "{primitive.color.neutral.950}",
           "quietPressed": "{primitive.color.neutral.200}",
@@ -253,15 +278,15 @@
           "dangerPressed": "{primitive.color.red.pressed}"
         },
         "selection": {
-          "surface": "{primitive.color.teal.50}",
-          "foreground": "{primitive.color.teal.700}",
-          "border": "{primitive.color.teal.600}"
+          "surface": "{primitive.color.coral.50}",
+          "foreground": "{primitive.color.coral.800}",
+          "border": "{primitive.color.coral.700}"
         },
         "route": {
-          "line": "{primitive.color.teal.600}",
+          "line": "{primitive.color.coral.600}",
           "walking": "{primitive.color.neutral.600}",
           "unverified": "{primitive.color.amber.light}",
-          "marker": "{primitive.color.teal.600}",
+          "marker": "{primitive.color.coral.700}",
           "onMarker": "{primitive.color.white}",
           "halo": "{primitive.color.white}"
         },
@@ -298,6 +323,10 @@
         "scrim": {
           "color": "{primitive.color.black}",
           "opacity": 0.4
+        },
+        "inverse": {
+          "surface": "{primitive.color.navy.900}",
+          "foreground": "{primitive.color.white}"
         }
       }
     },
@@ -382,6 +411,10 @@
         "scrim": {
           "color": "{primitive.color.black}",
           "opacity": 0.64
+        },
+        "inverse": {
+          "surface": "{primitive.color.dark.raised}",
+          "foreground": "{primitive.color.dark.text}"
         }
       }
     }
@@ -467,6 +500,16 @@
       "paddingY": "{primitive.space.3}",
       "gap": "{primitive.space.2}",
       "textStyle": "{typography.label}"
+    },
+    "accountEntry": {
+      "maxWidth": 430,
+      "heroSize": 180,
+      "providerSize": 60,
+      "kakao": "{primitive.color.social.kakao}",
+      "kakaoInk": "{primitive.color.social.kakaoInk}",
+      "naver": "{primitive.color.social.naver}",
+      "facebook": "{primitive.color.social.facebook}",
+      "apple": "{primitive.color.social.apple}"
     },
     "googleSignIn": {
       "minTarget": "{primitive.dimension.touch}",
@@ -565,6 +608,9 @@
       "gap": "{primitive.space.2}",
       "radius": "{primitive.radius.small}",
       "textStyle": "{typography.support}"
+    },
+    "tripOverview": {
+      "background": "{primitive.color.teal.overview}"
     },
     "header": {
       "minHeight": "{primitive.dimension.header}",

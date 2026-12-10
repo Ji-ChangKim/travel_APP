@@ -91,6 +91,38 @@ test('지도 검색은 고정 endpoint·서버 키를 사용하고 키를 앱에
   assert.equal(JSON.stringify(body).includes('fixture-key'), false);
 });
 
+test('지도 검색 카테고리는 허용한 종류만 Google includedType으로 전달함', async () => {
+  // 카테고리 칩 값은 고정 목록만 받아 공급자 필터로 넘긴다.
+  const calls: Request[] = [];
+  const response = await providerApp(fetcher(calls)).request(
+    '/api/v1/places/search?q=도쿄&type=cafe',
+    { headers: { Authorization: 'Bearer fixture-token' } },
+    env,
+  );
+  assert.equal(response.status, 200);
+  const sent = await calls[0]!.json();
+  assert.equal(sent.includedType, 'cafe');
+  assert.equal(sent.strictTypeFiltering, true);
+  const plain: Request[] = [];
+  await providerApp(fetcher(plain)).request(
+    '/api/v1/places/search?q=도쿄',
+    { headers: { Authorization: 'Bearer fixture-token' } },
+    env,
+  );
+  assert.equal('includedType' in (await plain[0]!.json()), false);
+  const rejected: Request[] = [];
+  const invalid = await providerApp(fetcher(rejected)).request(
+    '/api/v1/places/search?q=도쿄&type=bank',
+    { headers: { Authorization: 'Bearer fixture-token' } },
+    env,
+  );
+  assert.equal(invalid.status, 422);
+  assert.equal(
+    rejected.some((call) => call.url.includes('places.googleapis.com')),
+    false,
+  );
+});
+
 // 저장한 장소 ID를 실제 상세 API 계약으로 조회한다.
 test('구글 장소 상세는 고정 경로와 필드 마스크로 조회한다', async () => {
   // 인증 외부 경계와 상세 응답만 고정한다.

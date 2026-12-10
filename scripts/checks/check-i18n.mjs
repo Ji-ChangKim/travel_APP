@@ -48,10 +48,8 @@ for (const file of sourceFiles(sourceRoot)) {
 // 화면에 그대로 보여 주는 여행지·가이드 데이터도 세 언어를 모두 갖춰야 한다.
 const catalogFiles = [
   'features/workspace/community/model/cityGuides.ts',
-  'features/workspace/home/model/homeConciergeCatalog.ts',
   'features/workspace/planning/model/destinationCatalog.ts',
   'features/workspace/planning/model/countryRegions.ts',
-  'features/workspace/schedule/model/scheduleStarters.ts',
 ];
 for (const file of catalogFiles) {
   const code = readFileSync(join(sourceRoot, file), 'utf8').replace(

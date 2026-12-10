@@ -7,7 +7,7 @@
     "serviceTitle": "내 취향대로 계획하고",
     "serviceDescription": "가고 싶은 곳을 지도 위에 모아보세요.",
     "createTitle": "새로운 여행의 시작",
-    "createDescription": "여행 이름과 여행지, 기간부터 정해 보세요.",
+    "createDescription": "기본 정보만 정하면 준비 끝이에요.",
     "createNote": "일정은 나중에 자유롭게 수정할 수 있어요.",
     "languageAction": "언어",
     "languageTitle": "언어 선택"
@@ -20,7 +20,7 @@
     "serviceTitle": "自分の好みで旅を計画",
     "serviceDescription": "行きたい場所を地図に集めましょう。",
     "createTitle": "新しい旅のはじまり",
-    "createDescription": "旅の名前・行き先・日程から決めましょう。",
+    "createDescription": "基本情報を決めれば準備完了です。",
     "createNote": "予定は後から自由に変更できます。",
     "languageAction": "言語",
     "languageTitle": "言語を選択"
@@ -33,7 +33,7 @@
     "serviceTitle": "Plan a trip your way",
     "serviceDescription": "Gather your places on the map.",
     "createTitle": "A new journey begins",
-    "createDescription": "Start with a trip name, destination and dates.",
+    "createDescription": "Set the basics and you are ready to go.",
     "createNote": "You can change your itinerary later.",
     "languageAction": "Language",
     "languageTitle": "Choose a language"

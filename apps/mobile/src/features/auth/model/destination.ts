@@ -3,6 +3,7 @@ import { useTripStore } from '@/stores/useTripStore';
 import { fetchUserProfile } from '@/services/profileService';
 import { pendingAuthDestination } from '@/features/workspace/hub/model/mapsShare';
 import { authReturn, authReturnPath, type AuthReturn } from './authReturn';
+import { hasServiceConsent } from './serviceConsent';
 import {
   linkedGuestTrip,
   linkedGuestTarget,
@@ -89,12 +90,25 @@ export function completedDestination(
       );
     });
   }
+  const entry = authReturn(next, destination, tripId, context);
+  // 로그인 다음 순서: 약관 동의 → 닉네임을 정하지 않은 계정의 프로필 만들기 → 원래 목적지.
+  if (account)
+    return hasServiceConsent(account.id).then(
+      (consented): Href | Promise<Href> =>
+        !consented
+          ? { pathname: '/consent', params: entry }
+          : needsProfileSetup(account)
+            ? { pathname: '/profile-setup', params: entry }
+            : onboardedDestination(entry),
+    );
+  return onboardedDestination(entry);
+}
+
+// 온보딩을 마친 계정을 대기 초대·공유 또는 원래 화면으로 보낸다.
+function onboardedDestination(entry: AuthReturn): Promise<Href> {
   // 외부에서 임의 복귀 경로를 전달할 수 없도록 고정 경로만 사용한다.
   return pendingAuthDestination().then((pending) => {
     // 초대·공유를 우선하고 검증한 원래 화면으로 돌아간다.
-    return authReturnPath(
-      authReturn(next, destination, tripId, context),
-      pending,
-    );
+    return authReturnPath(entry, pending);
   });
 }

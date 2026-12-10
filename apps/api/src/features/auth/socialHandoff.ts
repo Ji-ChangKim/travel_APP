@@ -11,7 +11,7 @@ import { availableSocialProviders } from './socialProviders';
 type Ctx = Context<ApiEnvironment>;
 type Handoff = {
   id: string;
-  provider: 'google' | 'kakao' | 'naver';
+  provider: 'google' | 'kakao' | 'naver' | 'facebook' | 'apple';
   challenge: string;
   redirect_uri: string;
   guest_token: string | null;
@@ -19,7 +19,7 @@ type Handoff = {
 };
 const prepareSchema = z
   .object({
-    provider: z.enum(['google', 'kakao', 'naver']),
+    provider: z.enum(['google', 'kakao', 'naver', 'facebook', 'apple']),
     challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
     redirectUri: z.string().max(500),
   })
@@ -317,10 +317,10 @@ function exchangeInput(
       // 보관 시간 내 일치하는 기기에 대해서만 세션을 반환한다.
       return database(c.env)
         .prepare(
-          'DELETE FROM oauth_handoffs WHERE code_hash=? AND challenge=? AND expires_at>? RETURNING session_token',
+          'DELETE FROM oauth_handoffs WHERE code_hash=? AND challenge=? AND expires_at>? RETURNING session_token,provider',
         )
         .bind(code, challenge, Date.now())
-        .first<{ session_token: string }>();
+        .first<{ session_token: string; provider: Handoff['provider'] }>();
     })
     .then((row) => {
       // 원래 제공자의 접근 토큰을 앱에 전달하지 않는다.
@@ -334,7 +334,10 @@ function exchangeInput(
             .then((session) => {
               // 서버에서 만료·철회를 확인한 계정과 토큰만 응답한다.
               return session
-                ? c.json({ user: session.user, token: row.session_token })
+                ? c.json({
+                    user: { ...session.user, authProvider: row.provider },
+                    token: row.session_token,
+                  })
                 : rejectRequest('SESSION_EXPIRED');
             })
         : rejectRequest('SESSION_EXPIRED');

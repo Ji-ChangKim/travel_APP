@@ -1,0 +1,44 @@
+{
+  "ko": {
+    "register": "다녀온 여행 등록",
+    "description": "여행지와 다녀온 날짜를 적고, 계정에 남겨 두세요.",
+    "loginNotice": "다른 기기에서도 이 여행을 보려면 로그인해 주세요.",
+    "login": "로그인하고 여행 등록하기",
+    "date": "다녀온 날짜",
+    "dateHint": "여행을 마친 날짜까지 입력하세요.",
+    "invalidDate": "어제까지 끝난 여행의 출발일과 종료일을 골라 주세요.",
+    "review": "여행 기록 확인",
+    "save": "여행 기록을 계정에 저장",
+    "where": "어디에 다녀왔나요?",
+    "addVisit": "다녀온 장소 추가",
+    "saved": "내 여행의 지난 여행에서 이 기록을 다시 열 수 있어요."
+  },
+  "ja": {
+    "register": "旅の記録を登録",
+    "description": "訪れた場所と日付を入力してアカウントに保存します。",
+    "loginNotice": "別の端末でもこの旅を見るにはログインしてください。",
+    "login": "ログインして旅を登録",
+    "date": "旅行した日付",
+    "dateHint": "旅行の終了日まで入力してください。",
+    "invalidDate": "昨日までに終了した旅の出発日と終了日を選んでください。",
+    "review": "旅の記録を確認",
+    "save": "旅の記録をアカウントに保存",
+    "where": "どこへ行きましたか？",
+    "addVisit": "訪れた場所を追加",
+    "saved": "「旅の一覧」の「過去の旅行」からこの記録を開けます。"
+  },
+  "en": {
+    "register": "Log a past trip",
+    "description": "Save where and when you traveled to your account.",
+    "loginNotice": "Sign in to access this trip on your other devices.",
+    "login": "Sign in to log a trip",
+    "date": "Travel dates",
+    "dateHint": "Enter the dates of your completed trip.",
+    "invalidDate": "Choose dates for a trip that ended before today.",
+    "review": "Review trip record",
+    "save": "Save trip record to account",
+    "where": "Where did you go?",
+    "addVisit": "Add a place you visited",
+    "saved": "You can reopen this record in Past trips under My trips."
+  }
+}

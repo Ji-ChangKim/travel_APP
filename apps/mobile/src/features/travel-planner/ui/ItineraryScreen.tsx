@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import {
+  destinationForDay,
   travelReviewBasis,
   type DayConditions,
   type TravelLeg,
@@ -22,6 +23,7 @@ import { usePlanner } from '../manager/usePlanner';
 import { usePlannerStore } from '../manager/plannerStore';
 import {
   applyPeriod,
+  assignPlannerCity,
   moveVisit,
   normalizeVisits,
   orderVisits,
@@ -41,7 +43,6 @@ import {
 import {
   PlannerButton,
   PlannerCard,
-  PlannerEmpty,
   PlannerInput,
   PlannerLoading,
   PlannerNotice,
@@ -50,7 +51,23 @@ import {
   plannerUi,
 } from './PlannerUi';
 import { PlannerJourneyMap, PlannerMapSummary } from './PlannerJourneyMap';
+import VisitTimeline from './VisitTimeline';
+import TripOverviewSummary, {
+  TripOverviewHeaderRow,
+} from './TripOverviewSummary';
+import TripOverviewMap from './TripOverviewMap';
+import TripOverviewDay from './TripOverviewDay';
+import OsakaStarterCard from './OsakaStarterCard';
+import { addOsakaStarter, canAddOsakaStarter } from '../model/osakaStarter';
+import overviewCopy from './tripOverviewCopy.json';
+import returnedCopy from './returnedTripCopy.json';
+import { localToday } from '../model/tripGroups';
+import { t } from '@/features/localization/translate';
+import { tripDestinationsSchema } from '@wherego/validation';
+import { transitSpace, useTransitTheme } from '@/constants/transitTheme';
 import MapsImportSheet from './MapsImportSheet';
+import bookmarkCopy from './bookmarkImportCopy.json';
+import { bookmarkKey } from '../model/bookmarkImport';
 import { useGooglePlaceDisplay } from '../manager/googlePlaceDisplay';
 import GooglePlaceAttribution from './GooglePlaceAttribution';
 import PlaceDetailsSheet from './PlaceDetailsSheet';
@@ -78,12 +95,15 @@ const emptyPlace: ManualPlaceValues = {
 
 function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
   const language = useLocale();
+  const { color } = useTransitTheme();
   const cache = useQueryClient();
   const [map, setMap] = useState(initialMap);
+  const [collapsedDayId, setCollapsedDayId] = useState<string | null>(null);
   const params = useLocalSearchParams<{
     id: string;
     manual?: string;
     importPlace?: string;
+    returned?: string;
     visitId?: string;
     detailIntent?: string;
   }>();
@@ -100,6 +120,7 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
     | 'conditions'
     | 'period'
     | 'region'
+    | 'day-city'
     | 'basics'
     | 'transit'
     | 'maps-import'
@@ -115,6 +136,7 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
   const [error, setError] = useState<
     'placeLimit' | 'validation' | 'loadFailed' | null
   >(null);
+  const [invalidReturnedDate, setInvalidReturnedDate] = useState(false);
   const manualOpened = useRef('');
   const mapsOpened = useRef('');
   const detailOpened = useRef('');
@@ -208,6 +230,7 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
     snapshot.days.find((item) => item.id === session.dayId) ||
     snapshot.days[0]!;
   const visits = orderVisits(snapshot.itinerary, day.id);
+  const destination = destinationForDay(snapshot, day.id);
   const shownVisits = googleDisplay.visits;
   const selected = snapshot.itinerary.find(
     (item) => item.id === session.selectedVisitId,
@@ -218,6 +241,23 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
     (place) => place?.id === selected?.googlePlaceId,
   );
   const guest = planner.user?.authProvider === 'guest';
+  const returned = params.returned === '1';
+  const history = returnedCopy[language];
+  const savedTrip = session.baseline?.trip;
+  // 서버에서 확정한 원본만 초대·공개 화면으로 보낸다.
+  const shareable =
+    !guest &&
+    !dirty &&
+    savedTrip?.ownerId === planner.owner &&
+    session.status === 'saved';
+  function openTripAction(section: 'companions' | 'share') {
+    router.push({ pathname: '/trips/[id]', params: { id: tripId, section } });
+  }
+  const ended =
+    snapshot.trip.status === 'COMPLETED' ||
+    (snapshot.trip.dateMode !== 'undated' &&
+      Boolean(snapshot.trip.endDate) &&
+      snapshot.trip.endDate < localToday());
   const period: PeriodValues = {
     startDate: snapshot.trip.startDate,
     endDate: snapshot.trip.endDate,
@@ -246,21 +286,25 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
     return current;
   }
   function addPlace(value: ManualPlaceValues) {
+    addPlaces([value]);
+  }
+  function addPlaces(values: ManualPlaceValues[], preventDuplicates = false) {
     const current = editableSession();
     if (!current.draft.days.some((item) => item.id === day.id))
       throw new Error('DAY_NOT_FOUND');
-    const count = orderVisits(current.draft.itinerary, day.id).length;
-    if (count >= 20) {
+    const existing = orderVisits(current.draft.itinerary, day.id);
+    const count = existing.length;
+    if (count + values.length > 20) {
       setError('placeLimit');
       throw new Error('PLACE_LIMIT');
     }
-    const visit: WorkspaceSchedule = {
+    const added: WorkspaceSchedule[] = values.map((value, index) => ({
       id: Crypto.randomUUID(),
       dayId: day.id,
       title: value.title.trim(),
       address: value.address.trim(),
       type: 'PLACE',
-      sortOrder: count + 1,
+      sortOrder: count + index + 1,
       timeSlot: null,
       memo: null,
       durationMinutes: null,
@@ -271,10 +315,18 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
               longitude: Number(value.longitude),
             }
           : null,
-    };
+    }));
+    if (preventDuplicates) {
+      const keys = [...existing, ...added].map((visit) =>
+        bookmarkKey(visit.title, visit.location),
+      );
+      const previous = new Set(keys.slice(0, count));
+      if (new Set(keys).size !== previous.size + added.length)
+        throw new Error('DUPLICATE_BOOKMARK');
+    }
     patch((previous) => ({
       ...previous,
-      itinerary: [...previous.itinerary, visit],
+      itinerary: [...previous.itinerary, ...added],
     }));
   }
   function editVisit(value: VisitValues) {
@@ -450,6 +502,9 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         />
       ) : null}
       {error ? <PlannerNotice copy={error} warning /> : null}
+      {invalidReturnedDate ? (
+        <PlannerNotice warning>{history.invalidDate}</PlannerNotice>
+      ) : null}
       {['failed', 'unknown'].includes(session.status) ? (
         <PlannerNotice
           copy={guest ? 'localSaveRecovery' : 'cloudSaveRecovery'}
@@ -466,12 +521,29 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
   );
   return (
     <PlannerScreen
-      title={tp(map ? 'map' : 'editor')}
+      title={returned && !map ? history.review : tp(map ? 'map' : 'editor')}
+      tripOverviewRow={
+        map || returned ? undefined : (
+          <TripOverviewHeaderRow trip={snapshot.trip} onMap={switchView} />
+        )
+      }
+      contentStyle={
+        map
+          ? undefined
+          : {
+              backgroundColor: color.surface,
+              gap: 0,
+              paddingTop: 0,
+              paddingHorizontal: 0,
+            }
+      }
       testID="planner-itinerary"
       onBack={map ? () => setMap(false) : undefined}
       canvas={
         map ? (
           <PlannerJourneyMap
+            city={destination.city}
+            country={destination.country}
             visits={shownVisits}
             selectedId={session.selectedVisitId}
             onSelect={(id) => {
@@ -488,28 +560,66 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         ) : undefined
       }
       footer={
-        <PlannerButton
-          copy={
-            session.status === 'unknown'
-              ? 'checkSave'
-              : guest
-                ? 'saveLocal'
-                : 'saveCloud'
-          }
-          icon="save-outline"
-          primary
-          disabled={
-            session.status === 'saving' ||
-            (!dirty && session.status === 'saved') ||
-            session.status === 'conflict'
-          }
-          loading={session.status === 'saving'}
-          onPress={() => {
-            void planner.save().then((saved) => {
-              if (saved) setShowResult(true);
-            });
-          }}
-        />
+        shareable ? (
+          <View style={plannerUi.row} testID="planner-saved-trip-actions">
+            <View style={plannerUi.flex}>
+              <PlannerButton
+                label={t('여행 초대')}
+                icon="person-add-outline"
+                compact
+                onPress={() => openTripAction('companions')}
+              />
+            </View>
+            <View style={plannerUi.flex}>
+              <PlannerButton
+                label={t('여행계획 공유하기')}
+                icon="share-social-outline"
+                compact
+                onPress={() => openTripAction('share')}
+              />
+            </View>
+          </View>
+        ) : (
+          <PlannerButton
+            copy={
+              session.status === 'unknown'
+                ? 'checkSave'
+                : guest
+                  ? 'saveLocal'
+                  : 'saveCloud'
+            }
+            label={
+              returned && session.status !== 'unknown'
+                ? history.save
+                : undefined
+            }
+            icon="save-outline"
+            compact
+            primary
+            disabled={
+              (returned && guest) ||
+              session.status === 'saving' ||
+              (!dirty && session.status === 'saved') ||
+              session.status === 'conflict'
+            }
+            loading={session.status === 'saving'}
+            onPress={() => {
+              if (
+                returned &&
+                (snapshot.trip.dateMode !== 'fixed' ||
+                  !snapshot.trip.endDate ||
+                  snapshot.trip.endDate >= localToday())
+              ) {
+                setInvalidReturnedDate(true);
+                return;
+              }
+              setInvalidReturnedDate(false);
+              void planner.save().then((saved) => {
+                if (saved) setShowResult(true);
+              });
+            }}
+          />
+        )
       }
     >
       {map ? (
@@ -541,199 +651,222 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         </>
       ) : (
         <>
-          <PlannerText role="title">{snapshot.trip.title}</PlannerText>
-          <PlannerText role="support" muted>
-            {tp(dirty ? 'draft' : guest ? 'savedLocal' : 'savedCloud')}
-          </PlannerText>
-          <View style={plannerUi.row}>
-            <PlannerButton
-              copy={map ? 'days' : 'map'}
-              icon={map ? 'list-outline' : 'map-outline'}
-              onPress={switchView}
-            />
-            <PlannerButton
-              copy="editBasics"
-              quiet
-              disabled={!editable}
-              onPress={() => setSheet('basics')}
-            />
-          </View>
-          <View style={plannerUi.row}>
-            {snapshot.days.map((item) => (
-              <PlannerButton
-                key={item.id}
-                label={tp('dayLabel', item.dayNumber)}
-                primary={item.id === day.id}
-                onPress={() => planner.selectDay(item.id)}
-              />
-            ))}
-          </View>
-          {feedback}
-          <PlannerButton
-            copy="conditions"
-            icon="options-outline"
-            disabled={!editable}
-            onPress={() => setSheet('conditions')}
-          />
-          {day.conditions ? (
-            <PlannerCard>
-              <PlannerText role="section">{tp('conditions')}</PlannerText>
-              <PlannerText role="support">
-                {tp('departure')}: {day.conditions.departure || tp('notSet')} ·{' '}
-                {day.conditions.departureTime || tp('notSet')}
-              </PlannerText>
-              <PlannerText role="support">
-                {tp('return')}:{' '}
-                {day.conditions.oneWay
-                  ? tp('oneWay')
-                  : `${day.conditions.returnPlace || tp('notSet')} · ${day.conditions.returnTime || tp('notSet')}`}
-              </PlannerText>
-              {day.conditions.memo ? (
-                <PlannerText role="support">{day.conditions.memo}</PlannerText>
-              ) : null}
-            </PlannerCard>
-          ) : null}
-          {!visits.length ? (
-            <PlannerEmpty copy="emptyDay" icon="location-outline" />
-          ) : (
-            shownVisits.map((visit, index) => (
-              <View key={visit.id} style={plannerUi.gap}>
-                <PlannerCard>
-                  <PlannerText role="labelSmall">
-                    {index + 1}
-                    {visit.timeSlot ? ` · ${visit.timeSlot}` : ''}
-                  </PlannerText>
-                  <PlannerText role="item">{visit.title}</PlannerText>
-                  <PlannerText role="support" muted>
-                    {visit.address || tp('noAddress')}
-                  </PlannerText>
-                  <PlannerText role="support" muted>
-                    {tp('stay')} ·{' '}
-                    {visit.durationMinutes == null
-                      ? tp('notSet')
-                      : tp('minutes', visit.durationMinutes)}
-                  </PlannerText>
-                  {visit.memo ? (
-                    <PlannerText role="support">{visit.memo}</PlannerText>
-                  ) : null}
+          {returned ? (
+            <View style={{ padding: transitSpace[4] }}>
+              <PlannerCard>
+                <PlannerText role="title">{snapshot.trip.title}</PlannerText>
+                <PlannerText>
+                  {[snapshot.trip.country, snapshot.trip.city].join(' · ')}
+                </PlannerText>
+                <PlannerText role="support">
+                  {[snapshot.trip.startDate, snapshot.trip.endDate]
+                    .filter(Boolean)
+                    .join(' – ')}
+                </PlannerText>
+                {editable ? (
                   <PlannerButton
-                    copy="detail"
-                    quiet
-                    onPress={() => {
-                      planner.selectVisit(visit.id);
-                      setSheet('details');
-                    }}
+                    copy="editBasics"
+                    onPress={() => setSheet('basics')}
                   />
-                  {editable ? (
-                    <View style={plannerUi.row}>
-                      <PlannerButton
-                        copy="moveUp"
-                        disabled={index === 0}
-                        onPress={() =>
-                          patch((previous) => moveVisit(previous, visit.id, -1))
-                        }
-                      />
-                      <PlannerButton
-                        copy="moveDown"
-                        disabled={index === visits.length - 1}
-                        onPress={() =>
-                          patch((previous) => moveVisit(previous, visit.id, 1))
-                        }
-                      />
-                      <PlannerButton
-                        copy="removeVisit"
-                        danger
-                        onPress={() => setRemoveId(visit.id)}
-                      />
-                    </View>
-                  ) : null}
-                </PlannerCard>
-                {visits[index + 1]
-                  ? (() => {
-                      const next = visits[index + 1]!;
-                      const savedLeg = snapshot.travelLegs?.find(
-                        (item) =>
-                          item.dayId === day.id &&
-                          item.fromScheduleId === visit.id &&
-                          item.toScheduleId === next.id,
-                      );
-                      const savedReview = savedLeg?.review;
-                      return (
-                        <PlannerCard>
-                          <PlannerText role="labelSmall">
-                            {visit.title} → {next.title}
-                          </PlannerText>
-                          <PlannerText role="support">
-                            {tp(
-                              savedReview?.status === 'sourceChecked'
-                                ? 'sourceChecked'
-                                : savedReview?.status === 'needsRecheck'
-                                  ? 'needsRecheck'
-                                  : 'sourceUnchecked',
-                            )}
-                          </PlannerText>
-                          <PlannerText role="support" muted>
-                            {tp('travelMinutes')}:{' '}
-                            {savedReview?.travelMinutes == null
-                              ? tp('notSet')
-                              : tp('minutes', savedReview.travelMinutes)}
-                          </PlannerText>
-                          {savedReview?.sourceLabel ? (
-                            <PlannerText role="support">
-                              {savedReview.sourceLabel}
-                            </PlannerText>
-                          ) : null}
-                          {editable ? (
-                            <PlannerButton
-                              copy="transit"
-                              quiet
-                              onPress={() =>
-                                setSegment({ from: visit.id, to: next.id })
-                              }
-                            />
-                          ) : null}
-                        </PlannerCard>
-                      );
-                    })()
-                  : null}
-              </View>
-            ))
-          )}
-          {visits.length > 1 ? (
-            <PlannerNotice copy="unverified" warning />
-          ) : null}
-          {googleDisplay.loading ? <PlannerLoading /> : null}
-          {googleDisplay.failed ? (
-            <PlannerNotice copy="googleDisplayUnavailable" warning />
-          ) : null}
-          {googleDisplay.places.length ? (
-            <GooglePlaceAttribution
-              attributions={googleDisplay.places.flatMap(
-                (place) => place?.attributions || [],
-              )}
-            />
-          ) : null}
-          {!day.tripDate && visits.length > 1 ? (
-            <PlannerNotice copy="reviewNeedsDate" />
-          ) : null}
-          {editable ? (
+                ) : null}
+              </PlannerCard>
+            </View>
+          ) : (
             <>
-              <PlannerButton
-                copy="manual"
-                icon="create-outline"
-                onPress={() => setSheet('manual')}
+              <TripOverviewSummary
+                onImport={() => setSheet('maps-import')}
+                snapshot={snapshot}
+                day={day}
+                editable={editable}
+                guest={guest}
+                tripId={tripId}
+                onEdit={() => setSheet('basics')}
+                onAdd={() => setSheet('day-city')}
               />
+              <View testID="trip-overview-map">
+                <TripOverviewMap
+                  city={destination.city}
+                  country={destination.country}
+                  visits={shownVisits}
+                  onExpand={switchView}
+                  selectedId={session.selectedVisitId}
+                  onSelect={(id) => {
+                    planner.selectVisit(id);
+                    setSheet('details');
+                  }}
+                />
+              </View>
+            </>
+          )}
+          {feedback}
+          {ended && savedTrip ? (
+            <View
+              style={{
+                paddingHorizontal: transitSpace[4],
+                paddingVertical: transitSpace[2],
+              }}
+            >
               <PlannerButton
-                copy="places"
+                label={bookmarkCopy[language].diary}
+                icon="book-outline"
                 onPress={() =>
                   router.push({
-                    pathname: '/planner/places',
-                    params: { tripId, dayId: day.id },
+                    pathname: '/diary/[id]',
+                    params: { id: savedTrip.id },
                   })
                 }
               />
-            </>
+            </View>
           ) : null}
+          <View testID="trip-overview-days">
+            {snapshot.days.map((item) => (
+              <TripOverviewDay
+                key={item.id}
+                day={item}
+                city={
+                  snapshot.trip.destinations
+                    ? destinationForDay(snapshot, item.id).city
+                    : undefined
+                }
+                visits={
+                  item.id === day.id
+                    ? shownVisits
+                    : orderVisits(snapshot.itinerary, item.id)
+                }
+                selected={item.id === day.id && collapsedDayId !== day.id}
+                onSelect={() => {
+                  setCollapsedDayId(
+                    item.id === day.id && collapsedDayId !== day.id
+                      ? day.id
+                      : null,
+                  );
+                  planner.selectDay(item.id);
+                }}
+              >
+                {item.id === day.id ? (
+                  <View
+                    style={{
+                      gap: transitSpace[2],
+                      paddingBottom: transitSpace[2],
+                    }}
+                  >
+                    {!returned &&
+                    editable &&
+                    canAddOsakaStarter(snapshot, day.id) ? (
+                      <OsakaStarterCard
+                        onAdd={() =>
+                          patch((previous) =>
+                            addOsakaStarter(
+                              previous,
+                              day.id,
+                              language,
+                              Crypto.randomUUID,
+                            ),
+                          )
+                        }
+                      />
+                    ) : null}
+                    {!visits.length ? (
+                      <PlannerText role="support" muted>
+                        {tp('emptyDay')}
+                      </PlannerText>
+                    ) : (
+                      <VisitTimeline
+                        key={day.id}
+                        visits={shownVisits}
+                        legs={snapshot.travelLegs}
+                        editable={editable}
+                        onDetail={(id) => {
+                          planner.selectVisit(id);
+                          setSheet('details');
+                        }}
+                        onMove={(id, direction) =>
+                          patch((previous) =>
+                            moveVisit(previous, id, direction),
+                          )
+                        }
+                        onRemove={setRemoveId}
+                        onTransit={(from, to) => setSegment({ from, to })}
+                      />
+                    )}
+                    {editable ? (
+                      <View style={plannerUi.row}>
+                        {returned ? null : (
+                          <PlannerButton
+                            copy="addSchedule"
+                            compact
+                            icon="search-outline"
+                            onPress={() =>
+                              router.push({
+                                pathname: '/planner/places',
+                                params: { tripId, dayId: day.id },
+                              })
+                            }
+                          />
+                        )}
+                        <PlannerButton
+                          copy="manual"
+                          label={returned ? history.addVisit : undefined}
+                          compact
+                          quiet
+                          icon="create-outline"
+                          onPress={() => setSheet('manual')}
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
+              </TripOverviewDay>
+            ))}
+          </View>
+          <View style={{ gap: transitSpace[3], padding: transitSpace[4] }}>
+            <PlannerText role="support" muted>
+              {tp(dirty ? 'draft' : guest ? 'savedLocal' : 'savedCloud')}
+            </PlannerText>
+            {returned ? null : (
+              <PlannerButton
+                copy="conditions"
+                compact
+                icon="options-outline"
+                disabled={!editable}
+                onPress={() => setSheet('conditions')}
+              />
+            )}
+            {day.conditions ? (
+              <PlannerCard>
+                <PlannerText role="section">{tp('conditions')}</PlannerText>
+                <PlannerText role="support">
+                  {tp('departure')}: {day.conditions.departure || tp('notSet')}{' '}
+                  · {day.conditions.departureTime || tp('notSet')}
+                </PlannerText>
+                <PlannerText role="support">
+                  {tp('return')}:{' '}
+                  {day.conditions.oneWay
+                    ? tp('oneWay')
+                    : `${day.conditions.returnPlace || tp('notSet')} · ${day.conditions.returnTime || tp('notSet')}`}
+                </PlannerText>
+                {day.conditions.memo ? (
+                  <PlannerText role="support">
+                    {day.conditions.memo}
+                  </PlannerText>
+                ) : null}
+              </PlannerCard>
+            ) : null}
+            {googleDisplay.loading ? <PlannerLoading /> : null}
+            {googleDisplay.failed ? (
+              <PlannerNotice copy="googleDisplayUnavailable" warning />
+            ) : null}
+            {googleDisplay.places.length ? (
+              <GooglePlaceAttribution
+                attributions={googleDisplay.places.flatMap(
+                  (place) => place?.attributions || [],
+                )}
+              />
+            ) : null}
+            {!day.tripDate && visits.length > 1 ? (
+              <PlannerNotice copy="reviewNeedsDate" />
+            ) : null}
+          </View>
         </>
       )}
       <ManualPlaceSheet
@@ -763,6 +896,11 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         owner={planner.owner}
         onClose={() => setSheet(null)}
         onConfirm={addPlace}
+        onConfirmMany={(values) => addPlaces(values, true)}
+        existing={visits.map((visit) =>
+          bookmarkKey(visit.title, visit.location),
+        )}
+        capacity={Math.max(0, 20 - visits.length)}
       />
       <VisitSheet
         visible={sheet === 'visit' && Boolean(selected) && editable}
@@ -790,6 +928,24 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         onConfirm={changePeriod}
       />
       <RegionSheet
+        title={
+          tp('dayLabel', day.dayNumber) + ' · ' + overviewCopy[language].dayCity
+        }
+        visible={sheet === 'day-city' && editable}
+        initial={{
+          country: destination.country,
+          city: '',
+          timezone: destination.timezone,
+        }}
+        choices={snapshot.trip.destinations}
+        onClose={() => setSheet(null)}
+        onConfirm={(value) =>
+          patch((previous) =>
+            assignPlannerCity(previous, day.id, value, Crypto.randomUUID),
+          )
+        }
+      />
+      <RegionSheet
         visible={sheet === 'region'}
         initial={{
           country: snapshot.trip.country,
@@ -800,7 +956,19 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
         onConfirm={(value) =>
           patch((previous) => ({
             ...previous,
-            trip: { ...previous.trip, ...value },
+            trip: {
+              ...previous.trip,
+              ...value,
+              ...(previous.trip.destinations
+                ? {
+                    destinations: tripDestinationsSchema.parse(
+                      previous.trip.destinations.map((city, index) =>
+                        index === 0 ? { ...city, ...value } : city,
+                      ),
+                    ),
+                  }
+                : {}),
+            },
           }))
         }
       />
@@ -957,7 +1125,8 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
       <ConfirmDialog
         visible={showResult}
         title={tp(guest ? 'savedLocal' : 'savedCloud')}
-        description={tp('savedCopy')}
+        description={returned ? history.saved : tp('savedCopy')}
+        showCloseButton={!returned}
         onClose={() => setShowResult(false)}
         actions={[
           { label: tp('keepEditing'), onPress: () => setShowResult(false) },
@@ -966,7 +1135,7 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
             variant: 'primary',
             onPress: () => {
               setShowResult(false);
-              completeFormExit(() => router.replace('/(tabs)'));
+              completeFormExit(() => router.replace('/(tabs)/plans'));
             },
           },
         ]}

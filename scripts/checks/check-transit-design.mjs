@@ -143,6 +143,8 @@ for (const mode of ['light', 'dark']) {
     ['dangerPressed', c.action.onDanger, c.action.dangerPressed],
     ['selection', c.selection.foreground, c.selection.surface],
     ['marker', c.route.onMarker, c.route.marker],
+    // 홈의 네이비 카드처럼 반전 표면 위 글자를 검사한다.
+    ['inverse', c.inverse.foreground, c.inverse.surface],
   ])
     contrast(mode, name, fg, bg, 4.5);
   contrast(

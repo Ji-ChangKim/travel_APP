@@ -7,14 +7,14 @@ import { prepareProfilePhoto } from './profilePhotos';
 import {
   memberProfilePhotoKey,
   memberProfileResponse,
-  requireGoogleProfile,
+  requireMemberProfile,
 } from './memberProfile';
 
 type Ctx = Context<ApiEnvironment>;
 const maxBytes = 10 * 1024 * 1024;
 
 async function upload(c: Ctx): Promise<Response> {
-  const id = await requireGoogleProfile(c);
+  const id = await requireMemberProfile(c);
   if (c.req.header('Content-Type')?.split(';')[0] !== 'image/png')
     return rejectRequest('VALIDATION_FAILED');
   const prepared = prepareProfilePhoto(
@@ -31,7 +31,7 @@ async function upload(c: Ctx): Promise<Response> {
     customMetadata: { actor: id },
   });
   try {
-    await requireGoogleProfile(c);
+    await requireMemberProfile(c);
   } catch (error) {
     // 삭제 접수와 업로드가 겹치면 늦게 완료한 파일도 남기지 않는다.
     await mediaBucket(c.env).delete(memberProfilePhotoKey(id));
@@ -41,7 +41,7 @@ async function upload(c: Ctx): Promise<Response> {
 }
 
 async function photo(c: Ctx): Promise<Response> {
-  const id = await requireGoogleProfile(c);
+  const id = await requireMemberProfile(c);
   const object = await mediaBucket(c.env).get(memberProfilePhotoKey(id));
   if (!object) return rejectRequest('RESOURCE_NOT_FOUND');
   if (object.size > maxBytes) return rejectRequest('PAYLOAD_TOO_LARGE');

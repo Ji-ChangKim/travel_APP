@@ -2059,6 +2059,10 @@
   "가입하고 있어요…": ["Creating your account…", "登録しています…"],
   "로그인하고 있어요…": ["Signing in…", "ログインしています…"],
   "이메일로 회원가입": ["Sign up with email", "メールで新規登録"],
+  "이 이메일로 가입할 수 없어요. 이미 가입했다면 사용하던 방법으로 로그인해 주세요.": [
+    "You can’t sign up with this email. If you already have an account, use your usual sign-in method.",
+    "このメールアドレスでは登録できません。登録済みの方は、いつもの方法でログインしてください。"
+  ],
   "이미 계정이 있어요": ["I already have an account", "アカウントをお持ちの方"],
   "{p0}위치 오차 반경은 약 {p1}m예요. 방문할 위치가 맞는지 확인해 주세요.": [
     "{p0}Location accuracy is approximately {p1} m. Check that this is the place you want to visit.",
@@ -5176,6 +5180,11 @@
   ],
   "현재 이용 방식": ["Current account type", "現在の利用方法"],
   "회원 계정": ["Member account", "会員アカウント"],
+  "카카오 계정": ["Kakao account", "カカオアカウント"],
+  "네이버 계정": ["Naver account", "NAVERアカウント"],
+  "Facebook 계정": ["Facebook account", "Facebookアカウント"],
+  "Apple 계정": ["Apple account", "Appleアカウント"],
+  "이메일 계정": ["Email account", "メールアカウント"],
   "게스트 여행은 현재 이 기기에 보관돼요.": [
     "Guest trips are currently stored on this device.",
     "ゲストの旅行は現在、この端末に保存されます。"

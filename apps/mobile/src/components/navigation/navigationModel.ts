@@ -1,32 +1,46 @@
 import type { Href, useRouter } from 'expo-router';
 
 // 탐색 목적지와 아이콘은 화면마다 복제하지 않고 같은 계약을 사용한다.
+// Figma 플로우의 하단 메뉴 4개: 홈 · 내 여행 · 지도 · 마이.
 export const navigationItems = [
   {
     key: 'home',
-    label: '내 여행',
+    copy: 'home',
+    label: '홈',
     path: '/(tabs)',
     match: '/',
-    icon: 'albums-outline',
-    activeIcon: 'albums-outline',
+    icon: 'home-outline',
+    activeIcon: 'home',
     isAction: false,
   },
   {
-    key: 'places',
-    label: '장소 찾기',
-    path: '/(tabs)/places',
-    match: '/places',
+    key: 'plans',
+    copy: 'trips',
+    label: '내 여행',
+    path: '/(tabs)/plans',
+    match: '/plans',
+    icon: 'briefcase-outline',
+    activeIcon: 'briefcase',
+    isAction: false,
+  },
+  {
+    key: 'map',
+    copy: 'mapTab',
+    label: '지도',
+    path: '/(tabs)/map',
+    match: '/map',
     icon: 'map-outline',
-    activeIcon: 'map-outline',
+    activeIcon: 'map',
     isAction: false,
   },
   {
     key: 'my',
-    label: '계정',
+    copy: 'mine',
+    label: '마이',
     path: '/(tabs)/my',
     match: '/my',
     icon: 'person-outline',
-    activeIcon: 'person-outline',
+    activeIcon: 'person',
     isAction: false,
   },
 ] as const;

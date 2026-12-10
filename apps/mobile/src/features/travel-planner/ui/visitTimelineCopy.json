@@ -1,0 +1,17 @@
+{
+  "ko": {
+    "actions": "방문 작업",
+    "directions": "Google 지도에서 길찾기",
+    "addTransit": "이동 정보 입력"
+  },
+  "ja": {
+    "actions": "訪問の操作",
+    "directions": "Google マップで経路を検索",
+    "addTransit": "移動情報を入力"
+  },
+  "en": {
+    "actions": "Visit actions",
+    "directions": "Directions in Google Maps",
+    "addTransit": "Add travel details"
+  }
+}

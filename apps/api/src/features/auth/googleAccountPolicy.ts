@@ -47,7 +47,7 @@ export function withoutProviderTokens<
 }
 
 // 세션 INSERT 이후에만 기록한다. 컬럼이 없거나 쓰기가 실패하면 인증 요청도 실패한다.
-export async function recordGoogleLogin(
+export async function recordSocialLogin(
   env: Env,
   userId: string,
   createdAt: Date,

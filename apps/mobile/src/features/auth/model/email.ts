@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { nicknameSchema } from '@wherego/validation';
 
 // 로그인은 기존 계정의 비밀번호 길이 정책을 바꾸지 않는다.
 export const emailLoginSchema = z.object({
@@ -11,10 +10,9 @@ export const emailLoginSchema = z.object({
   password: z.string().min(1, '비밀번호를 입력해 주세요.').max(128),
 });
 
-// 신규 가입의 닉네임과 최소 비밀번호 길이를 검증한다.
+// 공개 닉네임은 가입 후 프로필에서 따로 받는다.
 export const emailSignupSchema = emailLoginSchema
   .extend({
-    nickname: nicknameSchema,
     password: z.string().min(8, '비밀번호는 8자 이상 입력해 주세요.').max(128),
     confirmation: z.string(),
   })
