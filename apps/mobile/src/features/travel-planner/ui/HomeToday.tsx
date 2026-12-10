@@ -14,6 +14,7 @@ import { tp } from '@/features/localization/plannerCopy';
 import { workspaceQueryOptions } from '@/features/workspace/shared/manager/tripQueries';
 import { todayPlan } from '../model/homeToday';
 import { routeDirectionsUrl } from '../model/routeDirections';
+import { trackKpiEvent } from '@/services/kpiService';
 import { PlannerButton, PlannerNotice } from './PlannerUi';
 
 const shownVisits = 3;
@@ -96,6 +97,7 @@ export default function HomeToday({
             icon="navigate-outline"
             onPress={() => {
               setOpenFailed(false);
+              trackKpiEvent('today_directions_open');
               void Linking.openURL(directions).catch(() => setOpenFailed(true));
             }}
           />

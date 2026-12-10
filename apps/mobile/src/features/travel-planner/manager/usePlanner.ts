@@ -23,6 +23,7 @@ import {
 } from './plannerStore';
 import { preservePendingPlan, clearPendingPlan } from './pendingPlanStorage';
 import { plannerDatabaseEnabled } from '@/services/deviceDatabasePolicy';
+import { trackKpiEvent } from '@/services/kpiService';
 
 export function usePlanner(tripId: string) {
   const user = useTripStore((state) => state.currentUser);
@@ -151,6 +152,7 @@ export function usePlanner(tripId: string) {
       return false;
     }
     lock.current = true;
+    const wasFirstSave = !state.baseline?.trip.id;
     let stage: PlannerSaveStage = 'prepare';
     let request: PendingPlanSave | null = state.pending;
     try {
@@ -259,6 +261,18 @@ export function usePlanner(tripId: string) {
         status: 'saved',
       }));
       void cache.invalidateQueries({ queryKey: ['wherego', owner] });
+      trackKpiEvent(wasFirstSave ? 'plan_first_save' : 'plan_save', {
+        dateMode: saved.trip.dateMode ?? 'fixed',
+        dayCount: saved.days.length,
+        ...(wasFirstSave ? { dedupeKey: `first_save:${saved.trip.id}` } : {}),
+      });
+      if (
+        saved.travelLegs?.some((leg) => leg.review?.status === 'sourceChecked')
+      ) {
+        trackKpiEvent('transit_review_save', {
+          dedupeKey: `transit:${saved.trip.id}:${saved.trip.version}`,
+        });
+      }
       return true;
     } catch (error) {
       if (!current() || (request && !ownsOperation(request.commandKey)))

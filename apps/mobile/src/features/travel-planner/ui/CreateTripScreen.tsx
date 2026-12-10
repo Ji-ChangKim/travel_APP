@@ -11,6 +11,7 @@ import {
 import { tp } from '@/features/localization/plannerCopy';
 import { transitSpace } from '@/constants/transitTheme';
 import { beginPlanner } from '../manager/plannerStore';
+import { trackKpiEvent } from '@/services/kpiService';
 import { formatPeriodSummary } from '../model/plannerDraft';
 import {
   RegionSheet,
@@ -100,6 +101,10 @@ function CreateTripPanel() {
       return;
     }
     const id = beginPlanner(user.id, user.nickname, input.data);
+    trackKpiEvent('trip_create', {
+      dateMode: input.data.dateMode,
+      dayCount: input.data.dayCount,
+    });
     setDiscarded(true);
     completeFormExit(() =>
       router.replace({

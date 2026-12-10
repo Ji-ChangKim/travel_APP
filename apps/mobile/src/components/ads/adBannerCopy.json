@@ -1,0 +1,23 @@
+{
+  "ko": {
+    "badge": "광고",
+    "testBadge": "시험 광고",
+    "testTitle": "TripPrint 출시 광고 슬롯 점검 (AdMob 배너)",
+    "testSupport": "실제 출시 빌드에서는 승인된 배너 광고가 이 영역에만 표시되며 일정 저장·길찾기를 가리지 않아요.",
+    "hideLabel": "이번 화면에서 광고 접기"
+  },
+  "ja": {
+    "badge": "広告",
+    "testBadge": "テスト広告",
+    "testTitle": "TripPrint 広告スロット確認 (AdMob バナー)",
+    "testSupport": "公開ビルドでは承認済みバナー広告のみがこの位置に表示され、予定の保存や地図移動を妨げません。",
+    "hideLabel": "この画面で広告を閉じる"
+  },
+  "en": {
+    "badge": "Ad",
+    "testBadge": "Test Ad",
+    "testTitle": "TripPrint Launch Ad Slot Check (AdMob Banner)",
+    "testSupport": "In production builds, only approved banner ads appear here without blocking trip saving or directions.",
+    "hideLabel": "Collapse ad on this screen"
+  }
+}

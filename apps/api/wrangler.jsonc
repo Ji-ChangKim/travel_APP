@@ -94,6 +94,8 @@
       },
     },
     "production": {
+      // 탈퇴 요청별 90일이 지난 계정 연결 정보를 운영 환경에서도 동일하게 정리한다.
+      "triggers": { "crons": ["0 * * * *"] },
       "ratelimits": [
         {
           "name": "FLIGHT_LOOKUP_LIMITER",
@@ -106,8 +108,9 @@
           "simple": { "limit": 40, "period": 60 },
         },
       ],
-      "secrets": { "required": ["GOOGLE_VISION_API_KEY"] },
+      "secrets": { "required": ["AUTH_SECRET", "GOOGLE_VISION_API_KEY"] },
       "name": "tripprint-api-production",
+      "ai": { "binding": "AI", "remote": true },
       "vars": {
         "FLIGHT_LOOKUP_PROVIDER": "kac",
         // 최소 지원 운영값을 확정한 뒤 검증된 정책 JSON을 설정한다.

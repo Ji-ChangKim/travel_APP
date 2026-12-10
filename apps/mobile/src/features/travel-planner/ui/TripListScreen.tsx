@@ -21,6 +21,7 @@ import {
 } from '@/constants/transitTheme';
 import AppText from '@/components/ui/AppText';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import AdBannerSlot from '@/components/ads/AdBannerSlot';
 import DesignButton from '@/components/ui/DesignButton';
 import { removePlannerTrip } from '../manager/plannerRepository';
 import { tripPeriodText } from '../model/plannerDraft';
@@ -356,6 +357,9 @@ function TripListPanel() {
         <PlannerText role="support" muted>
           {tp(guest ? 'guestNote' : 'cloudNote')}
         </PlannerText>
+        {!query.isLoading && !query.error && query.data?.length ? (
+          <AdBannerSlot placement="trip-list" />
+        ) : null}
       </View>
       <ConfirmDialog
         visible={Boolean(deleting)}

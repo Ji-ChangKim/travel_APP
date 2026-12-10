@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -10,6 +10,8 @@ import {
   type DiscoveryCity,
 } from '@wherego/validation';
 import DesignButton from '@/components/ui/DesignButton';
+import AdBannerSlot from '@/components/ads/AdBannerSlot';
+import { trackKpiEvent } from '@/services/kpiService';
 import { loadDiscovery } from '@/features/workspace/community/manager/discoveryService';
 import { myCities, type CityKey } from '../model/cityCatalog';
 import { CitySheet, MyCityRow, PopularCityRow } from './HomeCities';
@@ -118,6 +120,16 @@ function HomePanel() {
           ? 'popular'
           : 'mine';
   const [openCity, setOpenCity] = useState<DiscoveryCity | null>(null);
+  useEffect(() => {
+    trackKpiEvent('app_open');
+  }, []);
+  const handleOpenCity = (city: DiscoveryCity) => {
+    trackKpiEvent('destination_view', {
+      cityKey: city.key,
+      dedupeKey: `sheet:${city.key}`,
+    });
+    setOpenCity(city);
+  };
   const nickname = user?.nickname?.trim();
   // 기기 날짜로 여행 중인 여행을 고른다. 여행지 날짜 확인은 '여행 중' 카드가 다시 한다.
   const ongoing = query.data?.find((trip) => {
@@ -172,7 +184,7 @@ function HomePanel() {
           <PlannerText role="section">{tp('myCities')}</PlannerText>
         )}
         {tab === 'popular' ? (
-          <PopularCityRow cities={popular} onOpen={setOpenCity} />
+          <PopularCityRow cities={popular} onOpen={handleOpenCity} />
         ) : (
           <MyCityRow
             cities={cities}
@@ -206,6 +218,7 @@ function HomePanel() {
           />
         </View>
       ) : null}
+      <AdBannerSlot placement="home-feed" />
       <CitySheet
         city={openCity}
         onClose={() => setOpenCity(null)}

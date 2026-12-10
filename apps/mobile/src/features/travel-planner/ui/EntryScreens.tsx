@@ -187,19 +187,34 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
               {c.quick}
             </PlannerText>
           </View>
-          <AccountProviderRow
-            available={available}
-            busy={login.busy}
-            operation={login.operation}
-            onSelect={login.startSocial}
-          />
+          {available?.google ? (
+            <GoogleBrandButton
+              busy={login.operation === 'google'}
+              disabled={login.busy}
+              onPress={login.startGoogle}
+            />
+          ) : null}
+          {!available || hasSocial ? (
+            <AccountProviderRow
+              available={available}
+              busy={login.busy}
+              operation={login.operation}
+              onSelect={login.startSocial}
+            />
+          ) : (
+            <PlannerButton
+              copy="guest"
+              disabled={login.busy}
+              onPress={() => setSheet('guest')}
+            />
+          )}
           {providers.isError ? (
             <TextAction
               label={c.retry}
               disabled={providers.isFetching}
               onPress={() => void providers.refetch()}
             />
-          ) : available && !hasSocial ? (
+          ) : available && !available.google && !hasSocial ? (
             <PlannerText role="support" align="center" muted>
               {c.unavailable}
             </PlannerText>

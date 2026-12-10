@@ -11,6 +11,7 @@ import { requestFoundation } from '@wherego/api-client';
 import { serverOptions } from '@/features/workspace/shared/manager/service';
 import { useTripStore } from '@/stores/useTripStore';
 import { loadStoredGuestSession } from './guestAuthService';
+import { trackKpiEvent } from './kpiService';
 import { readGuestWorkspace, guestFileUri } from './guestWorkspaceStorage';
 import type { GuestWorkspace } from './guestWorkspaceModel';
 import type { WorkspaceSnapshot } from '@wherego/domain';
@@ -196,5 +197,8 @@ export async function importGuestTrip(
       idMap: result.idMap,
     }),
   );
+  trackKpiEvent('guest_import_complete', {
+    dedupeKey: `guest_import:${result.serverTripId}`,
+  });
   return result.serverTripId;
 }

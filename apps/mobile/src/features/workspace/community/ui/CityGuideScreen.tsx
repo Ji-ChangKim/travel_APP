@@ -1,9 +1,11 @@
 import { placeName, t } from '@/features/localization/translate';
 import { useLocale } from '@/features/localization/localeState';
 import Modal from '@/components/ui/AppModal';
+import AdBannerSlot from '@/components/ads/AdBannerSlot';
 import Text from '@/components/ui/AppText';
 import ScreenHeader from '@/components/navigation/ScreenHeader';
-import { useCallback, useState } from 'react';
+import { trackKpiEvent } from '@/services/kpiService';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -169,6 +171,12 @@ function GuideBody({
   const [sourcesOpen, setSourcesOpen] = useState(false);
   // 탐색 화면이 뒤에 남아 있어도 출처 창은 현재 화면에만 표시한다.
   const focused = useIsFocused();
+  useEffect(() => {
+    trackKpiEvent('destination_view', {
+      cityKey: city.key,
+      dedupeKey: `guide:${city.key}`,
+    });
+  }, [city.key]);
   // 화면을 떠나면 출처 읽기 상태도 닫는다.
   useFocusEffect(
     useCallback(() => {
@@ -260,6 +268,7 @@ function GuideBody({
             }}
           />
         </View>
+        <AdBannerSlot placement="destination-guide" />
       </ScrollView>
       <Modal
         native

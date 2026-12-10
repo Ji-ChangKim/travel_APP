@@ -15,6 +15,7 @@ import { signInWithSocial } from './oauth';
 import type { SocialProvider } from '../model/model';
 import { authReturn, type AuthReturn } from '../model/authReturn';
 import { clearSocialReturn } from './socialReturn';
+import { trackKpiEvent } from '@/services/kpiService';
 import { Platform } from 'react-native';
 
 type LoginState = {
@@ -118,7 +119,10 @@ export default function useLoginController(
       provider,
       async () => {
         const session = await signInWithSocial(provider, entry);
-        if (session) await navigate();
+        if (session) {
+          if (provider === 'google') trackKpiEvent('auth_google_complete');
+          await navigate();
+        }
       },
       '로그인을 완료하지 못했어요. 다시 시도해 주세요.',
     );
@@ -144,7 +148,10 @@ export default function useLoginController(
                   ? 'android'
                   : 'web',
             )
-            .then(navigate);
+            .then(() => {
+              trackKpiEvent('auth_guest_start');
+              return navigate();
+            });
         },
         '이 기기의 여행을 시작하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.',
       );

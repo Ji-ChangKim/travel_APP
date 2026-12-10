@@ -156,5 +156,6 @@ export * from './planning';
 export { tripDestinationSchema, tripDestinationsSchema } from './foundation';
 
 export * from './homeData';
+export * from './kpi';
 
 export { suggestedTripTitle } from './tripNames';
