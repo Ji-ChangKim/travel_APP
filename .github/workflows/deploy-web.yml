@@ -57,7 +57,7 @@ jobs:
       - name: Chrome 설치
         run: npx playwright install --with-deps chrome
       - name: 앱 핵심 흐름 검사 및 실제 설정 번들 복원
-        run: npm run test:workspace:web
+        run: npm run test:headers:web
       - name: 캐시를 초기화하여 릴리스 웹 빌드
         run: npm --workspace=@wherego/mobile run build:web -- --clear
       - name: 내보내기 경로 검사

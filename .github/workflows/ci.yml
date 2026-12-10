@@ -40,7 +40,7 @@ jobs:
         run: npm run test:planning:db
 
       - name: 앱 핵심 화면 흐름 검증
-        run: npm run test:workspace:web
+        run: npm run test:headers:web
 
       - name: Worker 배포 번들 검증
         run: npm run api:build

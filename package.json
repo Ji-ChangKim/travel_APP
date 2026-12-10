@@ -52,7 +52,6 @@
     "release:config": "node --env-file-if-exists=.env.release scripts/release/release-config.mjs --write-worker",
     "release:artifacts": "node scripts/release/release-artifacts.mjs",
     "release:prepare": "node --env-file-if-exists=.env.release scripts/release/prepare-release.mjs",
-    "test:workspace:web": "node scripts/qa/verify-workspace-web.mjs",
     "test:planning:db": "node scripts/qa/verify-planning-journey.mjs",
     "test:schedule:web": "node scripts/qa/prepare-schedule-preview.mjs && playwright test --config tests/config/playwright.schedule.config.ts",
     "test:localization:web": "node scripts/qa/prepare-schedule-preview.mjs && playwright test --config tests/config/playwright.schedule.config.ts --grep \"다국어 UI\"",

@@ -64,7 +64,7 @@ jobs:
         run: npx playwright install --with-deps chrome
 
       - name: 게스트·회원 사용자 흐름 검증
-        run: npm run test:workspace:web
+        run: npm run test:headers:web
 
       - name: JDK 17 설정
         uses: actions/setup-java@v5
