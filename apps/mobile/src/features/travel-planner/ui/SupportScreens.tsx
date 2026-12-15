@@ -144,6 +144,7 @@ function PolicyPanel({ initialKind }: { initialKind: 'terms' | 'privacy' }) {
               testID={`policy-tab-${kind}`}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
+              aria-selected={selected}
               onPress={() => selectTab(kind)}
               style={[
                 policyStyles.policyTab,
@@ -181,7 +182,7 @@ function PolicyPanel({ initialKind }: { initialKind: 'terms' | 'privacy' }) {
             policyStyles.statusBadge,
             {
               backgroundColor: colorToken(
-                `semantic.${mode}.color.status.success.background`,
+                `semantic.${mode}.color.status.success.surface`,
               ),
             },
           ]}
@@ -252,6 +253,7 @@ function PolicyPanel({ initialKind }: { initialKind: 'terms' | 'privacy' }) {
               testID={`policy-article-${article.id}`}
               accessibilityRole="button"
               accessibilityState={{ expanded }}
+              aria-expanded={expanded}
               onPress={() => toggleArticle(article.id, index)}
               style={policyStyles.articleHeader}
             >

@@ -183,11 +183,15 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
             onPress={() => setSheet('guest')}
           />
           {providers.isError ? (
-            <TextAction
-              label={c.retry}
-              disabled={providers.isFetching}
-              onPress={() => void providers.refetch()}
-            />
+            <View style={s.retryBox}>
+              <PlannerNotice warning>{c.unavailable}</PlannerNotice>
+              <PlannerButton
+                label={c.retry}
+                disabled={providers.isFetching}
+                loading={providers.isFetching}
+                onPress={() => void providers.refetch()}
+              />
+            </View>
           ) : available && !available.google && !hasSocial ? (
             <PlannerText role="support" align="center" muted>
               {c.unavailable}
@@ -280,6 +284,7 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   actions: { width: '100%', maxWidth: 316, alignSelf: 'center', gap: 12 },
+  retryBox: { gap: 8 },
   links: {
     flexDirection: 'row',
     alignItems: 'center',

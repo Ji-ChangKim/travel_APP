@@ -28,7 +28,8 @@ const providersSchema = z.object({
   facebook: z.boolean().default(false),
   apple: z.boolean().default(false),
 });
-let exchange: { url: string; promise: Promise<CloudSession> } | null = null;
+let exchange: { code: string; promise: Promise<CloudSession> } | null = null;
+const completedByCode = new Map<string, CloudSession>();
 
 // 앱과 웹의 고정 인증 복귀 주소를 선택한다.
 export function socialRedirectUrl(): string {
@@ -190,49 +191,57 @@ function openSocial(url: string): Promise<CloudSession | null> {
           // 취소한 로그인은 성공으로 처리하지 않는다.
           return result.type === 'success' && !isSocialCancellation(result.url)
             ? completeSocialAuth(result.url)
-            : clearSocialExchange().then(() => {
-                // 취소 결과를 호출 화면으로 보낸다.
-                return clearSocialReturn().then(() => {
-                  // 취소한 인증의 목적은 다음 시도에 재사용하지 않는다.
-                  return null;
-                });
-              });
+            : isSocialCancellation(result.type === 'success' ? result.url : '')
+              ? clearSocialExchange().then(() =>
+                  clearSocialReturn().then(() => null),
+                )
+              : // Android Custom Tabs가 dismiss를 먼저 반환한 직후 Linking 딥링크로 /auth/callback이 도착하는 경우가 있어 verifier를 유지한다.
+                Promise.resolve(null);
         },
       );
 }
 
-// 브라우저 완료와 라우터 복귀를 한 번만 교환한다.
+// 브라우저 완료와 라우터 복귀가 같은 code로 동시에 들어와도 단 한 번만 교환한다.
 export function completeSocialAuth(url: string): Promise<CloudSession> {
-  // 같은 URL의 중복 요청은 동일 Promise를 공유한다.
-  return exchange?.url === url
-    ? exchange.promise
-    : (exchange = { url, promise: exchangeCode(url) }).promise;
+  let code: string;
+  try {
+    code = readOAuthCode(url, socialRedirectUrl());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  const cached = completedByCode.get(code);
+  if (cached) return Promise.resolve(cached);
+  if (exchange?.code === code) return exchange.promise;
+  const promise = exchangeCode(code).then((session) => {
+    completedByCode.set(code, session);
+    if (completedByCode.size > 10) {
+      const oldest = completedByCode.keys().next().value;
+      if (oldest) completedByCode.delete(oldest);
+    }
+    return session;
+  });
+  exchange = { code, promise };
+  return promise;
 }
 
 // 복귀 주소의 코드와 이 기기의 검증자를 교환한다.
-function exchangeCode(url: string): Promise<CloudSession> {
+function exchangeCode(code: string): Promise<CloudSession> {
   // 잘못된 주소나 누락 코드도 Promise 실패로 전달한다.
-  return Promise.resolve()
-    .then(() => {
-      // 복귀 주소와 코드의 형식을 검사한다.
-      return readOAuthCode(url, socialRedirectUrl());
+  return readVerifier()
+    .then((verifier) => {
+      // 인증을 시작한 기기만 서버 세션을 받는다.
+      return verifier
+        ? fetch(`${authBaseUrl()}/api/social/exchange`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(Platform.OS !== 'web' ? { Origin: 'travelapp://' } : {}),
+            },
+            body: JSON.stringify({ code, verifier }),
+            signal: AbortSignal.timeout(15000),
+          })
+        : failAuth('로그인이 만료됐어요. 다시 로그인해 주세요.');
     })
-    .then((code) =>
-      readVerifier().then((verifier) => {
-        // 인증을 시작한 기기만 서버 세션을 받는다.
-        return verifier
-          ? fetch(`${authBaseUrl()}/api/social/exchange`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(Platform.OS !== 'web' ? { Origin: 'travelapp://' } : {}),
-              },
-              body: JSON.stringify({ code, verifier }),
-              signal: AbortSignal.timeout(15000),
-            })
-          : failAuth('로그인이 만료됐어요. 다시 로그인해 주세요.');
-      }),
-    )
     .then((response) => {
       // 실패를 기존 로그인 세션으로 대체하지 않는다.
       return response.ok

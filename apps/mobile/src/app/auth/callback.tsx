@@ -23,6 +23,7 @@ import {
 } from '@/features/auth/manager/socialReturn';
 import type { AuthReturn } from '@/features/auth/model/authReturn';
 import { authenticatedDestination } from '@/features/auth/model/destination';
+import { useTripStore } from '@/stores/useTripStore';
 
 // 웹 및 모바일 OAuth의 공통 복귀 화면을 제공한다.
 export default function AuthCallbackScreen() {
@@ -42,6 +43,7 @@ export default function AuthCallbackScreen() {
   useEffect(() => {
     // 언마운트한 콜백 화면은 네비게이션하지 않는다.
     let active = true;
+    let resolvedTarget: AuthReturn = {};
     // 웹은 실제 주소를 검증하고 모바일은 라우터 파라미터를 사용한다.
     const callbackUrl =
       Platform.OS === 'web' && typeof window !== 'undefined'
@@ -58,6 +60,7 @@ export default function AuthCallbackScreen() {
     readSocialReturn()
       .then((params) => {
         // 실패 후 새 로그인을 시작할 때도 원래 목적을 보존한다.
+        resolvedTarget = params;
         if (active) setTarget(params);
         if (isSocialCancellation(callbackUrl))
           return clearSocialExchange().then(() => ({
@@ -84,6 +87,23 @@ export default function AuthCallbackScreen() {
           : undefined;
       })
       .catch(() => {
+        // 네이티브 openAuthSessionAsync가 먼저 세션을 확정한 뒤 뒤늦게 열린 콜백 화면이면 실패 안내를 띄우지 않는다.
+        const current = useTripStore.getState().currentUser;
+        if (active && current && current.authProvider !== 'guest') {
+          void authenticatedDestination(
+            resolvedTarget.next,
+            resolvedTarget.destination,
+            resolvedTarget.tripId,
+            resolvedTarget,
+          )
+            .then((dest) => {
+              if (active) router.replace(dest);
+            })
+            .catch(() => {
+              if (active) setFailed(true);
+            });
+          return;
+        }
         // 공급자 원문 대신 서비스의 안전한 메시지를 보여준다.
         if (active) {
           setFailed(true);
