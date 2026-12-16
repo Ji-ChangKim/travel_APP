@@ -124,7 +124,7 @@ export default function ActionSheet({
 
 const s = StyleSheet.create({
   layer: { flex: 1, justifyContent: 'flex-end' },
-  centerLayer: { justifyContent: 'center', paddingHorizontal: 20 },
+  centerLayer: { justifyContent: 'center', paddingHorizontal: 16 },
   confirm: {
     width: '100%',
     maxWidth: numberToken('component.dialog.maxWidth'),
@@ -157,9 +157,9 @@ const s = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
-    marginVertical: 12,
+    marginVertical: 8,
   },
-  content: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
+  content: { paddingHorizontal: 16, paddingBottom: 8, gap: 16 },
   confirmContent: {
     paddingHorizontal: numberToken('component.dialog.padding'),
   },

@@ -14,8 +14,17 @@ const tokens = JSON.parse(
 );
 const scale = new Set([0, ...tokens.spacing]);
 const largest = Math.max(...tokens.spacing);
-const spacingKey =
-  /\b(gap|rowGap|columnGap|padding|paddingHorizontal|paddingVertical|paddingTop|paddingBottom|paddingLeft|paddingRight|margin|marginHorizontal|marginVertical|marginTop|marginBottom|marginLeft|marginRight):\s*(\d+(?:\.\d+)?)\b/g;
+const spacingProp =
+  '(gap|rowGap|columnGap|padding|paddingHorizontal|paddingVertical|paddingTop|paddingBottom|paddingLeft|paddingRight|margin|marginHorizontal|marginVertical|marginTop|marginBottom|marginLeft|marginRight)';
+const spacingKey = new RegExp(
+  `\\b${spacingProp}:\\s*(\\d+(?:\\.\\d+)?)\\b`,
+  'g',
+);
+const spacingTokenKey = new RegExp(
+  `\\b${spacingProp}:\\s*(?:transitSpace\\[(\\d+)\\]|numberToken\\('primitive\\.space\\.(\\d+)'\\))`,
+  'g',
+);
+const allowedSpaceIndices = new Set([0, 2, 4, 6]);
 
 // 헤더·GNB는 별도 공통 규격을 따르고, 시작 모션은 측정한 좌표로 움직인다.
 const excluded = ['components/navigation/', 'features/startup/'];
@@ -42,6 +51,14 @@ for (const file of sourceFiles(source)) {
         // 1 이하는 테두리 보정, 최대 단계를 넘는 값은 고정 하단 영역 예약이다.
         if (value <= 1 || value > largest || scale.has(value)) continue;
         violations.push(`${relative}:${index + 1} ${match[1]}: ${value}`);
+      }
+      for (const match of line.matchAll(spacingTokenKey)) {
+        const spaceIndex = Number(match[2] ?? match[3]);
+        checked += 1;
+        if (allowedSpaceIndices.has(spaceIndex)) continue;
+        violations.push(
+          `${relative}:${index + 1} ${match[1]}: space.${spaceIndex}`,
+        );
       }
     });
 }

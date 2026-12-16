@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
   loading: {
     width: '100%',
     minHeight: 128,
-    padding: 20,
-    gap: 12,
+    padding: 16,
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 360,
   },
-  actions: { width: '100%', alignItems: 'center', gap: 12, marginTop: 4 },
+  actions: { width: '100%', alignItems: 'center', gap: 8, marginTop: 8 },
 });

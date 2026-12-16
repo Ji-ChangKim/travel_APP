@@ -73,9 +73,9 @@ export default function ProfilePortrait({
   );
 }
 
-const portraitSize = transitSpace[16] + transitSpace[8];
+const portraitSize = 96;
 const s = StyleSheet.create({
-  group: { alignItems: 'center', gap: transitSpace[3] },
+  group: { alignItems: 'center', gap: transitSpace[2] },
   portrait: {
     width: portraitSize,
     height: portraitSize,
@@ -88,12 +88,12 @@ const s = StyleSheet.create({
   defaultPhoto: { width: '76%', aspectRatio: 337 / 216, resizeMode: 'contain' },
   plus: {
     position: 'absolute',
-    right: -transitSpace[1],
-    bottom: -transitSpace[1],
+    right: -4,
+    bottom: -4,
     width: numberToken('primitive.dimension.touch') - transitSpace[4],
     height: numberToken('primitive.dimension.touch') - transitSpace[4],
     borderRadius: transitRadius.pill,
-    borderWidth: transitSpace[1] / 2,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

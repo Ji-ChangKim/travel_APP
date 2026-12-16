@@ -65,12 +65,12 @@ export function PlannerChoiceRow({
 }
 
 const s = StyleSheet.create({
-  field: { gap: 12 },
-  value: { flex: 1, minWidth: 0, gap: 4 },
+  field: { gap: 8 },
+  value: { flex: 1, minWidth: 0, gap: 8 },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     minHeight: numberToken('component.input.minHeight'),
     minWidth: numberToken('component.button.minTarget'),
     borderRadius: transitRadius.control,

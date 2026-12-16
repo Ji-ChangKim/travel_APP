@@ -317,28 +317,28 @@ export function PlaceSearchResult({
 }
 
 const s = StyleSheet.create({
-  controls: { gap: transitSpace[1] },
+  controls: { gap: transitSpace[2] },
   itinerary: {
     flexDirection: 'row',
     gap: transitSpace[2],
     alignItems: 'stretch',
   },
-  itineraryLabel: { flex: 1, minWidth: 0, paddingBottom: transitSpace[3] },
+  itineraryLabel: { flex: 1, minWidth: 0, paddingBottom: transitSpace[2] },
   routeRail: {
     width: numberToken('component.button.minTarget'),
     alignItems: 'center',
   },
   routeDot: {
-    width: transitSpace[3],
-    height: transitSpace[3],
+    width: 12,
+    height: 12,
     borderWidth: numberToken('primitive.border.selected'),
     borderRadius: transitRadius.pill,
-    marginTop: transitSpace[1],
+    marginTop: transitSpace[2],
   },
   routeLine: {
     flex: 1,
     width: numberToken('primitive.border.selected'),
-    marginTop: transitSpace[1],
+    marginTop: transitSpace[2],
   },
   fieldAction: {
     minWidth: numberToken('component.button.minTarget'),
@@ -360,7 +360,7 @@ const s = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: numberToken('component.input.minHeight'),
-    paddingVertical: transitSpace[3],
+    paddingVertical: transitSpace[2],
     paddingRight: transitSpace[2],
   },
   sourceChoices: {
@@ -369,13 +369,13 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: transitSpace[2],
     paddingTop: transitSpace[2],
-    paddingBottom: transitSpace[1],
+    paddingBottom: transitSpace[2],
     borderBottomWidth: numberToken('primitive.border.hairline'),
   },
   results: { gap: transitSpace[2] },
   result: {
     paddingVertical: transitSpace[2],
-    gap: transitSpace[1],
+    gap: transitSpace[2],
     borderBottomWidth: numberToken('primitive.border.hairline'),
   },
   resultActions: {
@@ -397,11 +397,11 @@ const s = StyleSheet.create({
   stackedDetail: { alignSelf: 'stretch' },
   placeIcon: {
     width: numberToken('primitive.dimension.iconLarge'),
-    paddingTop: transitSpace[1],
+    paddingTop: transitSpace[2],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  placeCopy: { flex: 1, minWidth: 0, gap: transitSpace[1] },
+  placeCopy: { flex: 1, minWidth: 0, gap: transitSpace[2] },
   addAction: { alignSelf: 'flex-start' },
   stackedAdd: { alignSelf: 'flex-end' },
 });

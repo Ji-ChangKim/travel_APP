@@ -205,7 +205,7 @@ export function renderDiaryTimeline({
   // 전달받은 값과 행동을 기존 화면 규격으로 표시한다.
 
   return (
-    <View style={{ flex: 1, width: '100%', gap: 20, minWidth: 0 }}>
+    <View style={{ flex: 1, width: '100%', gap: 16, minWidth: 0 }}>
       {filter === 'all' &&
         snapshot.days.map((day) => {
           // 날짜와 DAY ID를 보존해 해당 기록만 묶는다.

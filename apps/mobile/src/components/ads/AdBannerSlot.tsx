@@ -140,7 +140,7 @@ export default function AdBannerSlot({ placement, envOverride }: Props) {
 const s = StyleSheet.create({
   container: {
     paddingHorizontal: transitSpace[4],
-    paddingVertical: transitSpace[3],
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.card,
     borderWidth: numberToken('primitive.border.hairline'),
     gap: transitSpace[2],
@@ -153,7 +153,7 @@ const s = StyleSheet.create({
   },
   badge: {
     paddingHorizontal: transitSpace[2],
-    paddingVertical: transitSpace[1],
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.small,
   },
   badgeText: {
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   body: {
-    gap: transitSpace[1],
+    gap: transitSpace[2],
   },
   title: {
     fontSize: transitType.labelSmall.fontSize,

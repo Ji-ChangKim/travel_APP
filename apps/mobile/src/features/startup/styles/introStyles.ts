@@ -77,5 +77,5 @@ export const introStyles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 23,
   },
-  actions: { width: '100%', gap: 10, maxWidth: 340 },
+  actions: { width: '100%', gap: 8, maxWidth: 340 },
 });

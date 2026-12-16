@@ -140,9 +140,11 @@ export function usePlanner(tripId: string) {
     )
       return false;
     if (user?.authProvider !== 'guest' && !onlineManager.isOnline()) {
-      usePlannerStore
-        .getState()
-        .patch(key, (previous) => ({ ...previous, status: 'failed' }));
+      // 앞선 서버 요청 결과는 오프라인 상태만으로 실패를 확정할 수 없다.
+      if (!state.pending)
+        usePlannerStore
+          .getState()
+          .patch(key, (previous) => ({ ...previous, status: 'failed' }));
       return false;
     }
     if (!plannerDatabaseEnabled) {

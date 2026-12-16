@@ -207,7 +207,7 @@ const s = StyleSheet.create({
   },
   divider: {
     height: numberToken('primitive.border.hairline'),
-    marginVertical: transitSpace[1],
+    marginVertical: transitSpace[2],
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: transitSpace[2] },
   check: {
@@ -215,7 +215,7 @@ const s = StyleSheet.create({
     minHeight: numberToken('primitive.dimension.touch'),
     flexDirection: 'row',
     alignItems: 'center',
-    gap: transitSpace[3],
+    gap: transitSpace[2],
   },
   label: { flex: 1, minWidth: 0 },
   view: {

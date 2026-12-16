@@ -23,7 +23,7 @@ import type { TripCountdown } from '../model/tripGroups';
 import { cityNames, type CityKey, type MyCity } from '../model/cityCatalog';
 import { PlannerButton } from './PlannerUi';
 
-const circleSize = transitSpace[16] + transitSpace[8];
+const circleSize = 96;
 
 function countdownLabel(countdown: TripCountdown): string | null {
   if (!countdown) return null;
@@ -267,11 +267,11 @@ export function CitySheet({
 const s = StyleSheet.create({
   // 가로 스크롤이 웹에서 세로로 늘어나지 않게 내용 높이로 고정한다.
   row: { flexGrow: 0 },
-  rowContent: { gap: transitSpace[4], paddingVertical: transitSpace[1] },
+  rowContent: { gap: transitSpace[4], paddingVertical: transitSpace[2] },
   cityItem: {
     width: circleSize,
     alignItems: 'center',
-    gap: transitSpace[1],
+    gap: transitSpace[2],
   },
   circle: {
     width: circleSize,
@@ -293,13 +293,13 @@ const s = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    right: -transitSpace[1],
+    right: -4,
     bottom: 0,
-    minWidth: transitSpace[10],
+    minWidth: 40,
     paddingHorizontal: transitSpace[2],
-    paddingVertical: transitSpace[1] / 2,
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.pill,
-    borderWidth: transitSpace[1] / 2,
+    borderWidth: 2,
     alignItems: 'center',
   },
   badgeText: {
@@ -308,7 +308,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   cityName: {
-    marginTop: transitSpace[1],
+    marginTop: transitSpace[2],
     fontSize: transitType.support.fontSize,
     lineHeight: transitType.support.lineHeight,
     fontWeight: '700',

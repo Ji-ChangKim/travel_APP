@@ -214,8 +214,8 @@ function CreateTripPanel() {
 }
 
 const s = StyleSheet.create({
-  page: { gap: transitSpace[8] },
-  fields: { gap: transitSpace[8] },
+  page: { gap: transitSpace[6] },
+  fields: { gap: transitSpace[6] },
 });
 
 export default function CreateTripScreen() {

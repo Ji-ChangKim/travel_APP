@@ -94,8 +94,8 @@ export default function GoogleBrandButton({ disabled, busy, onPress }: Props) {
 const styles = StyleSheet.create({
   button: {
     minHeight: numberToken('component.googleSignIn.minTarget'),
-    padding: 12,
-    gap: 12,
+    padding: 8,
+    gap: 8,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: numberToken('component.googleSignIn.radius'),
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     borderColor: '#747775',
     backgroundColor: '#FFFFFF',
   },
-  ios: { paddingHorizontal: 16, gap: 12 },
+  ios: { paddingHorizontal: 16, gap: 8 },
   focused: {
     outlineStyle: 'solid',
     outlineWidth: 2,

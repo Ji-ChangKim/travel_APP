@@ -126,9 +126,9 @@ const s = StyleSheet.create({
     minHeight: numberToken('primitive.dimension.touch'),
     flexDirection: 'row',
     alignItems: 'center',
-    gap: transitSpace[3],
+    gap: transitSpace[2],
     paddingHorizontal: transitSpace[4],
-    paddingVertical: transitSpace[3],
+    paddingVertical: transitSpace[2],
   },
   label: {
     flex: 1,

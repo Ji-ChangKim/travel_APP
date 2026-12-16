@@ -78,7 +78,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     columnGap: transitSpace[2],
-    rowGap: transitSpace[1],
+    rowGap: transitSpace[2],
     flexWrap: 'wrap',
     minHeight: 48,
   },

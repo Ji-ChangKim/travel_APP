@@ -473,7 +473,7 @@ const policyStyles = StyleSheet.create({
     flex: 1,
     minHeight: numberToken('primitive.dimension.touch'),
     borderRadius: transitRadius.control,
-    paddingHorizontal: transitSpace[3],
+    paddingHorizontal: transitSpace[2],
     paddingVertical: transitSpace[2],
     alignItems: 'center',
     justifyContent: 'center',
@@ -487,7 +487,7 @@ const policyStyles = StyleSheet.create({
   },
   statusBadge: {
     paddingHorizontal: transitSpace[2],
-    paddingVertical: transitSpace[1],
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.small,
   },
   bullet: {
@@ -522,14 +522,14 @@ const policyStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: transitSpace[3],
+    gap: transitSpace[2],
     paddingHorizontal: transitSpace[4],
-    paddingVertical: transitSpace[3],
+    paddingVertical: transitSpace[2],
   },
   articleBody: {
     borderTopWidth: numberToken('primitive.border.hairline'),
     paddingHorizontal: transitSpace[4],
-    paddingVertical: transitSpace[3],
+    paddingVertical: transitSpace[2],
   },
 });
 
@@ -539,7 +539,7 @@ const sharedStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: numberToken('primitive.space.2'),
-    paddingHorizontal: numberToken('primitive.space.3'),
+    paddingHorizontal: numberToken('primitive.space.2'),
     paddingVertical: numberToken('primitive.space.2'),
     borderRadius: transitRadius.small,
   },
@@ -548,7 +548,7 @@ const sharedStyles = StyleSheet.create({
   place: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: numberToken('primitive.space.3'),
+    gap: numberToken('primitive.space.2'),
     padding: numberToken('primitive.space.4'),
     borderWidth: 1,
     borderRadius: transitRadius.card,
@@ -560,5 +560,5 @@ const sharedStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  placeCopy: { flex: 1, minWidth: 0, gap: numberToken('primitive.space.1') },
+  placeCopy: { flex: 1, minWidth: 0, gap: numberToken('primitive.space.2') },
 });

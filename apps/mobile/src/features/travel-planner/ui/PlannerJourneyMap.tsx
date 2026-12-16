@@ -155,5 +155,5 @@ const s = StyleSheet.create({
     alignSelf: 'center',
   },
   days: { gap: 8 },
-  selection: { borderTopWidth: 1, paddingTop: 16, gap: 12 },
+  selection: { borderTopWidth: 1, paddingTop: 16, gap: 8 },
 });

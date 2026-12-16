@@ -2,7 +2,7 @@
   "ko": {
     "title": "지금 트립프린트와\n여행을 시작하세요!",
     "subtitle": "가고 싶은 곳부터 하루 일정까지",
-    "unavailable": "지금은 게스트로 먼저 여행을 시작할 수 있어요.",
+    "unavailable": "이메일이나 게스트로 계속할 수 있어요.",
     "retry": "로그인 방법 다시 확인",
     "kakao": "카카오로 로그인",
     "naver": "네이버로 로그인",
@@ -12,7 +12,7 @@
   "ja": {
     "title": "TripPrintで\n旅を始めよう！",
     "subtitle": "行きたい場所から一日の予定まで",
-    "unavailable": "まずはゲストとして旅を始められます。",
+    "unavailable": "メールまたはゲストで続けられます。",
     "retry": "ログイン方法を再確認",
     "kakao": "カカオでログイン",
     "naver": "NAVERでログイン",
@@ -22,7 +22,7 @@
   "en": {
     "title": "Start your trip\nwith TripPrint!",
     "subtitle": "From places you love to plans for each day",
-    "unavailable": "You can get started as a guest right away.",
+    "unavailable": "You can continue with email or as a guest.",
     "retry": "Check sign-in options again",
     "kakao": "Sign in with Kakao",
     "naver": "Sign in with NAVER",

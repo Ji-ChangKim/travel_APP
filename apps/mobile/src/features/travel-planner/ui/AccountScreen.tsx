@@ -540,7 +540,7 @@ export function AccountDeletionScreen() {
   );
 }
 
-const avatarSize = transitSpace[16];
+const avatarSize = 64;
 const accountProviderLabels = {
   google: 'Google 계정',
   kakao: '카카오 계정',
@@ -567,14 +567,14 @@ const s = StyleSheet.create({
   },
   avatarPhoto: { width: '100%', height: '100%' },
   avatarDefault: { width: '72%', aspectRatio: 337 / 216 },
-  profileCopy: { flex: 1, minWidth: 0, gap: transitSpace[1] },
+  profileCopy: { flex: 1, minWidth: 0, gap: transitSpace[2] },
   stats: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: transitRadius.card,
     paddingVertical: transitSpace[4],
   },
-  stat: { flex: 1, alignItems: 'center', gap: transitSpace[1] },
+  stat: { flex: 1, alignItems: 'center', gap: transitSpace[2] },
   statValue: {
     fontSize: transitType.section.fontSize,
     lineHeight: transitType.section.lineHeight,
@@ -585,7 +585,7 @@ const s = StyleSheet.create({
   storage: {
     padding: transitSpace[4],
     borderRadius: transitRadius.card,
-    gap: transitSpace[3],
+    gap: transitSpace[2],
   },
   storageText: {
     fontSize: transitType.support.fontSize,

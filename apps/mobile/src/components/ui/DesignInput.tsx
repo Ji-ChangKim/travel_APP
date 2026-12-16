@@ -84,7 +84,7 @@ function InputView({
 const s = StyleSheet.create({
   input: {
     minHeight: 48,
-    padding: 12,
+    padding: 8,
     borderRadius: radii.input,
     borderWidth: 1,
     borderColor: colors.borderStrong,

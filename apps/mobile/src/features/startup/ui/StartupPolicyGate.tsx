@@ -87,7 +87,7 @@ function AndroidPolicyGate({ children }: { children: ReactNode }) {
             backgroundColor: colors.background,
             justifyContent: 'center',
             alignItems: 'center',
-            gap: 12,
+            gap: 8,
           }}
         >
           <LoadingIndicator />

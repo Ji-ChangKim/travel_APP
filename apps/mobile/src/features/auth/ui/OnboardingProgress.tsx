@@ -1,9 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import {
-  transitRadius,
-  transitSpace,
-  useTransitTheme,
-} from '@/constants/transitTheme';
+import { transitRadius, useTransitTheme } from '@/constants/transitTheme';
 
 // 로그인 뒤 온보딩(약관 동의 → 프로필 만들기)의 진행 막대. 단계 수만 보여 주고 문구는 두지 않는다.
 export default function OnboardingProgress({
@@ -32,7 +28,7 @@ export default function OnboardingProgress({
 
 const s = StyleSheet.create({
   track: {
-    height: transitSpace[1],
+    height: 4,
     borderRadius: transitRadius.pill,
     overflow: 'hidden',
   },

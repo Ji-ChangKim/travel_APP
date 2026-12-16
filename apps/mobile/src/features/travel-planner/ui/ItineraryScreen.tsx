@@ -819,7 +819,7 @@ function ItineraryPanel({ map: initialMap = false }: { map?: boolean }) {
               </TripOverviewDay>
             ))}
           </View>
-          <View style={{ gap: transitSpace[3], padding: transitSpace[4] }}>
+          <View style={{ gap: transitSpace[2], padding: transitSpace[4] }}>
             <PlannerText role="support" muted>
               {tp(dirty ? 'draft' : guest ? 'savedLocal' : 'savedCloud')}
             </PlannerText>

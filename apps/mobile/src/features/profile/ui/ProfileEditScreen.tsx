@@ -146,6 +146,6 @@ function errorText(error: ProfileEditError): string {
 
 const s = StyleSheet.create({
   field: { gap: transitSpace[2] },
-  hint: { flexDirection: 'row', gap: transitSpace[3] },
+  hint: { flexDirection: 'row', gap: transitSpace[2] },
   hintCopy: { flex: 1, minWidth: 0 },
 });

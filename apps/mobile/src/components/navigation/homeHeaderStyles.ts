@@ -19,7 +19,7 @@ export const homeHeaderStyles = StyleSheet.create({
   brandHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexShrink: 1,
   },
   brandSymbolFrame: {
@@ -52,7 +52,7 @@ export const homeHeaderStyles = StyleSheet.create({
     flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   publicFeed: {
     backgroundColor: designTokens.navigation.brandFeed.background,

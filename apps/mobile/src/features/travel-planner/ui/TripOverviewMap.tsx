@@ -228,7 +228,7 @@ const s = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     backgroundColor: '#fffffff0',
-    paddingHorizontal: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
   },
   creditTarget: {
     minHeight: 48,
@@ -259,14 +259,14 @@ const s = StyleSheet.create({
     borderColor: '#ffffff',
   },
   cityLabel: {
-    marginTop: transitSpace[10],
+    marginTop: transitSpace[6],
     color: '#173a37',
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '700',
     backgroundColor: '#ffffffed',
     borderRadius: 5,
-    paddingHorizontal: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
   },
   pin: {
     minWidth: 28,
@@ -276,7 +276,7 @@ const s = StyleSheet.create({
     borderColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
   },
   ordinal: {
     fontSize: 14,

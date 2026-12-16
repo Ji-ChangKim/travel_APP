@@ -7,8 +7,8 @@ export const communityStyles = StyleSheet.create({
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    padding: 20,
-    paddingBottom: 32,
+    padding: 16,
+    paddingBottom: 24,
     gap: 16,
   },
   post: {
@@ -23,7 +23,7 @@ export const communityStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 8,
   },
   avatar: {
     minWidth: 44,
@@ -40,7 +40,7 @@ export const communityStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
   },
-  authorInfo: { flex: 1, minWidth: 0, gap: 4 },
+  authorInfo: { flex: 1, minWidth: 0, gap: 8 },
   authorName: {
     fontSize: 14,
     lineHeight: 22,
@@ -59,7 +59,7 @@ export const communityStyles = StyleSheet.create({
   itinerary: {
     backgroundColor: colors.background,
     borderRadius: 12,
-    padding: 12,
+    padding: 8,
     gap: 8,
   },
   time: {
@@ -94,7 +94,7 @@ export const communityStyles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    paddingTop: 12,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },

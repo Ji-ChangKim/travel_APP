@@ -65,8 +65,8 @@ const layout = StyleSheet.create({
   },
   message: {
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 24,
-    gap: 12,
+    gap: 8,
   },
 });

@@ -107,7 +107,7 @@ function CityGroup({ places, onOpen, onAdd }: GroupProps) {
 }
 
 const s = StyleSheet.create({
-  groups: { gap: transitSpace[5] },
+  groups: { gap: transitSpace[4] },
   heading: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -121,7 +121,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: transitSpace[2],
-    paddingLeft: transitSpace[8],
-    paddingRight: transitSpace[3],
+    paddingLeft: transitSpace[6],
+    paddingRight: transitSpace[2],
   },
 });

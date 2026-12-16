@@ -121,7 +121,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: numberToken('component.header.actionGap'),
   },
-  heading: { paddingTop: 8, paddingBottom: 4 },
+  heading: { paddingTop: 8, paddingBottom: 8 },
   brandCentered: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',

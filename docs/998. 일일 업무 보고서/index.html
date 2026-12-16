@@ -2743,6 +2743,78 @@
         "version": 1,
         "reports": [
           {
+            "id": "2026-12-16",
+            "date": "2026-12-16",
+            "title": "UI/UX 여백 8·16·24 체계 통일 및 디자인 검증 강화",
+            "summary": "디자인 규격 문서와 토큰 정의부터 모바일 57개 UI 파일, 웹 약관 CSS, 그리고 CI 검증 스크립트까지 일괄 정비했다.",
+            "work": [
+              {
+                "area": "디자인 문서·토큰 통일",
+                "after": "디자인시스템.md §6에 8/16/24 규칙 및 예외 이력을 기록하고, design-tokens.json의 component.*/layout.*과 실행호환_디자인값.json의 spacing: [8, 16, 24] 및 layout 토큰을 정렬",
+                "boundary": "기존 gnb.minHeight는 primitive.dimension.gnb(64)로 분리해 64dp 높이 유지",
+                "status": "done"
+              },
+              {
+                "area": "비여백 차원 분리",
+                "after": "아바타·원형 도시 배지(96, 64), 최소 터치/칩 크기(48, 32, 40), 진행 막대(4), 테두리(2) 등 비여백 용도의 transitSpace 참조를 명시적 치수로 분리",
+                "boundary": "시각적 크기 축소 없이 여백 토큰만 안전하게 정규화 완료",
+                "status": "done"
+              },
+              {
+                "area": "모바일·웹 여백 정규화",
+                "after": "apps/mobile/src 57개 파일의 리터럴 여백과 transitSpace/numberToken('primitive.space.*') 여백을 0/8/16/24로 통일하고 apps/web/src/features/legal/ui/legal.css도 8/16/24로 정리",
+                "boundary": "1px 테두리 보정(marginTop: 1)과 44px 아이콘 회피(paddingRight: 48), 상단 오버레이 회피(paddingTop: 96)만 구조적 예약 값으로 유지",
+                "status": "done"
+              },
+              {
+                "area": "자동 검증 규칙 강화",
+                "after": "check-spacing.mjs가 리터럴뿐 아니라 transitSpace[idx] 및 numberToken('primitive.space.idx') 사용까지 검사하도록 확장하고, check-transit-design.mjs에 layout.*/component.* 8/16/24 검사 추가",
+                "boundary": "npm run check:design 실행 시 전수 차단 보장",
+                "status": "done"
+              }
+            ],
+            "improvements": [
+              {
+                "before": "4·12·20·32·40·48·64 등 다단계 여백이 혼재하고 transitSpace[16] 등이 아바타 크기와 여백에 뒤섞여 사용됨",
+                "after": "모든 UI/UX 여백(padding·margin·gap)을 0·8·16·24로 통일하고 비여백 치수는 dimension 또는 고정 치수로 분리함"
+              },
+              {
+                "before": "check-spacing.mjs가 숫자 리터럴만 검사해 transitSpace[1], transitSpace[3] 같은 비규격 토큰 사용을 놓침",
+                "after": "transitSpace[idx]와 numberToken('primitive.space.*'), design-tokens.json 해석 값까지 8/16/24 규칙을 강제함"
+              },
+              {
+                "before": "apps/web/src/features/legal/ui/legal.css에 6px, 10px, 12px, 14px, 18px, 20px, 28px, 56px 혼재",
+                "after": "웹 약관/개인정보처리방침 화면도 8px, 16px, 24px 단위로 정렬함"
+              }
+            ],
+            "checks": [
+              {
+                "name": "npm run check:design",
+                "result": "통과 (간격 408개 값 통과, 신규 토큰 대비 102개 오류 0건, 52/52 AA 통과)",
+                "evidence": "check-spacing.mjs, check-transit-design.mjs"
+              },
+              {
+                "name": "npm run check:resources / check:architecture / check:navigation",
+                "result": "통과 (위반 0건)",
+                "evidence": "리소스 91개·코드 경계 402개·네비게이션 282개 소스"
+              },
+              {
+                "name": "npm run typecheck / npm run lint / npm run format:check",
+                "result": "통과 (오류·경고 0건)",
+                "evidence": "루트 + @wherego/web TypeScript·ESLint·Prettier"
+              },
+              {
+                "name": "npm run test:auth / npm run test:foundation",
+                "result": "통과 (test:auth 전체, test:foundation 185/185)",
+                "evidence": "로컬 단위·계약 테스트"
+              }
+            ],
+            "next": [],
+            "markdown": "# UI/UX 여백 8·16·24 체계 통일 및 디자인 검증 강화\n\n- 작업일: 2026-12-16 수요일, 한국 시간 기준.\n- 대상: `docs/02. 디자인/00. 공통규격/`, `docs/03. 개발/00. 구조설계/실행호환_디자인값.json`, `apps/mobile/src/`, `apps/web/src/features/legal/ui/legal.css`, `scripts/checks/`. 브랜치 `main`.\n- 앱 버전: `0.0.1` / versionCode `19`.\n- 목적: 사용자 지시(\"모든 UI/UX 여백 간격은 8/16/24 만 사용한다\")에 따라 디자인 시스템 문서·토큰·앱/웹 스타일·자동 검증 스크립트 전체를 8·16·24(0 포함) 기준으로 통합한다.\n\n---\n\n## 1. 완료 내용과 남은 범위\n\n디자인 규격 문서와 토큰 정의부터 모바일 57개 UI 파일, 웹 약관 CSS, 그리고 CI 검증 스크립트까지 일괄 정비했다.\n\n| 구분 | 완료한 내용 | 남은 항목·판정 범위 |\n| :--- | :--- | :--- |\n| 디자인 문서·토큰 통일 | `디자인시스템.md` §6에 8/16/24 규칙 및 예외 이력을 기록하고, `design-tokens.json`의 `component.*`/`layout.*`과 `실행호환_디자인값.json`의 `spacing: [8, 16, 24]` 및 `layout` 토큰을 정렬 | 기존 `gnb.minHeight`는 `primitive.dimension.gnb(64)`로 분리해 64dp 높이 유지 |\n| 비여백 차원 분리 | 아바타·원형 도시 배지(`96`, `64`), 최소 터치/칩 크기(`48`, `32`, `40`), 진행 막대(`4`), 테두리(`2`) 등 비여백 용도의 `transitSpace` 참조를 명시적 치수로 분리 | 시각적 크기 축소 없이 여백 토큰만 안전하게 정규화 완료 |\n| 모바일·웹 여백 정규화 | `apps/mobile/src` 57개 파일의 리터럴 여백과 `transitSpace`/`numberToken('primitive.space.*')` 여백을 `0/8/16/24`로 통일하고 `apps/web/src/features/legal/ui/legal.css`도 8/16/24로 정리 | `1px` 테두리 보정(`marginTop: 1`)과 44px 아이콘 회피(`paddingRight: 48`), 상단 오버레이 회피(`paddingTop: 96`)만 구조적 예약 값으로 유지 |\n| 자동 검증 규칙 강화 | `check-spacing.mjs`가 리터럴뿐 아니라 `transitSpace[idx]` 및 `numberToken('primitive.space.idx')` 사용까지 검사하도록 확장하고, `check-transit-design.mjs`에 `layout.*`/`component.*` 8/16/24 검사 추가 | `npm run check:design` 실행 시 전수 차단 보장 |\n\n---\n\n## 2. 개선 전후 대조\n\n| 개선 전 | 개선 후 |\n| :--- | :--- |\n| 4·12·20·32·40·48·64 등 다단계 여백이 혼재하고 `transitSpace[16]` 등이 아바타 크기와 여백에 뒤섞여 사용됨 | 모든 UI/UX 여백(padding·margin·gap)을 0·8·16·24로 통일하고 비여백 치수는 `dimension` 또는 고정 치수로 분리함 |\n| `check-spacing.mjs`가 숫자 리터럴만 검사해 `transitSpace[1]`, `transitSpace[3]` 같은 비규격 토큰 사용을 놓침 | `transitSpace[idx]`와 `numberToken('primitive.space.*')`, `design-tokens.json` 해석 값까지 8/16/24 규칙을 강제함 |\n| `apps/web/src/features/legal/ui/legal.css`에 `6px`, `10px`, `12px`, `14px`, `18px`, `20px`, `28px`, `56px` 혼재 | 웹 약관/개인정보처리방침 화면도 `8px`, `16px`, `24px` 단위로 정렬함 |\n\n---\n\n## 3. 검증 환경·결과·증거\n\n| 검사 | 결과 | 증거 |\n| :--- | :--- | :--- |\n| `node scripts/checks/check-docs.mjs` | 통과 (문서 88개·링크 383개, 오류 0건) | 로컬 문서·링크 정합성 검사 |\n| `npm run check:design` | 통과 (간격 408개 값 통과, 신규 토큰 대비 102개 오류 0건, 52/52 AA 통과) | `check-spacing.mjs`, `check-transit-design.mjs` |\n| `npm run check:resources` / `check:architecture` / `check:navigation` | 통과 (위반 0건) | 리소스 91개·코드 경계 402개·네비게이션 282개 소스 |\n| `npm run typecheck` / `npm run lint` / `npm run format:check` | 통과 (오류·경고 0건) | 루트 + `@wherego/web` TypeScript·ESLint·Prettier |\n| `npm run test:auth` / `npm run test:foundation` | 통과 (`test:auth` 전체, `test:foundation` 185/185) | 로컬 단위·계약 테스트 |\n\n---\n\n## 4. 다음 확인\n\n1. `npm run check:design`과 전체 테스트가 모두 통과했으므로, 필요 시 변경 사항을 커밋해 `main`에 반영한다.\n2. 실기기 화면에서 여백 축소/정렬 후 시각적 밸런스를 최종 확인한다.\n",
+            "sourceHref": "26.12.16/일일_통합_작업보고서.md",
+            "origin": "project"
+          },
+          {
             "id": "2026-12-15",
             "date": "2026-12-15",
             "title": "Google 계정 연동 콜백·재시도 안정화 및 약관 화면 토큰·접근성 수정",

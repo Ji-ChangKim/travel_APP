@@ -147,7 +147,7 @@
       "weight": 600
     }
   },
-  "spacing": [4, 8, 12, 16, 20, 24, 32, 40, 48],
+  "spacing": [8, 16, 24],
   "radius": {
     "badge": 4,
     "input": 12,
@@ -159,11 +159,11 @@
     "cover": 20
   },
   "layout": {
-    "screenPaddingMobile": 20,
-    "screenPaddingDesktop": 40,
+    "screenPaddingMobile": 16,
+    "screenPaddingDesktop": 24,
     "cardPadding": 16,
     "inlineGap": 8,
-    "groupGap": 12,
+    "groupGap": 16,
     "sectionGap": 24,
     "minimumTouchTarget": 48,
     "referenceMobileWidth": 390,
@@ -355,7 +355,7 @@
     "headerMaxWidth": 640,
     "headerIconSize": 24,
     "screenTitleStyle": "headlineLarge",
-    "headerPaddingVertical": 6,
+    "headerPaddingVertical": 8,
     "headerActionGap": 8,
     "brandTitleSize": 24,
     "brandTitleLineHeight": 34,

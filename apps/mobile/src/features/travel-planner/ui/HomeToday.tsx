@@ -110,14 +110,14 @@ export default function HomeToday({
 
 const s = StyleSheet.create({
   card: {
-    padding: transitSpace[5],
+    padding: transitSpace[4],
     borderRadius: transitRadius.card,
-    gap: transitSpace[3],
+    gap: transitSpace[2],
   },
   chip: {
     alignSelf: 'flex-start',
-    paddingHorizontal: transitSpace[3],
-    paddingVertical: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.pill,
   },
   chipText: {
@@ -131,7 +131,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   list: { gap: transitSpace[2] },
-  visit: { flexDirection: 'row', alignItems: 'center', gap: transitSpace[3] },
+  visit: { flexDirection: 'row', alignItems: 'center', gap: transitSpace[2] },
   number: {
     width: transitSpace[6],
     height: transitSpace[6],
@@ -155,5 +155,5 @@ const s = StyleSheet.create({
     fontSize: transitType.support.fontSize,
     lineHeight: transitType.support.lineHeight,
   },
-  actions: { gap: transitSpace[2], marginTop: transitSpace[1] },
+  actions: { gap: transitSpace[2], marginTop: transitSpace[2] },
 });

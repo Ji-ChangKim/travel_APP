@@ -208,7 +208,7 @@ export default function PlannerMapCanvas({
   );
 }
 const s = StyleSheet.create({
-  compactNotice: { flexGrow: 1, justifyContent: 'center', padding: 8, gap: 4 },
+  compactNotice: { flexGrow: 1, justifyContent: 'center', padding: 8, gap: 8 },
   compact: { flex: 1, overflow: 'hidden' },
   frame: { height: 320, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
   fill: {
@@ -216,7 +216,7 @@ const s = StyleSheet.create({
     minHeight: numberToken('component.mapViewport.minHeight'),
     overflow: 'hidden',
   },
-  fallback: { padding: 20, paddingTop: 96, justifyContent: 'center', gap: 16 },
+  fallback: { padding: 16, paddingTop: 96, justifyContent: 'center', gap: 16 },
   map: { flex: 1 },
   marker: {
     minWidth: 48,

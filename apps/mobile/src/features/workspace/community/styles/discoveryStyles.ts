@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 // 여행지 사진과 탐색 제목을 메인의 첫 시각 요소로 배치한다.
 export const discoveryStyles = StyleSheet.create({
-  section: { gap: 12 },
+  section: { gap: 8 },
   headline: {
     fontSize: 28,
     lineHeight: 38,
@@ -28,7 +28,7 @@ export const discoveryStyles = StyleSheet.create({
   carouselDots: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
   activeDot: { width: 20, backgroundColor: colors.primary },
-  carouselActions: { flexDirection: 'row', gap: 4 },
+  carouselActions: { flexDirection: 'row', gap: 8 },
   carouselButton: {
     minWidth: 44,
     minHeight: 44,
@@ -46,14 +46,14 @@ export const discoveryStyles = StyleSheet.create({
   },
   photo: { width: '100%', height: 176, backgroundColor: colors.border },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
-  cardCopy: { padding: 16, gap: 4 },
+  cardCopy: { padding: 16, gap: 8 },
   city: { fontSize: 18, fontWeight: '700', color: colors.text, lineHeight: 26 },
   backdrop: {
     flex: 1,
     backgroundColor: '#00000066',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: 16,
   },
   sheet: {
     width: '100%',
@@ -63,12 +63,12 @@ export const discoveryStyles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  detail: { padding: 20, gap: 16 },
+  detail: { padding: 16, gap: 16 },
   source: {
     fontSize: 14,
     lineHeight: 22,
     color: colors.secondary,
     textDecorationLine: 'underline',
-    paddingVertical: 4,
+    paddingVertical: 8,
   },
 });

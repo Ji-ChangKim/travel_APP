@@ -16,9 +16,9 @@ const c = scheduleTheme.color;
 export const scheduleStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.surface.canvas },
   content: {
-    padding: 20,
-    gap: 20,
-    paddingBottom: 32,
+    padding: 16,
+    gap: 16,
+    paddingBottom: 24,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
@@ -34,7 +34,7 @@ export const scheduleStyles = StyleSheet.create({
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     flexWrap: 'wrap',
   },
   sectionIconBadge: {
@@ -56,14 +56,14 @@ export const scheduleStyles = StyleSheet.create({
   },
   choiceStrip: {
     gap: 8,
-    paddingVertical: 4,
+    paddingVertical: 8,
   },
   kindChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 16,
-    paddingVertical: 4,
+    paddingVertical: 8,
     borderRadius: 16,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -116,7 +116,7 @@ export const scheduleStyles = StyleSheet.create({
     color: colors.actionForeground,
   },
   headingCopy: {
-    gap: 4,
+    gap: 8,
     flex: 1,
     minWidth: 0,
   },
@@ -158,7 +158,7 @@ export const scheduleStyles = StyleSheet.create({
   },
   input: {
     minHeight: tokens.control.input.minimumHeight,
-    padding: 12,
+    padding: 8,
     borderRadius: tokens.radius.input,
     borderWidth: 1,
     borderColor: c.border.strong,
@@ -174,7 +174,7 @@ export const scheduleStyles = StyleSheet.create({
   },
   dock: {
     padding: 16,
-    paddingTop: 12,
+    paddingTop: 8,
     backgroundColor: c.surface.canvas,
     borderTopWidth: 1,
     borderTopColor: c.border.subtle,
@@ -184,7 +184,7 @@ export const scheduleStyles = StyleSheet.create({
     maxWidth: '100%',
     minHeight: tokens.accessibility.minimumTouchTarget,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
     borderRadius: tokens.radius.button,
     borderWidth: 1,
     borderColor: c.border.strong,

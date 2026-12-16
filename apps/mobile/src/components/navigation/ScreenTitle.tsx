@@ -35,7 +35,7 @@ const s = StyleSheet.create({
     lineHeight: transitType.section.lineHeight,
     fontWeight: '700',
     textAlign: 'left',
-    paddingVertical: 2,
+    paddingVertical: 8,
     ...Platform.select({
       web: { wordBreak: 'keep-all', overflowWrap: 'anywhere' },
       default: {},

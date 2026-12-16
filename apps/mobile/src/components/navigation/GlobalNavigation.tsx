@@ -117,7 +117,7 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: 4,
+    gap: 8,
     paddingHorizontal: 8,
     paddingTop: 8,
     zIndex: 100,
@@ -131,7 +131,7 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 8,
     borderRadius: transitRadius.control,
   },
   label: {

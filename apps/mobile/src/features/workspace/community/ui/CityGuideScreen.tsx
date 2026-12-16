@@ -194,7 +194,7 @@ function GuideBody({
     <>
       <ScrollView
         testID="city-guide-content"
-        contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 24 }}
       >
         <CityGuidePhoto key={city.key} city={city} />
         <Text style={s.caption}>

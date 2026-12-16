@@ -400,17 +400,17 @@ export default function TripListScreen() {
 }
 
 const s = StyleSheet.create({
-  page: { gap: transitSpace[8] },
+  page: { gap: transitSpace[6] },
   savedSection: { gap: transitSpace[4] },
   sectionHeading: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: transitSpace[3],
+    gap: transitSpace[2],
   },
   count: {
-    paddingHorizontal: transitSpace[3],
-    paddingVertical: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.pill,
   },
   tripCard: {
@@ -431,7 +431,7 @@ const s = StyleSheet.create({
   countdown: {
     alignSelf: 'flex-start',
     paddingHorizontal: transitSpace[2],
-    paddingVertical: transitSpace[1] / 2,
+    paddingVertical: transitSpace[2],
     borderRadius: transitRadius.pill,
   },
   countdownText: {
@@ -442,12 +442,12 @@ const s = StyleSheet.create({
   placeLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: transitSpace[1],
+    gap: transitSpace[2],
   },
   stackedHeading: { flexDirection: 'column' },
   dateBadge: {
-    minWidth: transitSpace[16],
-    minHeight: transitSpace[16],
+    minWidth: 64,
+    minHeight: 64,
     padding: transitSpace[2],
     borderRadius: transitRadius.control,
     alignItems: 'center',
@@ -459,6 +459,6 @@ const s = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-  tripSummary: { flex: 1, minWidth: 0, gap: transitSpace[1] },
+  tripSummary: { flex: 1, minWidth: 0, gap: transitSpace[2] },
   destinationCopy: { flex: 1, minWidth: 0 },
 });

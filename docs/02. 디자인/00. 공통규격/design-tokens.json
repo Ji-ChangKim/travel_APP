@@ -140,6 +140,7 @@
       "touch": 48,
       "control": 48,
       "controlLarge": 56,
+      "gnb": 64,
       "input": 52,
       "chipVisual": 32,
       "header": 56,
@@ -497,7 +498,7 @@
       "minTarget": "{primitive.dimension.touch}",
       "radius": "{primitive.radius.control}",
       "paddingX": "{primitive.space.4}",
-      "paddingY": "{primitive.space.3}",
+      "paddingY": "{primitive.space.2}",
       "gap": "{primitive.space.2}",
       "textStyle": "{typography.label}"
     },
@@ -519,7 +520,7 @@
       "fontWeight": 500,
       "logoSize": 20,
       "paddingX": 16,
-      "gap": 12,
+      "gap": 8,
       "light": {
         "background": "{primitive.color.white}",
         "foreground": "{primitive.color.google.lightForeground}",
@@ -546,7 +547,7 @@
       "minHeight": "{primitive.dimension.input}",
       "radius": "{primitive.radius.control}",
       "paddingX": "{primitive.space.4}",
-      "paddingY": "{primitive.space.3}",
+      "paddingY": "{primitive.space.2}",
       "textStyle": "{typography.body}",
       "labelStyle": "{typography.labelSmall}"
     },
@@ -554,22 +555,22 @@
       "visualMinHeight": "{primitive.dimension.chipVisual}",
       "minTarget": "{primitive.dimension.touch}",
       "radius": "{primitive.radius.pill}",
-      "paddingX": "{primitive.space.3}",
+      "paddingX": "{primitive.space.2}",
       "gap": "{primitive.space.2}",
       "textStyle": "{typography.labelSmall}"
     },
     "placeCard": {
       "radius": "{primitive.radius.card}",
       "padding": "{primitive.space.4}",
-      "gap": "{primitive.space.3}",
+      "gap": "{primitive.space.2}",
       "thumbnail": "{primitive.dimension.thumbnail}",
       "imageRatio": "{primitive.ratio.place}",
       "titleStyle": "{typography.item}"
     },
     "tripCard": {
       "radius": "{primitive.radius.card}",
-      "padding": "{primitive.space.5}",
-      "gap": "{primitive.space.3}",
+      "padding": "{primitive.space.4}",
+      "gap": "{primitive.space.2}",
       "imageRatio": "{primitive.ratio.trip}",
       "titleStyle": "{typography.section}"
     },
@@ -582,7 +583,7 @@
     },
     "bottomSheet": {
       "radius": "{primitive.radius.sheet}",
-      "padding": "{primitive.space.5}",
+      "padding": "{primitive.space.4}",
       "gap": "{primitive.space.4}",
       "handleWidth": "{primitive.dimension.dragHandleWidth}",
       "handleHeight": "{primitive.dimension.dragHandleHeight}",
@@ -597,14 +598,14 @@
     },
     "timeline": {
       "railWidth": "{primitive.border.selected}",
-      "gap": "{primitive.space.3}",
+      "gap": "{primitive.space.4}",
       "itemPadding": "{primitive.space.4}",
       "itemRadius": "{primitive.radius.card}",
       "titleStyle": "{typography.item}",
       "timeStyle": "{typography.labelSmall}"
     },
     "transitLeg": {
-      "padding": "{primitive.space.3}",
+      "padding": "{primitive.space.2}",
       "gap": "{primitive.space.2}",
       "radius": "{primitive.radius.small}",
       "textStyle": "{typography.support}"
@@ -614,7 +615,7 @@
     },
     "header": {
       "minHeight": "{primitive.dimension.header}",
-      "paddingX": "{primitive.space.5}",
+      "paddingX": "{primitive.space.4}",
       "paddingXCompact": "{primitive.space.4}",
       "paddingY": "{primitive.space.2}",
       "actionGap": "{primitive.space.2}",
@@ -622,10 +623,10 @@
       "touch": "{primitive.dimension.touch}"
     },
     "gnb": {
-      "minHeight": "{primitive.space.16}",
+      "minHeight": "{primitive.dimension.gnb}",
       "minTarget": "{primitive.dimension.touch}",
       "padding": "{primitive.space.2}",
-      "gap": "{primitive.space.1}",
+      "gap": "{primitive.space.2}",
       "iconSize": "{primitive.dimension.iconLarge}",
       "labelStyle": "{typography.labelSmall}",
       "selectedRadius": "{primitive.radius.control}"
@@ -633,7 +634,7 @@
     "viewSwitch": {
       "minTarget": "{primitive.dimension.touch}",
       "radius": "{primitive.radius.control}",
-      "gap": "{primitive.space.1}",
+      "gap": "{primitive.space.2}",
       "textStyle": "{typography.labelSmall}"
     },
     "daySelector": {
@@ -652,12 +653,12 @@
     "badge": {
       "radius": "{primitive.radius.small}",
       "paddingX": "{primitive.space.2}",
-      "paddingY": "{primitive.space.1}",
-      "gap": "{primitive.space.1}",
+      "paddingY": "{primitive.space.2}",
+      "gap": "{primitive.space.2}",
       "textStyle": "{typography.labelSmall}"
     },
     "feedback": {
-      "gap": "{primitive.space.3}",
+      "gap": "{primitive.space.4}",
       "padding": "{primitive.space.4}",
       "radius": "{primitive.radius.control}",
       "bodyStyle": "{typography.support}"
@@ -670,9 +671,9 @@
   },
   "layout": {
     "compactGutter": "{primitive.space.4}",
-    "regularGutter": "{primitive.space.5}",
-    "sectionGap": "{primitive.space.8}",
-    "itemGap": "{primitive.space.3}",
+    "regularGutter": "{primitive.space.4}",
+    "sectionGap": "{primitive.space.6}",
+    "itemGap": "{primitive.space.4}",
     "controlGap": "{primitive.space.2}",
     "contentMax": "{primitive.dimension.contentMax}",
     "splitMin": "{primitive.dimension.splitMin}",

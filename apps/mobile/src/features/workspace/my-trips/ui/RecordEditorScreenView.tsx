@@ -102,7 +102,7 @@ export function renderRecordEditor({
             onPress={onChoose}
           />
         </View>
-        <View style={{ flexDirection: wide ? 'row' : 'column', gap: 20 }}>
+        <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16 }}>
           {renderRecordPhotos({
             photos,
             wide,

@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-  paragraphs: { gap: 4 },
+  paragraphs: { gap: 8 },
   description: {
     fontSize: transitType.body.fontSize,
     lineHeight: transitType.body.lineHeight,

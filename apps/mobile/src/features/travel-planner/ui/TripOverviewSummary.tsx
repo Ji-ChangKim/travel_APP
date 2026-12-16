@@ -255,7 +255,7 @@ export function TripOverviewHeaderRow({
 const s = StyleSheet.create({
   hero: {
     backgroundColor: colorToken('component.tripOverview.background'),
-    paddingHorizontal: transitSpace[5],
+    paddingHorizontal: transitSpace[4],
     paddingBottom: transitSpace[2],
     alignItems: 'flex-start',
   },
@@ -284,7 +284,7 @@ const s = StyleSheet.create({
     fontSize: transitType.title.fontSize,
     lineHeight: transitType.title.lineHeight,
     fontWeight: '700',
-    marginTop: transitSpace[1],
+    marginTop: transitSpace[2],
   },
   countdown: {
     color: 'white',
@@ -306,7 +306,7 @@ const s = StyleSheet.create({
   action: {
     minHeight: 48,
     minWidth: 48,
-    paddingHorizontal: transitSpace[1],
+    paddingHorizontal: transitSpace[2],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

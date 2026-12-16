@@ -39,7 +39,7 @@ const s = StyleSheet.create({
     minHeight: 320,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 16,
     gap: 16,
   },
   fill: { flex: 1, minHeight: 240 },

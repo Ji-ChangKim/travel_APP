@@ -5,8 +5,8 @@ import { colors, typography, radii } from '@/constants/theme';
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: {
-    padding: 20,
-    paddingBottom: 40,
+    padding: 16,
+    paddingBottom: 24,
     gap: 16,
     maxWidth: 640,
     width: '100%',
@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
   subtitle: { fontSize: 14, lineHeight: 22, color: colors.muted },
   card: {
     padding: 16,
-    gap: 12,
+    gap: 8,
     borderRadius: radii.card,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
   button: {
     minHeight: 48,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
     borderRadius: radii.button,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderStrong,
     borderRadius: radii.input,
-    padding: 12,
+    padding: 8,
     fontSize: typography.bodyMedium.size,
     lineHeight: typography.bodyMedium.lineHeight,
     backgroundColor: colors.surface,

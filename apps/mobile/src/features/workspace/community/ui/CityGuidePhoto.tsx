@@ -60,7 +60,7 @@ function PhotoAttempt({
           height: compact ? 176 : 240,
           borderRadius: compact ? 0 : 18,
           padding: 16,
-          gap: 12,
+          gap: 8,
         },
       ]}
     >

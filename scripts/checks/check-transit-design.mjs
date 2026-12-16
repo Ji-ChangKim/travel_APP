@@ -86,6 +86,34 @@ for (const [name, value] of flattenTokens(resolved.primitive.space)) {
     `4pt 간격 위반: ${name}`,
   );
 }
+const allowedUiSpacing = new Set([0, 8, 16, 24]);
+for (const key of [
+  'compactGutter',
+  'regularGutter',
+  'sectionGap',
+  'itemGap',
+  'controlGap',
+]) {
+  check(
+    allowedUiSpacing.has(resolved.layout[key]),
+    `8/16/24 여백 규격 위반: layout.${key}=${resolved.layout[key]}`,
+  );
+}
+for (const [compName, compTokens] of Object.entries(resolved.component)) {
+  for (const [propName, val] of Object.entries(compTokens)) {
+    if (
+      /^(padding|paddingX|paddingXCompact|paddingY|itemPadding|gap|actionGap)$/.test(
+        propName,
+      ) &&
+      typeof val === 'number'
+    ) {
+      check(
+        allowedUiSpacing.has(val),
+        `8/16/24 여백 규격 위반: component.${compName}.${propName}=${val}`,
+      );
+    }
+  }
+}
 for (const [name, style] of Object.entries(resolved.typography)) {
   check(
     [400, 700].includes(style.fontWeight),

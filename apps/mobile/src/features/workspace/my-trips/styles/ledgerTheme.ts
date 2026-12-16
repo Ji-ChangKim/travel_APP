@@ -36,7 +36,7 @@ export const ledgerStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: ledgerColors.canvas },
   content: {
     padding: ledgerLayout.mobileGutter,
-    gap: 20,
+    gap: 16,
     width: '100%',
     maxWidth: ledgerLayout.mobileMax,
     alignSelf: 'center',
@@ -49,19 +49,19 @@ export const ledgerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 8,
   },
   card: {
     backgroundColor: ledgerColors.surface,
     borderRadius: radii.card,
     padding: 16,
-    gap: 12,
+    gap: 8,
   },
   tinted: {
     backgroundColor: ledgerColors.soft,
     borderRadius: radii.card,
     padding: 16,
-    gap: 12,
+    gap: 8,
   },
   title: {
     fontSize: typography.headlineLarge.size,

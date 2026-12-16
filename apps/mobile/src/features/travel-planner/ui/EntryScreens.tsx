@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import useLoginController from '@/features/auth/manager/useLoginController';
 import { socialAvailability } from '@/features/auth/manager/oauth';
 import GoogleBrandButton from '@/features/auth/ui/GoogleBrandButton';
+import EmailAuth from '@/features/auth/ui/EmailAuth';
 import AppText from '@/components/ui/AppText';
 import ScreenHeader from '@/components/navigation/ScreenHeader';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
@@ -63,7 +64,7 @@ export function LanguageChoice({
   );
 }
 
-type EntrySheet = 'guest' | null;
+type EntrySheet = 'guest' | 'email' | null;
 
 export function WelcomeScreen() {
   return <AccountEntry welcome />;
@@ -182,6 +183,11 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
             disabled={login.busy}
             onPress={() => setSheet('guest')}
           />
+          <PlannerButton
+            label={t('이메일 로그인')}
+            disabled={login.busy}
+            onPress={() => setSheet('email')}
+          />
           {providers.isError ? (
             <View style={s.retryBox}>
               <PlannerNotice warning>{c.unavailable}</PlannerNotice>
@@ -250,6 +256,15 @@ function AccountEntry({ welcome = false }: { welcome?: boolean }) {
           },
         ]}
       />
+      {sheet === 'email' && (
+        <EmailAuth
+          onClose={close}
+          onAuthenticated={() => {
+            close();
+            login.continueSession();
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -268,9 +283,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexGrow: 1,
-    gap: 20,
+    gap: 16,
     paddingTop: 24,
-    paddingBottom: 32,
+    paddingBottom: 24,
   },
   window: {
     width: numberToken('component.accountEntry.heroSize'),
@@ -283,7 +298,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-  actions: { width: '100%', maxWidth: 316, alignSelf: 'center', gap: 12 },
+  actions: { width: '100%', maxWidth: 316, alignSelf: 'center', gap: 8 },
   retryBox: { gap: 8 },
   links: {
     flexDirection: 'row',

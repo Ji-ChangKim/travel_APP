@@ -318,9 +318,9 @@ function UpcomingTripCard({
 }
 
 const s = StyleSheet.create({
-  greeting: { gap: transitSpace[3] },
+  greeting: { gap: transitSpace[2] },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: transitSpace[2] },
-  section: { gap: transitSpace[3] },
+  section: { gap: transitSpace[2] },
   sectionHeading: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -339,7 +339,7 @@ const s = StyleSheet.create({
     gap: transitSpace[4],
   },
   dateBox: {
-    minWidth: transitSpace[12],
+    minWidth: 48,
     paddingVertical: transitSpace[2],
     paddingHorizontal: transitSpace[2],
     borderRadius: transitRadius.control,
@@ -351,7 +351,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-  tripCopy: { flex: 1, minWidth: 0, gap: transitSpace[1] },
+  tripCopy: { flex: 1, minWidth: 0, gap: transitSpace[2] },
   placeRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -212,14 +212,19 @@ export function completeSocialAuth(url: string): Promise<CloudSession> {
   const cached = completedByCode.get(code);
   if (cached) return Promise.resolve(cached);
   if (exchange?.code === code) return exchange.promise;
-  const promise = exchangeCode(code).then((session) => {
-    completedByCode.set(code, session);
-    if (completedByCode.size > 10) {
-      const oldest = completedByCode.keys().next().value;
-      if (oldest) completedByCode.delete(oldest);
-    }
-    return session;
-  });
+  const promise = exchangeCode(code)
+    .then((session) => {
+      completedByCode.set(code, session);
+      if (completedByCode.size > 10) {
+        const oldest = completedByCode.keys().next().value;
+        if (oldest) completedByCode.delete(oldest);
+      }
+      return session;
+    })
+    .finally(() => {
+      // 이전 교환이 끝나도 그 사이 시작한 새 교환은 유지한다.
+      if (exchange?.promise === promise) exchange = null;
+    });
   exchange = { code, promise };
   return promise;
 }

@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderWidth: 1,
     borderRadius: 16,
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     paddingVertical: 16,
   },
   headerRow: {
@@ -648,13 +648,13 @@ const styles = StyleSheet.create({
   weekdayRow: {
     flexDirection: 'row',
     width: '100%',
-    marginBottom: 4,
+    marginBottom: 8,
   },
   weekdayCell: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 8,
   },
   weekdayLabel: {
     fontSize: 12,

@@ -353,12 +353,12 @@ const s = StyleSheet.create({
   line: {
     flex: 1,
     width: numberToken('component.timeline.railWidth'),
-    marginVertical: transitSpace[1],
+    marginVertical: transitSpace[2],
   },
   body: {
     flex: 1,
     minWidth: 0,
-    paddingBottom: transitSpace[3],
+    paddingBottom: transitSpace[2],
     gap: transitSpace[2],
   },
   largeVisit: { flexDirection: 'column', alignItems: 'stretch' },
@@ -368,13 +368,13 @@ const s = StyleSheet.create({
   visit: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: transitSpace[1],
+    gap: transitSpace[2],
   },
   detail: {
     minWidth: 0,
     minHeight: numberToken('component.button.minTarget'),
-    paddingVertical: transitSpace[1],
-    gap: transitSpace[1],
+    paddingVertical: transitSpace[2],
+    gap: transitSpace[2],
     borderRadius: transitRadius.small,
   },
   more: {
@@ -384,9 +384,9 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: transitRadius.pill,
   },
-  meta: { flexDirection: 'row', gap: transitSpace[1], alignItems: 'center' },
+  meta: { flexDirection: 'row', gap: transitSpace[2], alignItems: 'center' },
   metaText: { flex: 1, minWidth: 0 },
-  actions: { marginBottom: transitSpace[1] },
+  actions: { marginBottom: transitSpace[2] },
   transit: {
     minHeight: numberToken('component.button.minTarget'),
     flexDirection: 'row',
